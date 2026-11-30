@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {PROJECT_TYPE_CAPABILITIES, ProjectTargetResolver, type PokieProject, type ProjectResolving} from "@fromstan/pokie";
+import {PROJECT_TYPE_CAPABILITIES, ProjectTargetResolver, type PokieProject, type ProjectResolving} from "@fromstan/pokie-core";
 import {InMemoryStudioProjectRegistry} from "../../../cli/studio/InMemoryStudioProjectRegistry.js";
 import {StudioProjectRegistrationService} from "../../../cli/studio/StudioProjectRegistrationService.js";
 

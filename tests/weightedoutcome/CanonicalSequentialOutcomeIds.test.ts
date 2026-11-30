@@ -1,4 +1,4 @@
-import {canonicalSequentialOutcomeIds} from "@fromstan/pokie";
+import {canonicalSequentialOutcomeIds} from "@fromstan/pokie-core";
 
 function isCanonical(id: string): boolean {
     return (/^(0|[1-9]\d*)$/).test(id);

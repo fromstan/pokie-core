@@ -1,5 +1,5 @@
 import path from "path";
-import type {FormatConversionPlan, OutputFormat} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutputFormat} from "@fromstan/pokie-core";
 
 /**
  * Checks the immutable facts an adapter supplied when it prepared a plan.  This

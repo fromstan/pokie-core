@@ -1,4 +1,4 @@
-import {LargestRemainderReelStripSymbolWeightsConverter} from "@fromstan/pokie";
+import {LargestRemainderReelStripSymbolWeightsConverter} from "@fromstan/pokie-core";
 
 describe("LargestRemainderReelStripSymbolWeightsConverter", () => {
     const converter = new LargestRemainderReelStripSymbolWeightsConverter();

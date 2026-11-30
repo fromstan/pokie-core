@@ -7,7 +7,7 @@ import {
     type AdvancedModelValidationReport,
     type AdvancedValidationOptions,
     type MathDefinitionInput,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 // Advanced validation is deliberately separate from the request's event loop: a package's declared
 // model can take seconds to read and analyse, and a synchronous validator blocks every other Studio

@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, ExternalExportResult} from "@fromstan/pokie";
+import type {FormatConversionPlan, ExternalExportResult} from "@fromstan/pokie-core";
 import {computeDeploymentStages} from "./computeDeploymentStages.js";
 import type {StudioDeploymentRunView} from "./StudioDeploymentRunView.js";
 

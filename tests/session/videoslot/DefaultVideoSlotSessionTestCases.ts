@@ -1,4 +1,4 @@
-import {VideoSlotSessionHandling, VideoSlotConfigRepresenting} from "@fromstan/pokie";
+import {VideoSlotSessionHandling, VideoSlotConfigRepresenting} from "@fromstan/pokie-core";
 
 export const testDefaultVideoSlotSessionHasProperInitialValues = (
     session: VideoSlotSessionHandling,

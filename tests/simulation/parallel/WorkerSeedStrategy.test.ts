@@ -1,4 +1,4 @@
-import {WorkerSeedStrategy} from "@fromstan/pokie";
+import {WorkerSeedStrategy} from "@fromstan/pokie-core";
 
 describe("WorkerSeedStrategy", () => {
     describe("deriveSeed", () => {

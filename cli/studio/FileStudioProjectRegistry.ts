@@ -1,4 +1,4 @@
-import {writeFileAtomically} from "@fromstan/pokie";
+import {writeFileAtomically} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import type {StudioProjectRegistry} from "./StudioProjectRegistry.js";

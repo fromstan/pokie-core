@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, OutcomeLibraryGenerationStrategy, PokieGameInfo} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutcomeLibraryGenerationStrategy, PokieGameInfo} from "@fromstan/pokie-core";
 
 // The Studio Generate step's own "how big is this?" preview -- mirrors "pokie outcomelibrary generate
 // --estimate" exactly (see OutcomeLibraryCommand.executeEstimate): the same estimateExactOutcomeSpaceSize

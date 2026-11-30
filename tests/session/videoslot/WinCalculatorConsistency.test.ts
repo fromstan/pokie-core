@@ -12,7 +12,7 @@ import {
     type WinningLineDescribing,
     type WinningScatterDescribing,
     type WinEvaluationResult,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 function fixedConfig(): VideoSlotConfig {
     const config = new VideoSlotConfig();

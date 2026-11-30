@@ -1,4 +1,4 @@
-import type {FreeGamesExactRtp, WeightedOutcomeLibraryAnalysis} from "@fromstan/pokie";
+import type {FreeGamesExactRtp, WeightedOutcomeLibraryAnalysis} from "@fromstan/pokie-core";
 
 // One exact contribution row, computed directly from a retained outcome library's own RoundRecords.
 // "rtpContribution" is the win amount attributable to this line/symbol, divided by the round's stake

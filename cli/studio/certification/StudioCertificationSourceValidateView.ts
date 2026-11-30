@@ -1,4 +1,4 @@
-import type {ValidationIssue} from "@fromstan/pokie";
+import type {ValidationIssue} from "@fromstan/pokie-core";
 
 // The Certification tab's "Validate" step -- a preflight, opt-in-before-you-commit run of the exact
 // same deep bundle validation CertificationPackBuilder.buildFromBundle itself runs (and

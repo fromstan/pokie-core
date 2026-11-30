@@ -1,7 +1,7 @@
 import {generatedMechanicsGame, replayModesBlueprint} from "../contracts/fixtures/ExistingMechanicsGame.js";
 import {transactionalRoundGame} from "../contracts/fixtures/TransactionalRoundGame.js";
 import {createOverscanGame} from "../contracts/fixtures/OverscanGame.js";
-import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie";
+import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie-core";
 import path from "path";
 import {createPackageExtractionTestEnvironment} from "../contracts/fixtures/PackageExtractionFixture.js";
 

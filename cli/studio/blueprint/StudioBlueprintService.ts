@@ -37,7 +37,7 @@ import {
     resolveReelStripGeneration,
     resolveGamePackageDestination,
     SlotGameNameGenerator,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";

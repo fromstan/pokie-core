@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import type {OutputFormat} from "@fromstan/pokie";
+import type {OutputFormat} from "@fromstan/pokie-core";
 
 // The file-shaped build targets POKIE can reopen later. Directory targets are deliberately absent: their
 // destination is created (or accepted empty) as a folder, so a suffix is neither expected nor meaningful.

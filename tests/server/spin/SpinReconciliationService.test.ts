@@ -1,4 +1,4 @@
-import {GameSession, type PokieGame, resolveGameSessionIdentity} from "@fromstan/pokie";
+import {GameSession, type PokieGame, resolveGameSessionIdentity} from "@fromstan/pokie-core";
 import {IdempotencyRepository} from "../../../src/server/idempotency/IdempotencyRepository.js";
 import {InMemoryIdempotencyRepository} from "../../../src/server/idempotency/InMemoryIdempotencyRepository.js";
 import {PokieSessionState} from "../../../src/server/session/PokieSessionState.js";

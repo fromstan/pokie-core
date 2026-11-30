@@ -1,4 +1,4 @@
-import {SeededRandomNumberGenerator, SymbolsSequence} from "@fromstan/pokie";
+import {SeededRandomNumberGenerator, SymbolsSequence} from "@fromstan/pokie-core";
 
 describe("DefaultSymbolsSequence", () => {
     let sequence: SymbolsSequence;

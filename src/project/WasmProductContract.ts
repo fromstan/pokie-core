@@ -44,7 +44,7 @@ function readDeclaredCanonicalFile(targetPath: string): PokieWasmComponentInfo {
     if (!compatibility.compatible) throw new Error(compatibility.issues.map(issue => issue.message).join(" "));
     if (!manifest.artifact) throw new Error("Legacy sidecar-only WASM is inspection-only.");
     if (manifest.minPokieVersion && !satisfiesMinimumSemverLite(POKIE_WASM_RUNTIME_VERSION, manifest.minPokieVersion)) throw new Error(`Update POKIE runtime ${POKIE_WASM_RUNTIME_VERSION} to ${manifest.minPokieVersion} or newer.`);
-    if (manifest.artifact.format !== "pokie.wasm.v1" || manifest.artifact.abiVersion !== "3.0.0" || manifest.artifact.adapter !== "@fromstan/pokie/wasm") throw new Error("WASM artifact format, ABI or adapter is incompatible with this runtime.");
+    if (manifest.artifact.format !== "pokie.wasm.v1" || manifest.artifact.abiVersion !== "3.0.0" || manifest.artifact.adapter !== "@fromstan/pokie-core/wasm") throw new Error("WASM artifact format, ABI or adapter is incompatible with this runtime.");
     assertSupportedCanonicalWasmRuntimeContract(manifest);
     return manifest;
 }

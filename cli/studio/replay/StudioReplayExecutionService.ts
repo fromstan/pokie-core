@@ -35,7 +35,7 @@ import {
     SeededPokieWasmHost,
     VideoSlotSessionHandling,
     WeightedOutcomeRandomSource,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import {canonicalStudioProjectIdentity} from "../jobs/canonicalStudioProjectIdentity.js";
 import crypto from "crypto";

@@ -1,4 +1,4 @@
-import {PokieGamePackageValidator} from "@fromstan/pokie";
+import {PokieGamePackageValidator} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -87,7 +87,7 @@ describe("PokieGamePackageValidator", () => {
         fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({
             name: "moved-game",
             version: "1.0.0",
-            dependencies: {"@fromstan/pokie": "file:../../missing-checkout"},
+            dependencies: {"@fromstan/pokie-core": "file:../../missing-checkout"},
             pokie: {entry: "./dist/index.js"},
         }));
         const stub = new PokieGamePackageValidator(

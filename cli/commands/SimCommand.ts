@@ -31,7 +31,7 @@ import {
     SeededPokieWasmHost,
     loadPokieWasmFileRuntime,
     WeightedOutcomeRandomSource,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
 import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";

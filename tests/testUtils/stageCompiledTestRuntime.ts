@@ -75,7 +75,7 @@ export function compiledTestRuntime(repositoryRoot = path.resolve(__dirname, "..
 /** Real native runtime, private to the consumer; only compiler outputs are shared. */
 export function stageCompiledTestRuntime(parent: string, options: {runtimeFilesOnly?: boolean} = {}): string {
     const repositoryRoot = path.resolve(__dirname, "../..");
-    const runtimePackageRoot = path.join(parent, "node_modules/@fromstan/pokie");
+    const runtimePackageRoot = path.join(parent, "node_modules/@fromstan/pokie-core");
     fs.mkdirSync(path.join(runtimePackageRoot, "dist"), {recursive: true});
     fs.copyFileSync(path.join(repositoryRoot, "package.json"), path.join(runtimePackageRoot, "package.json"));
     // Executing generated games/workers needs the real JS/module scopes, not

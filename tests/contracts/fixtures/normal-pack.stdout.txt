@@ -11,4 +11,4 @@ dist/cli/studio-client/assets/createProductionWasmStudioApi-D8ohutwB.js     83.3
 dist/cli/studio-client/assets/index-k3NpZ3N2.js                          1,213.24 kB │ gzip: 351.74 kB
 
 ✓ built in 1.01s
-fromstan-pokie-2.0.0.tgz
+fromstan-pokie-core-2.0.0.tgz

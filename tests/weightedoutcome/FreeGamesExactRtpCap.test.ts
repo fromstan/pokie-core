@@ -1,4 +1,4 @@
-import {buildWeightedOutcomeLibrary, computeFreeGamesExactRtp} from "@fromstan/pokie";
+import {buildWeightedOutcomeLibrary, computeFreeGamesExactRtp} from "@fromstan/pokie-core";
 import {artifactWith} from "./WeightedOutcomeTestFixtures.js";
 
 function triggered(roundId: string, count: number) {

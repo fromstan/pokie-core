@@ -1,4 +1,4 @@
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 export function auditCascadeGame(onCalculate: () => void, options: api.CascadeResolverOptions = {}): api.PokieGame {
     const config = new api.VideoSlotConfig();
     config.setReelsNumber(3);

@@ -1,6 +1,6 @@
 import {stageCompiledTestRuntime} from "../testUtils/stageCompiledTestRuntime.js";
 import {createPackageExtractionTestEnvironment, PACKAGE_EXTRACTION_TEST_TIMEOUT} from "../contracts/fixtures/PackageExtractionFixture.js";
-import {loadPokieGame, loadPokieGameRuntime, readPokiePackageConfig, releasePokieGame, resolvePokieGameDependencyRoots} from "@fromstan/pokie";
+import {loadPokieGame, loadPokieGameRuntime, readPokiePackageConfig, releasePokieGame, resolvePokieGameDependencyRoots} from "@fromstan/pokie-core";
 import fs from "fs";
 import {createRequire} from "module";
 import {execFileSync, type ExecFileSyncOptionsWithStringEncoding} from "child_process";
@@ -54,7 +54,7 @@ it("reports native probe rejection and timeout without circular worker errors", 
 it("preserves the installed host closure for unchanged external games", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-host-"));
     const host = path.join(root, "host");
-    const installation = path.join(host, "node_modules", "@fromstan", "pokie");
+    const installation = path.join(host, "node_modules", "@fromstan", "pokie-core");
     const runtimeTree = path.join(installation, "dist", "esm");
     const game = path.join(root, "external-game");
     const runtimeTemporaryRoot = path.join(root, "runtime-tmp");
@@ -133,30 +133,30 @@ export const hostProbe = () => [typeof new Workbook().addWorksheet, typeof new C
 export const hostPaths = () => [fileURLToPath(import.meta.url), require.resolve('@xlvane/exceljs'), require.resolve('commander'), require.resolve('host-behavior')];`);
         fs.mkdirSync(game);
         fs.writeFileSync(path.join(game, "package.json"), JSON.stringify({name: "unchanged-game", pokie: {entry: "game.cjs"}}));
-        fs.writeFileSync(path.join(game, "game.cjs"), `const runtime = require('@fromstan/pokie');
+        fs.writeFileSync(path.join(game, "game.cjs"), `const runtime = require('@fromstan/pokie-core');
 module.exports = {getInfo: () => ({id: 'unchanged-game', name: runtime.hostProbe().join(':'), version: '1.0.0'}),
  createSession: () => ({root: __dirname, paths: runtime.hostPaths(), lazy: () => runtime.hostProbe()})};`);
         const script = path.join(host, "probe.cjs");
         fs.writeFileSync(script, `const assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const runtime = require('@fromstan/pokie');
+const runtime = require('@fromstan/pokie-core');
 const game = process.argv[2], installation = process.argv[3], leaf = process.argv[4], temporaryRoot = process.argv[5];
 const started = performance.now(), timings = {};
 const phase = name => { timings[name] = Math.round(performance.now() - started); console.error(name + ': ' + timings[name] + ' ms'); };
 (async () => {
  assert.equal(require('os').tmpdir(), temporaryRoot);
  assert.deepEqual(fs.readdirSync(temporaryRoot), []);
- assert.throws(() => require('module').createRequire(path.join(game, 'game.cjs')).resolve('@fromstan/pokie'), /Cannot find module/);
+ assert.throws(() => require('module').createRequire(path.join(game, 'game.cjs')).resolve('@fromstan/pokie-core'), /Cannot find module/);
  const first = await runtime.loadPokieGameRuntime(game);
  phase('first acquisition');
  const firstSession = first.game.createSession();
  assert.equal(first.game.getInfo().name, 'function:function:before');
  const roots = await runtime.resolvePokieGameDependencyRoots(game);
- assert.equal(roots['@fromstan/pokie'], installation);
+ assert.equal(roots['@fromstan/pokie-core'], installation);
  assert.equal((await runtime.resolvePokieGameDependencyRoots(installation, false))['missing-host-optional'], null);
  const detached = path.join(path.dirname(game), 'detached');
  runtime.copyPackage(game, detached);
  await runtime.createPokieGameDependencyOverlay(detached, game);
- assert.equal(fs.realpathSync(path.join(detached, 'node_modules/@fromstan/pokie')), installation);
+ assert.equal(fs.realpathSync(path.join(detached, 'node_modules/@fromstan/pokie-core')), installation);
  const before = await runtime.packageExecutableRevision(game);
  assert.equal(await runtime.packageExecutableRevision(detached), before);
  fs.writeFileSync(leaf, "module.exports = 'after';");
@@ -247,7 +247,7 @@ describe("loadPokieGame", () => {
         for (const name of fs.readdirSync(isolatedFixturesRoot)) {
             const file = path.join(isolatedFixturesRoot, name, "package.json");
             const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-            fs.writeFileSync(file, JSON.stringify({...manifest, dependencies: {"@fromstan/pokie": "*"}}));
+            fs.writeFileSync(file, JSON.stringify({...manifest, dependencies: {"@fromstan/pokie-core": "*"}}));
         }
     }, PACKAGE_EXTRACTION_TEST_TIMEOUT);
     afterAll(() => {
@@ -335,7 +335,7 @@ describe("loadPokieGame", () => {
         try {
             fs.writeFileSync(
                 path.join(packageRoot, "package.json"),
-                JSON.stringify({name: "stale-source-game", version: "1.0.0", pokie: {entry: "./dist/index.js"}, dependencies: {"@fromstan/pokie": "*"}}),
+                JSON.stringify({name: "stale-source-game", version: "1.0.0", pokie: {entry: "./dist/index.js"}, dependencies: {"@fromstan/pokie-core": "*"}}),
             );
 
             fs.mkdirSync(path.join(packageRoot, "src"));
@@ -353,8 +353,8 @@ describe("loadPokieGame", () => {
             fs.utimesSync(sourcePath, buildTime, buildTime);
             fs.utimesSync(distEntryPath, buildTime, buildTime);
 
-            expect((await resolvePokieGameDependencyRoots(packageRoot))["@fromstan/pokie"])
-                .toBe(path.join(root, "node_modules/@fromstan/pokie"));
+            expect((await resolvePokieGameDependencyRoots(packageRoot))["@fromstan/pokie-core"])
+                .toBe(path.join(root, "node_modules/@fromstan/pokie-core"));
             const game = await loadPokieGame(packageRoot);
             timings.acquisition = Date.now() - started;
             let snapshotDirectory: string;
@@ -420,7 +420,7 @@ it.each(["cjs", "esm"])("isolates direct/transitive %s code, lazy imports and li
     // Bind the current native runtime explicitly. The host-fallback contract is
     // covered separately above; these repeated acquisitions own dependency edits.
     stageCompiledTestRuntime(root, {runtimeFilesOnly: true});
-    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({pokie: {entry: `index.${suffix}`}, dependencies: {"@fromstan/pokie": "*", direct: "1"}}));
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({pokie: {entry: `index.${suffix}`}, dependencies: {"@fromstan/pokie-core": "*", direct: "1"}}));
     for (const [name, location, dependencies] of [["direct", direct, {nested: "1"}], ["nested", nested, {}]] as const) {
         fs.writeFileSync(path.join(location, "package.json"), JSON.stringify({name, main: `index.${suffix}`, dependencies, peerDependencies: name === "nested" ? {direct: "1"} : {}}));
     }

@@ -1,4 +1,4 @@
-import type {GameBlueprintInfo, GameBuildInfo, ValidationIssue} from "@fromstan/pokie";
+import type {GameBlueprintInfo, GameBuildInfo, ValidationIssue} from "@fromstan/pokie-core";
 
 // POST /api/home/projects/build's own DTO. "load-error"/"invalid" mirror StudioBuildPreviewView's own
 // (a failing build never even reaches GamePackageGenerator in those cases); "error" covers

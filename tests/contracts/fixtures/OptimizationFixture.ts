@@ -34,7 +34,7 @@ export const stochasticOptimizationRequest = (): OptimizationRequest => {
     return request;
 };
 
-export const declaredOptimizationGameCode = `const p = require('@fromstan/pokie');
+export const declaredOptimizationGameCode = `const p = require('@fromstan/pokie-core');
 const data = require('./parameters.json');
 function config() {
  const c = new p.VideoSlotConfig(); c.setAvailableBets(data.availableBets); c.setReelsNumber(data.reels); c.setReelsSymbolsNumber(data.rows);

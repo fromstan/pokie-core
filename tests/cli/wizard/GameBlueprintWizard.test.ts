@@ -1,4 +1,4 @@
-import {GameBlueprint} from "@fromstan/pokie";
+import {GameBlueprint} from "@fromstan/pokie-core";
 import {GameBlueprintWizard} from "../../../cli/wizard/GameBlueprintWizard.js";
 import type {PromptAdapting} from "../../../cli/wizard/PromptAdapting.js";
 

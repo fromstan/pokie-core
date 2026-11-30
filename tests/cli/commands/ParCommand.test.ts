@@ -13,7 +13,7 @@ import {
     ProjectResolving,
     PROJECT_TYPE_CAPABILITIES,
     ValidationIssue,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {ParCommand} from "../../../cli/commands/ParCommand.js";
 
 function createStubImporter(result: ParSheetImportResult | Error): ParSheetImporting & {calledWith?: string} {

@@ -14,7 +14,7 @@ import {
     AggregateSimulationRunner,
     SimulationReportBuilder,
     resolvePokieGameDependencyRoots,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {weightedBlueprint, weightedGame} from "../../contracts/fixtures/WeightedWholeSequenceGame.js";
 import fs from "fs";
 import os from "os";
@@ -118,11 +118,11 @@ describe("ParallelSimulationRunner (workers=1, in-process)", () => {
         });
         fs.writeFileSync(
             path.join(packageRoot, "package.json"),
-            JSON.stringify({name: packageName, version: "1.0.0", dependencies: {"@fromstan/pokie": "*"}, pokie: {entry: "./index.js"}}),
+            JSON.stringify({name: packageName, version: "1.0.0", dependencies: {"@fromstan/pokie-core": "*"}, pokie: {entry: "./index.js"}}),
         );
 
         try {
-            expect(await resolvePokieGameDependencyRoots(packageRoot)).toEqual({"@fromstan/pokie": path.join(os.tmpdir(), "node_modules/@fromstan/pokie")});
+            expect(await resolvePokieGameDependencyRoots(packageRoot)).toEqual({"@fromstan/pokie-core": path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core")});
             expect(runtimeSnapshotsForPackage(packageName)).toEqual([]);
             for (let run = 0; run < 3; run++) {
                 const result = await new ParallelSimulationRunner(packageRoot, 4, {seed: `lease-${run}`}).run();

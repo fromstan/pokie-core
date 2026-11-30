@@ -12,7 +12,7 @@ import {
     OutcomeLibraryFolderReading,
     OutcomeLibraryFolderWriter,
     WeightedOutcome,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 import {buildFairnessSourceBundle, FAIRNESS_TEST_POKIE_VERSION, issueFairnessCommitmentFor} from "./FairnessRoundProofTestFixtures.js";
 

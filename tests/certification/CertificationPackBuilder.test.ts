@@ -16,7 +16,7 @@ import {
     OutcomeLibraryFolderValidating,
     OutcomeLibraryFolderWriter,
     ValidationIssue,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 import {buildSourceOutcomeLibraryFolder, CERTIFICATION_TEST_POKIE_VERSION} from "./CertificationPackTestFixtures.js";
 

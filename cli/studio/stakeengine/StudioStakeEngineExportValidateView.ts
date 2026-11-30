@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, ValidationIssue} from "@fromstan/pokie";
+import type {FormatConversionPlan, ValidationIssue} from "@fromstan/pokie-core";
 
 // A per-mode provenance summary read straight off each loaded WeightedOutcomeLibrary — never recomputed
 // or Stake-specific; the same fields StakeEngineInfoModeEntry itself carries, shown *before* a real

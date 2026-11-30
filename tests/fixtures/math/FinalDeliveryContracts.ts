@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type * as API from "@fromstan/pokie";
+import type * as API from "@fromstan/pokie-core";
 
 type Api = typeof API;
 type MakeGame = (blueprint: API.GameBlueprint) => API.PokieGame;

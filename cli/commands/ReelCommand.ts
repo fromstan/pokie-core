@@ -8,7 +8,7 @@ import {
     ReelStripGenerationSummary,
     resolveReelStripGeneration,
     writeFileAtomically,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {assertBlueprintJsonDestination} from "./internal/assertBlueprintImportDestination.js";
 import {parseCanonicalNonNegativeInteger} from "./internal/parseCanonicalNonNegativeInteger.js";

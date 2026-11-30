@@ -5,7 +5,7 @@ import {emitPublicRuntime} from "./helpers/publicRuntime.js";
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import * as publicApi from "@fromstan/pokie";
+import * as publicApi from "@fromstan/pokie-core";
 import {
     BetModeDefinition, BetModesConfig, FreeGamesForcedFeatureEntryHandler, VideoSlotWithBetModesSession, type VideoSlotSessionHandling, SessionRuntime, SpinCommandHandler, Simulation, SimulationConfig, AggregateSimulationRunner, ReplayRecorder, generateExactWeightedOutcomeLibrary, InMemorySessionRepository, InMemoryWallet, InMemorySpinOperationLog,
     captureInitialPokieSessionState, VideoSlotSession, VideoSlotWithFreeGamesSession,
@@ -14,7 +14,7 @@ import {
     CustomLinesDefinitions, VideoSlotSessionSerializer,
     renderBuiltGameModule, renderBuiltGameModuleSource,
     InMemoryIdempotencyRepository, SpinReconciliationService, type SpinCommandResult, GameSession, type PokieGame, type GameBlueprint, type PokieSessionState, type RepositoryCommand,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {fractionalBetBlueprint, fractionalBetConfig, screenMultiplier} from "../fixtures/math/FractionalBetFixture.js";
 import {authoritativePaytableBlueprint} from "../fixtures/math/AuthoritativePaytableFixture.js";
 import {extensionGame, extensionRound, legacyRoundGame, LegacyRoundSession} from "./fixtures/RuntimeExtension.js";
@@ -30,7 +30,7 @@ function generated(blueprint: GameBlueprint, typed = false): PokieGame {
     }).outputText : renderBuiltGameModule(blueprint, "1.3.0");
     const module = {exports: {} as {default?: PokieGame}};
     vm.runInNewContext(`(function(require, module, exports) {${source}\n})`)((name: string) => {
-        if (name !== "@fromstan/pokie") throw new Error(`Private generated import: ${name}`);
+        if (name !== "@fromstan/pokie-core") throw new Error(`Private generated import: ${name}`);
         return publicApi;
     }, module, module.exports);
     return (module.exports.default ?? module.exports) as PokieGame;
@@ -99,15 +99,15 @@ describe("canonical runtime contracts", () => {
                 compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022},
             }).outputText);
             fs.writeFileSync(path.join(runtime.directory, "run.mjs"), `
-                import * as esm from "@fromstan/pokie";
-                import * as guest from "./guest/node_modules/@fromstan/pokie/dist/esm/index.js";
-                import * as browser from "@fromstan/pokie/browser";
+                import * as esm from "@fromstan/pokie-core";
+                import * as guest from "./guest/node_modules/@fromstan/pokie-core/dist/esm/index.js";
+                import * as browser from "@fromstan/pokie-core/browser";
                 import {createRequire} from "node:module";
                 import {legacyComposedGame as esmGame} from "./game.mjs";
                 import {legacyRoundGame as esmRoundGame} from "./extension.mjs";
                 import {probe} from "./probe.mjs";
                 const require = createRequire(import.meta.url);
-                const cjs = require("@fromstan/pokie");
+                const cjs = require("@fromstan/pokie-core");
                 const geometry = ${JSON.stringify(overscanGeometry)};
                 for (const api of [esm, cjs, browser]) {
                     const projection = new api.ScreenProjection(geometry);
@@ -1546,7 +1546,7 @@ describe("canonical runtime contracts", () => {
             // Give the consumer its own package scope so NodeNext cannot self-reference
             // the enclosing checkout instead of the freshly emitted dependency below.
             fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({name: "package-consumer", private: true, type: "module"}));
-            const packageRoot = path.join(directory, "node_modules/@fromstan/pokie");
+            const packageRoot = path.join(directory, "node_modules/@fromstan/pokie-core");
             fs.mkdirSync(packageRoot, {recursive: true});
             const metadata = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
             fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({...metadata, private: true, scripts: {}}));
@@ -1561,7 +1561,7 @@ describe("canonical runtime contracts", () => {
                 fs.writeFileSync(file, fixture);
                 const consumer = ts.createProgram([file], {strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, types: ["node"]});
                 expect(ts.getPreEmitDiagnostics(consumer).map(d => ts.flattenDiagnosticMessageText(d.messageText, "\n"))).toEqual([]);
-                const resolved = ts.resolveModuleName("@fromstan/pokie", file, consumer.getCompilerOptions(), ts.sys, undefined, undefined, extension === "mts" ? ts.ModuleKind.ESNext : ts.ModuleKind.CommonJS);
+                const resolved = ts.resolveModuleName("@fromstan/pokie-core", file, consumer.getCompilerOptions(), ts.sys, undefined, undefined, extension === "mts" ? ts.ModuleKind.ESNext : ts.ModuleKind.CommonJS);
                 const declaration = path.join(packageRoot, "dist/esm/index.d.ts");
                 expect(resolved.resolvedModule?.resolvedFileName).toBe(declaration);
                 expect(consumer.getSourceFile(declaration)).toBeDefined();

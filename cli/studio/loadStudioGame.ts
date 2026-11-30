@@ -8,7 +8,7 @@ import {
     type PokieGame,
     type PokieGameEntryModuleLoading,
     type ResolvedPokieGameEntryModule,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import {createRequire} from "module";
 import path from "path";
@@ -201,12 +201,12 @@ function loadCommonJsEntryWithStudioRuntime(entryPath: string, studioRequire: No
         packageRoot = path.dirname(packageRoot);
     }
     const dependencies = path.join(packageRoot, "node_modules");
-    const injectedRuntime = path.join(dependencies, "@fromstan", "pokie");
+    const injectedRuntime = path.join(dependencies, "@fromstan", "pokie-core");
     if (!fs.existsSync(injectedRuntime)) {
         fs.mkdirSync(path.dirname(injectedRuntime), {recursive: true});
         // The Studio runtime itself is a normal package directory. Linking it into the disposable
         // snapshot lets Node supply its own CJS wrapper, require.resolve and import callback.
-        fs.symlinkSync(path.dirname(studioRequire.resolve("@fromstan/pokie")), injectedRuntime, process.platform === "win32" ? "junction" : "dir");
+        fs.symlinkSync(path.dirname(studioRequire.resolve("@fromstan/pokie-core")), injectedRuntime, process.platform === "win32" ? "junction" : "dir");
     }
     return createRequire(entryPath)(entryPath) as Record<string, unknown>;
 }

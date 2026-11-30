@@ -5,7 +5,7 @@ import {
     WeightedOutcomeSelectionError,
     WeightedOutcomeSelector,
     buildWeightedOutcomeLibrary,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {artifactWith} from "../weightedoutcome/WeightedOutcomeTestFixtures.js";
 
 function fixedIntSource(value: number): WeightedOutcomeRandomSource {

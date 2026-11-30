@@ -1,4 +1,4 @@
-import {buildWeightedOutcomeLibrary, WeightedOutcomeLibrary, WeightedOutcomeLibraryBuildError} from "@fromstan/pokie";
+import {buildWeightedOutcomeLibrary, WeightedOutcomeLibrary, WeightedOutcomeLibraryBuildError} from "@fromstan/pokie-core";
 
 const CANONICAL_NON_NEGATIVE_INTEGER = /^(0|[1-9]\d*)$/;
 

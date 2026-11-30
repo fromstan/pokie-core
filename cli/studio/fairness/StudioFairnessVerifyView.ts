@@ -1,4 +1,4 @@
-import type {ValidationIssue} from "@fromstan/pokie";
+import type {ValidationIssue} from "@fromstan/pokie-core";
 
 // FairnessRoundProofVerifier.verify() never throws -- every outcome (a malformed candidate, a missing
 // commitment/sourceLibraryDir, a genuine mismatch) already rides on its own ValidationIssue[] output, so

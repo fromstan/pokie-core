@@ -38,7 +38,7 @@ import {
     resolveOutcomeLibraryGenerationDestination,
     describeUnsupportedProjectOperation,
     removePublishedDirectoryIfOwned,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {CommanderErrorMessages, createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
@@ -660,7 +660,7 @@ export class OutcomeLibraryCommand implements CliCommandHandling {
         resolvedRequest: ResolvedOutcomeLibraryGenerationRequest,
     ) {
         const sourcePaths = [packageRoot, ...(options.resume === undefined ? [] : [options.resume])];
-        // A generated package receives a local node_modules/@fromstan/pokie symlink so
+        // A generated package receives a local node_modules/@fromstan/pokie-core symlink so
         // it can run before npm install. The package and its executable dependencies
         // remain bound; node_modules caches are not product inputs and are skipped by
         // the shared binding hash itself.
@@ -1155,7 +1155,7 @@ export class OutcomeLibraryCommand implements CliCommandHandling {
         }};
     }
 
-    private buildDescriptorSource(configPath: string): import("@fromstan/pokie").OutputIdentity {
+    private buildDescriptorSource(configPath: string): import("@fromstan/pokie-core").OutputIdentity {
         const canonicalLocation = path.resolve(configPath);
         const descriptor = this.loadDescriptor(canonicalLocation);
         const referencedInputs = descriptor.modes.map((entry) => path.resolve(

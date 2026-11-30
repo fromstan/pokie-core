@@ -1,4 +1,4 @@
-import {StakeEngineExportModeInput, StakeEngineExportValidator} from "@fromstan/pokie";
+import {StakeEngineExportModeInput, StakeEngineExportValidator} from "@fromstan/pokie-core";
 import {buildStakeEngineTestLibrary} from "./StakeEngineTestFixtures.js";
 
 function baseMode(): StakeEngineExportModeInput {

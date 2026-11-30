@@ -10,7 +10,7 @@ import {
     PROJECT_TYPE_CAPABILITIES,
     StakeAdapterOutputBuilder,
     StakeEngineExporter,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 import {buildStakeEngineTestLibrary} from "../stakeengine/StakeEngineTestFixtures.js";
 

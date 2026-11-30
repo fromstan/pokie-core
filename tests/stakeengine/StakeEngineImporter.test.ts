@@ -10,7 +10,7 @@ import {
     StakeEngineImporter,
     StakeEngineInfo,
     WeightedOutcomeLibrary,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildSingleOutcomeStakeEngineLibrary, buildStakeEngineTestLibrary, stakeEngineTestProvenance} from "./StakeEngineTestFixtures.js";
 
 function readBooksLines(filePath: string): {id: number; events: unknown[]; payoutMultiplier: number}[] {

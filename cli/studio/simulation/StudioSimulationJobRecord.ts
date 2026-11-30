@@ -1,4 +1,4 @@
-import type {PokieProject, PreGeneratedRoundReplayDescriptor, SimulationReport, SimulationReportSet} from "@fromstan/pokie";
+import type {PokieProject, PreGeneratedRoundReplayDescriptor, SimulationReport, SimulationReportSet} from "@fromstan/pokie-core";
 import type {StudioSimulationStatisticsView} from "./StudioSimulationJobView.js";
 import type {StudioSimulationStatus} from "./StudioSimulationStatus.js";
 

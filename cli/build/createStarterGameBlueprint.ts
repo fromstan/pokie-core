@@ -1,4 +1,4 @@
-import type {GameBlueprint} from "@fromstan/pokie";
+import type {GameBlueprint} from "@fromstan/pokie-core";
 
 // The canonical starter game this CLI offers by default: every default the interactive "pokie create"
 // wizard offers (see GameBlueprintWizard,

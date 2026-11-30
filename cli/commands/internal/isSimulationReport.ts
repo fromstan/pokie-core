@@ -1,4 +1,4 @@
-import type {SimulationReport} from "@fromstan/pokie";
+import type {SimulationReport} from "@fromstan/pokie-core";
 import {isSimulationReport as hasSimulationReportShape} from "../../../src/reporting/isSimulationReportSet.js";
 import {validateSimulationReportExtensions} from "../../../src/reporting/validateSimulationReportExtensions.js";
 

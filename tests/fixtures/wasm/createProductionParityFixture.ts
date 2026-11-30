@@ -1,4 +1,4 @@
-import type {GameBlueprint} from "@fromstan/pokie";
+import type {GameBlueprint} from "@fromstan/pokie-core";
 
 /** The public string-seed reproduction, built from one validated Blueprint. */
 export const RNG_PARITY_BLUEPRINT: GameBlueprint = {

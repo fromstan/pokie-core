@@ -13,7 +13,7 @@ import {
     ReelStripScorer,
     RequiredAdjacencyConstraint,
     RequiredSequenceConstraint,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 describe("ReelStripGenerator", () => {
     test("the same seed always produces the same strip", () => {

@@ -10,7 +10,7 @@ import {
     ProjectResolving,
     ProjectTargetResolver,
     ProjectTargetMalformedError,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {withLinkedLocalPokieRuntime} from "../prepare/PackageCommandRunner.js";
 import {BlueprintProjectPreparer} from "./BlueprintProjectPreparer.js";
 import {BlueprintPreparationError} from "./BlueprintPreparationError.js";
@@ -158,7 +158,7 @@ export type PreparingRuntimePackageResolverDependencies = {
 //
 // `pokiePackageRoot` -- the running POKIE installation's own root directory (see cli/pokie.ts's
 // readOwnPackageRoot()) -- is what lets the default preparer's own "npm install" resolve its
-// generated "@fromstan/pokie" dependency against this exact installation (via withLocalPokieInstall) instead of a
+// generated "@fromstan/pokie-core" dependency against this exact installation (via withLocalPokieInstall) instead of a
 // registry, so a Blueprint prepares offline even when the running version has never been published.
 // Optional only so a caller that already supplies its own `preparer` (every test below) never has to
 // pass a real filesystem path it doesn't need; every real production call site (cli/pokie.ts,

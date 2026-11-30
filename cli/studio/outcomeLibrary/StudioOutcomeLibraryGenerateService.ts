@@ -40,7 +40,7 @@ import {
     ProjectTargetResolver,
     type GameBlueprint,
     type ProjectResolving,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {randomUUID} from "crypto";

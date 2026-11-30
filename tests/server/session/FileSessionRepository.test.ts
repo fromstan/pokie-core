@@ -1,6 +1,6 @@
 import {authoritativePaytableBlueprint, type AuthoredAwardCase} from "../../fixtures/math/AuthoritativePaytableFixture.js";
 import {FRACTIONAL_BET_STAKES, fractionalBetSession} from "../../fixtures/math/FractionalBetFixture.js";
-import {GamePackageGenerator, loadPokieGameRuntime, resolvePokieGameDependencyRoots, SymbolsCombination, VideoSlotSessionHandling, captureInitialPokieSessionState, captureRoundPokieSessionState, VideoSlotSessionSerializer, FileSessionRepository, PokieSessionState, SessionStateCorruptError, SessionVersionConflictError} from "@fromstan/pokie";
+import {GamePackageGenerator, loadPokieGameRuntime, resolvePokieGameDependencyRoots, SymbolsCombination, VideoSlotSessionHandling, captureInitialPokieSessionState, captureRoundPokieSessionState, VideoSlotSessionSerializer, FileSessionRepository, PokieSessionState, SessionStateCorruptError, SessionVersionConflictError} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -26,8 +26,8 @@ describe("FileSessionRepository", () => {
     it.each(["missing-symbol", "missing-count", "zero", "positive"] as AuthoredAwardCase[])("persists generated %s paytables and round records without implicit awards", async kind => {
         const model = authoritativePaytableBlueprint(kind, 0.01);
         const built = new GamePackageGenerator("1.3.0").generate(model, directory);
-        expect((await resolvePokieGameDependencyRoots(built.projectRoot))["@fromstan/pokie"])
-            .toBe(path.join(os.tmpdir(), "node_modules/@fromstan/pokie"));
+        expect((await resolvePokieGameDependencyRoots(built.projectRoot))["@fromstan/pokie-core"])
+            .toBe(path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core"));
         const loaded = await loadPokieGameRuntime(built.projectRoot, entry => require(entry));
         try {
             const session = loaded.game.createExactEnumerationSession!({generateSymbolsCombination: () => new SymbolsCombination<string>().fromMatrix(model.reelStrips!.map(strip => [strip[0]]))}) as VideoSlotSessionHandling;

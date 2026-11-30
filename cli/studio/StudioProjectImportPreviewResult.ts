@@ -1,4 +1,4 @@
-import type {ProjectCapabilities, ProjectType, WasmProductContractView} from "@fromstan/pokie";
+import type {ProjectCapabilities, ProjectType, WasmProductContractView} from "@fromstan/pokie-core";
 import type {StudioProjectRegistryView} from "./StudioProjectRegistryView.js";
 
 // The outcome of StudioProjectRegistrationService.previewImport — a read-only "detect" step Import

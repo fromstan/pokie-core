@@ -1,4 +1,4 @@
-import type {GameBlueprint, WeightedOutcomeLibrary} from "@fromstan/pokie";
+import type {GameBlueprint, WeightedOutcomeLibrary} from "@fromstan/pokie-core";
 
 export type AuthoredAwardCase = "missing-symbol" | "missing-count" | "zero" | "positive";
 

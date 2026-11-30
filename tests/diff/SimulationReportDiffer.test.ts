@@ -1,5 +1,5 @@
 import {featureAnalyticsReport, aggregate, corpus} from "../contracts/fixtures/FeatureAnalyticsFixture.js";
-import {SimulationReport, SimulationReportDiffer} from "@fromstan/pokie";
+import {SimulationReport, SimulationReportDiffer} from "@fromstan/pokie-core";
 
 const reproducibility = {
     game: {id: "sample-slot", name: "Sample Slot", version: "0.1.0"},

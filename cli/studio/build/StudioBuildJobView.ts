@@ -1,4 +1,4 @@
-import type {BuildProgress, OutputFormat} from "@fromstan/pokie";
+import type {BuildProgress, OutputFormat} from "@fromstan/pokie-core";
 import type {StudioBuildView} from "./StudioBuildView.js";
 import type {StudioJobRecoveryView} from "../jobs/StudioJobView.js";
 

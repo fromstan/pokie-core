@@ -1,4 +1,4 @@
-import type {OutcomeLibraryGenerationStrategy, PokieGameInfo} from "@fromstan/pokie";
+import type {OutcomeLibraryGenerationStrategy, PokieGameInfo} from "@fromstan/pokie-core";
 
 export type StudioOutcomeLibraryRegistryModeEntry = {
     readonly modeName: string;

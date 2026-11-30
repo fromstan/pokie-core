@@ -1,4 +1,4 @@
-import {InvalidJsonValueError, toCanonicalJson} from "@fromstan/pokie";
+import {InvalidJsonValueError, toCanonicalJson} from "@fromstan/pokie-core";
 
 describe("toCanonicalJson", () => {
     it("passes through primitives and null unchanged", () => {

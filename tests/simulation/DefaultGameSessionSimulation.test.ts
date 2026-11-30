@@ -15,7 +15,7 @@ import {
     VideoSlotConfig,
     VideoSlotSession,
     VideoSlotWinCalculator,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 describe("DefaultGameSessionSimulation", () => {
     test("simulation funds the session instead of stopping at the demo wallet balance", () => {

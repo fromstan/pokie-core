@@ -1,4 +1,4 @@
-import type * as Wasm from "@fromstan/pokie/wasm";
+import type * as Wasm from "@fromstan/pokie-core/wasm";
 
 /** Runs inside the verifier's real installed Worker; never retains round history.
  * Copy counters bound continuation work independently of noisy heap/GC samples. */

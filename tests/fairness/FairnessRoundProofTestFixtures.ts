@@ -5,7 +5,7 @@ import {
     OutcomeLibraryFolderReader,
     OutcomeLibraryFolderWriteResult,
     OutcomeLibraryFolderWriter,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 
 export const FAIRNESS_TEST_POKIE_VERSION = "1.3.0";

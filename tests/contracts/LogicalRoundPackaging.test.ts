@@ -4,7 +4,7 @@ import {ControllableDurableWallet} from "../server/wallet/fixtures/ControllableD
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 import {createOverscanGame} from "./fixtures/OverscanGame.js";
 import {setTransactionBoundaryHook} from "../../src/server/storage/internal/transactionBoundary.js";
 

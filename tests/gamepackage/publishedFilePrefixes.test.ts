@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {publishedFilePrefixes, runtimeDependencyFilePrefixes} from "@fromstan/pokie";
+import {publishedFilePrefixes, runtimeDependencyFilePrefixes} from "@fromstan/pokie-core";
 
 function packageWith(files: unknown, manifest: Record<string, unknown> = {}): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-published-files-"));
@@ -45,7 +45,7 @@ describe("runtimeDependencyFilePrefixes", () => {
 
     it("uses the host runtime's public export roots instead of its whole published tree", () => {
         const root = packageWith(["dist/", "src/", "docs/"], {
-            name: "@fromstan/pokie",
+            name: "@fromstan/pokie-core",
             exports: {
                 ".": {import: "./dist/esm/index.js"},
                 "./client/player": {import: "./dist/cli/client/player/index.js"},

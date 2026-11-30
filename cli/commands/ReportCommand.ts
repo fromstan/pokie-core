@@ -19,7 +19,7 @@ import {
     SimulationReportRendering,
     describeWasmUnsupportedOperation,
     SimulationReportSet,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {CliCommandHandling} from "../CliCommandHandling.js";

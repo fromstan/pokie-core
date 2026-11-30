@@ -7,7 +7,7 @@ import {
     type FreeGamesExactRtp,
     type OutcomeLibraryFolderReading,
     type WeightedOutcomeLibraryAnalysis,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import path from "node:path";
 import type {StudioOutcomeLibraryRegistryView} from "../outcomeLibrary/StudioOutcomeLibraryRegistryView.js";
 import {resolveProjectDirectory} from "../outcomeLibrary/resolveProjectDirectory.js";

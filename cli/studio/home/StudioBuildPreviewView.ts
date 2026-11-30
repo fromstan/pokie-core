@@ -1,4 +1,4 @@
-import type {GameBlueprintInfo, ValidationIssue} from "@fromstan/pokie";
+import type {GameBlueprintInfo, ValidationIssue} from "@fromstan/pokie-core";
 import type {BuildDestinationPreview} from "../previewBuildDestination.js";
 
 // POST /api/home/projects/build/preview's own DTO — never writes anything to disk (same reasoning as

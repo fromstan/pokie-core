@@ -2,7 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {ExternalExportModeInput, ExternalExportService, ExternalExportTargetRegistry, createLocalJsonExternalExportTarget} from "@fromstan/pokie";
+import {ExternalExportModeInput, ExternalExportService, ExternalExportTargetRegistry, createLocalJsonExternalExportTarget} from "@fromstan/pokie-core";
 import {externalExportTestLibrary} from "./ExternalExportTestFixtures.js";
 
 function sha256Hex(raw: string): string {

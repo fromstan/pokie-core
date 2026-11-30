@@ -12,7 +12,7 @@ import {resolveReelStripGeneration} from "./resolveReelStripGeneration.js";
 // renderBuiltGameModule below) and "src/index.ts" (the same module, typed and re-compilable via the
 // package's own "tsconfig.json"/"npm run build", the exact same canonical shape "pokie init"
 // scaffolds -- see renderBuiltGameModuleSource below). Both share every line of actual game-
-// assembly logic, the "@fromstan/pokie" runtime binding, and the final export statement (computed once here);
+// assembly logic, the "@fromstan/pokie-core" runtime binding, and the final export statement (computed once here);
 // only a type-only import and a type annotation differ between them -- see the "typeImport"/
 // "blueprintDeclaration" split below.
 //
@@ -240,7 +240,7 @@ ${winCalculatorDeclaration}        return ${wrapMaxWin(wrapJackpot(sessionConstr
     // build" recompiling src/index.ts type-checks cleanly under the package's own strict tsconfig.json
     // (blueprint's dynamically-keyed fields -- paytable, mechanics.freeGames.awardsByCount -- would
     // otherwise fail strict indexing checks against the object literal TypeScript infers for an
-    // unannotated "const blueprint = {...}"). Everything else -- the "@fromstan/pokie" runtime binding itself
+    // unannotated "const blueprint = {...}"). Everything else -- the "@fromstan/pokie-core" runtime binding itself
     // (still a plain require() destructure, not a typed import: every call it feeds stays untyped
     // "any" either way, so this never depends on "pokie"'s own exported method signatures) and the
     // final "module.exports" -- is byte-identical in both, so a real "npm run build" here reproduces
@@ -248,7 +248,7 @@ ${winCalculatorDeclaration}        return ${wrapMaxWin(wrapJackpot(sessionConstr
     // Built packages compile as CommonJS, while Pokie's package root resolves to its ESM
     // declarations. Pin the erased type import to require resolution so Node16-style consumers do
     // not reject it as an ESM type import from a CommonJS generated module.
-    const typeImport = format === "ts" ? `import type {GameBlueprint, PokieGameContext} from "@fromstan/pokie" with { "resolution-mode": "require" };\n\n` : "";
+    const typeImport = format === "ts" ? `import type {GameBlueprint, PokieGameContext} from "@fromstan/pokie-core" with { "resolution-mode": "require" };\n\n` : "";
     const weightedReels = blueprint.reelSequences?.flatMap((reel, reelIndex) => reel.type === "weighted" ? [{reelIndex, variants: reel.variants}] : []);
     const baseStateSchema = {kind: "seeded-video-slot", ...(blueprint.mechanics?.weightedBonus ? {rows: blueprint.rows} : {}), ...(weightedReels?.length ? {weightedReels} : {}), reels: blueprint.reels, symbols: blueprint.symbols, ...(blueprint.mechanics?.modifiers ? {modifiers: blueprint.mechanics.modifiers, rows: blueprint.rows, wilds: blueprint.wilds ?? []} : {}), ...(blueprint.screenGeometry ? {screenGeometry: blueprint.screenGeometry} : {})};
     const progressionStateSchema = blueprint.mechanics?.freeGames !== undefined ? {kind: "free-games", base: baseStateSchema} : baseStateSchema;
@@ -286,7 +286,7 @@ ${typeImport}// ----------------------------------------------------------------
 // ---------------------------------------------------------------------------
 const {
 ${requireNames.map((name) => `    ${name},`).join("\n")}
-} = require("@fromstan/pokie");
+} = require("@fromstan/pokie-core");
 
 // ---------------------------------------------------------------------------
 // Blueprint data (embedded verbatim from the source GameBlueprint JSON config)

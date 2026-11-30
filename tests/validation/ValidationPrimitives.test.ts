@@ -12,7 +12,7 @@ import {
     VideoSlotWinCalculator,
     WaysWinCalculator,
     WinEvaluationValidationContext,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 describe("ValidationResult", () => {
     test("hasErrors/hasWarnings/hasSeverity report on the issue severities actually present", () => {

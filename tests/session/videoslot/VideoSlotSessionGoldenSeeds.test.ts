@@ -5,7 +5,7 @@ import {
     VideoSlotConfig,
     VideoSlotSession,
     VideoSlotWinCalculator,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {goldenVideoSlotSymbolsSequences} from "./VideoSlotGoldenTestFixtures.js";
 
 // Pins the exact screen and win for a handful of known seeds against the fixed reel strips in

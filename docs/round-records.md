@@ -109,7 +109,7 @@ afterward throws a `TypeError`, and mutating whatever the caller originally pass
 record:
 
 ```ts
-import {RoundRecordBuildError} from "@fromstan/pokie";
+import {RoundRecordBuildError} from "@fromstan/pokie-core";
 
 try {
  buildRoundRecord({roundId: "", origin, stake: 1, steps: []});
@@ -124,7 +124,7 @@ For the common single-step case, `buildRoundRecordFromSession` builds straight f
 `VideoSlotSessionHandling`:
 
 ```ts
-import {buildRoundRecordFromSession} from "@fromstan/pokie";
+import {buildRoundRecordFromSession} from "@fromstan/pokie-core";
 
 session.play();
 const record = buildRoundRecordFromSession(session, {
@@ -143,7 +143,7 @@ For a multi-step round, build one `RoundRecordStepSource` per stage yourself (e.
 `getWinEvaluationResult()` in exactly this shape) and pass them all to `buildRoundRecord`:
 
 ```ts
-import {buildRoundRecord} from "@fromstan/pokie";
+import {buildRoundRecord} from "@fromstan/pokie-core";
 
 const record = buildRoundRecord({
  roundId: "round-42",
@@ -205,7 +205,7 @@ A `RoundRecord` built via `buildRoundRecord`/`buildRoundRecordFromSession` is al
 guarantee.
 
 ```ts
-import {PokieJsonRoundRecordProjector} from "@fromstan/pokie";
+import {PokieJsonRoundRecordProjector} from "@fromstan/pokie-core";
 
 const projector = new PokieJsonRoundRecordProjector();
 const json = projector.project(record);

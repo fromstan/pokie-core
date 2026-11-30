@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import type {loadPokieGame} from "@fromstan/pokie";
+import type {loadPokieGame} from "@fromstan/pokie-core";
 import {StudioOutcomeLibraryGenerateService} from "../../../cli/studio/outcomeLibrary/StudioOutcomeLibraryGenerateService.js";
 
 describe("StudioOutcomeLibraryGenerateService exact-math source loading", () => {

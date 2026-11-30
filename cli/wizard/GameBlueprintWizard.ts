@@ -6,7 +6,7 @@ import {
     type GameBlueprintInfo,
     type GameBlueprintMechanics,
     type SlotGameNameGenerating,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {createStarterGameBlueprint} from "../build/createStarterGameBlueprint.js";
 import {deriveManifestDefaults} from "../scaffold/deriveManifestDefaults.js";
 import type {GameBlueprintWizarding, GameBlueprintWizardOptions} from "./GameBlueprintWizarding.js";

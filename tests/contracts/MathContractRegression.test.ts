@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import * as api from "@fromstan/pokie";
-import * as wasm from "@fromstan/pokie/wasm";
+import * as api from "@fromstan/pokie-core";
+import * as wasm from "@fromstan/pokie-core/wasm";
 import {verifyFinalDelivery} from "../fixtures/math/FinalDeliveryContracts.js";
 import {optimizationBlueprint, optimizationRequest} from "./fixtures/OptimizationFixture.js";
 import {measureFinalWorkerContinuation} from "../fixtures/math/FinalWorkerContinuation.js";
@@ -17,7 +17,7 @@ describe("final math convergence", () => {
             const makeGame = (blueprint: api.GameBlueprint): api.PokieGame => {
                 const module = {exports: {}};
                 vm.runInNewContext(api.renderBuiltGameModule(blueprint, "2.0.0"), {module, require: (name: string) => {
-                    if (name !== "@fromstan/pokie") throw new Error(`Unexpected generated import: ${name}`);
+                    if (name !== "@fromstan/pokie-core") throw new Error(`Unexpected generated import: ${name}`);
                     return api;
                 }});
                 return module.exports as api.PokieGame;

@@ -17,7 +17,7 @@ import {
     SimulationReport,
     SimulationReportRendering,
     SimulationReportSet,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -104,7 +104,7 @@ function useReportSimulationFixture(name: string): () => string {
             filter: source => !["node_modules", ".pokie-runtime-cache"].includes(path.basename(source)),
         });
         const manifest = path.join(root, "package.json");
-        fs.writeFileSync(manifest, JSON.stringify({...JSON.parse(fs.readFileSync(manifest, "utf8")), dependencies: {"@fromstan/pokie": "*"}}));
+        fs.writeFileSync(manifest, JSON.stringify({...JSON.parse(fs.readFileSync(manifest, "utf8")), dependencies: {"@fromstan/pokie-core": "*"}}));
     }, PACKAGE_EXTRACTION_TEST_TIMEOUT);
     afterEach(() => {
         // Check the leases before deleting storage; deletion cannot prove release.

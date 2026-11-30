@@ -1,4 +1,4 @@
-import {GameSession, GameSessionConfig, type PokieGame, type SessionStateSchema} from "@fromstan/pokie";
+import {GameSession, GameSessionConfig, type PokieGame, type SessionStateSchema} from "@fromstan/pokie-core";
 
 /** Complete deterministic custom codec, deliberately without an exact payout provider. */
 class LegacyFractionalSession extends GameSession {

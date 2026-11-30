@@ -8,7 +8,7 @@ import {
     WeightedOutcomeLibrary,
     WeightedOutcomeSelector,
     computeWeightedOutcomeLibraryHash,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput, buildOutcomeLibraryFolderTestLibrary} from "./OutcomeLibraryFolderTestFixtures.js";
 
 describe("OutcomeLibraryFolderReader", () => {

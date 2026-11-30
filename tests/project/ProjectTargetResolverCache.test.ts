@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {ProjectTargetResolver} from "@fromstan/pokie";
+import {ProjectTargetResolver} from "@fromstan/pokie-core";
 
 describe("ProjectTargetResolver unchanged-package cache", () => {
     it("reuses the provenance-free tsPackage DTO until the declared entry changes", async () => {

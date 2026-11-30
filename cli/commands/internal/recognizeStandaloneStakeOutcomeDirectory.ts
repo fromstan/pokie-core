@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {PROJECT_TYPE_CAPABILITIES, type PokieProject} from "@fromstan/pokie";
+import {PROJECT_TYPE_CAPABILITIES, type PokieProject} from "@fromstan/pokie-core";
 
 // ProjectTargetResolver intentionally recognizes only POKIE-produced Stake exports: its result feeds
 // reconstruction and other project operations that require pokie-info.json provenance. Reporting and

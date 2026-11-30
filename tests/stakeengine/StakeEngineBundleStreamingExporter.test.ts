@@ -8,7 +8,7 @@ import {
     StakeEngineBundleStreamingExporter,
     StakeEngineIndex,
     StakeEngineInfo,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {ensureAtomicDirectoryExchange} from "../testUtils/atomicDirectoryExchange.js";
 import {buildStakeEngineTestLibrary, stakeEngineTestProvenance} from "./StakeEngineTestFixtures.js";
 

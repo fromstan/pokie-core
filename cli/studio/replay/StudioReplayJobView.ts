@@ -1,4 +1,4 @@
-import type {ReplayDescriptor} from "@fromstan/pokie";
+import type {ReplayDescriptor} from "@fromstan/pokie-core";
 import type {StudioReplayStatus} from "./StudioReplayStatus.js";
 import type {StudioJobRecoveryView} from "../jobs/StudioJobView.js";
 
@@ -24,8 +24,8 @@ export type StudioReplayJobView = {
     // Only present once `status` is "completed" — see StudioReplayExecutionService.run().
     descriptor?: ReplayDescriptor;
     /** Verified execution only, never a completed download. */
-    auditPrefix?: import("@fromstan/pokie").AuditRoundRecording;
-    nextCommand?: import("@fromstan/pokie").SessionCommand;
+    auditPrefix?: import("@fromstan/pokie-core").AuditRoundRecording;
+    nextCommand?: import("@fromstan/pokie-core").SessionCommand;
     // Only present once `status` is "failed" — a safe message, never a stack trace.
     error?: string;
     // The real outcome-library mode this job replays/replayed -- see StudioReplayJobRecord's own doc

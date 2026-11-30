@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import {stageCompiledTestRuntime} from "../../testUtils/stageCompiledTestRuntime.js";
-import type {GameBlueprint} from "@fromstan/pokie";
+import type {GameBlueprint} from "@fromstan/pokie-core";
 import {fractionalBetBlueprint} from "../../fixtures/math/FractionalBetFixture.js";
 
 // These tests copy the real host runtime and dependency graph several times per conversion.
@@ -65,7 +65,7 @@ export function writeDescriptorPackage(
     const model = options.model ?? fractionalBetBlueprint([0.05, 7.5, 1e-7], true);
     fs.writeFileSync(
         path.join(root, "package.json"),
-        JSON.stringify({name: "npm-identity", version: "99", dependencies: {"@fromstan/pokie": "*"}, pokie: {entry: "index.js"}}),
+        JSON.stringify({name: "npm-identity", version: "99", dependencies: {"@fromstan/pokie-core": "*"}, pokie: {entry: "index.js"}}),
     );
     fs.writeFileSync(
         path.join(root, "index.js"),
@@ -159,10 +159,10 @@ export function writeRunnableCodeFirstPackage(parent: string): string {
     fs.mkdirSync(root);
     // This source requires the public runtime. Declare it so the loader resolves the
     // suite's staged installation instead of snapshotting the embedding checkout.
-    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({name: "code-first-probe", version: "1", dependencies: {"@fromstan/pokie": "*"}, pokie: {entry: "index.js"}}));
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({name: "code-first-probe", version: "1", dependencies: {"@fromstan/pokie-core": "*"}, pokie: {entry: "index.js"}}));
     fs.writeFileSync(path.join(root, "index.js"), `
 const {VideoSlotConfig, VideoSlotWithFreeGamesConfig, VideoSlotWithFreeGamesSession,
-    SymbolsSequence, SymbolsCombinationsGenerator, SeededRandomNumberGenerator, CustomLinesDefinitions, Paytable} = require("@fromstan/pokie");
+    SymbolsSequence, SymbolsCombinationsGenerator, SeededRandomNumberGenerator, CustomLinesDefinitions, Paytable} = require("@fromstan/pokie-core");
 const manifest = {id: "code-first-probe", name: "Code first probe", version: "1"};
 const symbols = ["A", "B", "S"];
 const strips = [["A", "B", "S", "A"], ["B", "S", "A", "A"], ["S", "A", "B", "A"]];

@@ -1,5 +1,5 @@
 import {Command} from "commander";
-import {PokieGamePackageValidator, STUDIO_OPERATION} from "@fromstan/pokie";
+import {PokieGamePackageValidator, STUDIO_OPERATION} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {createPreparingRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
 import {openBrowser} from "../openBrowser.js";

@@ -36,7 +36,7 @@ export function createCanonicalWasmFixture(options: CanonicalWasmFixtureOptions 
     const model = options.blueprint ? {...resolveSharedSlotMathModel(options.blueprint), features: {schemaVersion: "pokie.features.v1" as const, blueprint: options.blueprint}} : ordinaryModel;
     const configurationHash = sha256(new TextEncoder().encode(stableSlotMathJson(model)));
     const descriptor = {schemaVersion: "1.0.0", component, serialization, host, capabilities,
-        artifact: {format: "pokie.wasm.v1" as const, abiVersion: "3.0.0", adapter: "@fromstan/pokie/wasm" as const, configurationHash}};
+        artifact: {format: "pokie.wasm.v1" as const, abiVersion: "3.0.0", adapter: "@fromstan/pokie-core/wasm" as const, configurationHash}};
     const bytes = options.blueprint ? compileCanonicalWasmBuild(model, descriptor) : compileSharedSlotBuild(model, descriptor);
     if (options.trapping) {
         // A valid but incompatible executable, with an internally recomputed outer hash.

@@ -1,4 +1,4 @@
-import type {PokieProject, RunnableRuntimePlan} from "@fromstan/pokie";
+import type {PokieProject, RunnableRuntimePlan} from "@fromstan/pokie-core";
 
 /**
  * A safe, caller-facing account of a failed runnable-runtime plan.  The

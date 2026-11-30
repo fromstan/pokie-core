@@ -75,7 +75,7 @@ describe("ParSheetExporter", () => {
             const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
             const {createRequire} = require("node:module");
             const {model, screen, expectedWin, filePath, dir, runtimePackageRoot} = JSON.parse(fs.readFileSync(0, "utf8"));
-            const api = createRequire(path.join(runtimePackageRoot, "consumer.cjs"))("@fromstan/pokie");
+            const api = createRequire(path.join(runtimePackageRoot, "consumer.cjs"))("@fromstan/pokie-core");
             (async () => {
                 const started = Date.now(), phases = {};
                 const issues = await new api.ParSheetExporter("1.3.0").exportToFile(model, filePath);

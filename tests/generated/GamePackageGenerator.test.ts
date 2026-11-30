@@ -28,7 +28,7 @@ import {
     VideoSlotWithFreeGamesSessionState,
     VideoSlotSessionSerializer,
     VideoSlotWithBetModesSession,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -104,7 +104,7 @@ describe("GamePackageGenerator", () => {
 
     it("preserves weighted variants and seeded math in generated and compiled typed entrypoints", async () => {
         const games = await loadGeneratedEntrypoints(weightedBlueprint);
-        const sessions = games.map(game => game.createSession({seed: "weighted-formats"}) as import("@fromstan/pokie").VideoSlotSession);
+        const sessions = games.map(game => game.createSession({seed: "weighted-formats"}) as import("@fromstan/pokie-core").VideoSlotSession);
         for (let round = 0; round < 20; round++) {
             for (const session of sessions) session.play();
             expect(sessions[0].toSessionState()).toEqual(sessions[1].toSessionState());
@@ -124,7 +124,7 @@ describe("GamePackageGenerator", () => {
         const compiledPath = path.join(result.projectRoot, "dist", "fractional-typed.js");
         fs.writeFileSync(compiledPath, compiled.outputText);
         const dependencies = await resolvePokieGameDependencyRoots(result.projectRoot);
-        expect(dependencies["@fromstan/pokie"]).toBe(fs.realpathSync(path.join(os.tmpdir(), "node_modules/@fromstan/pokie")));
+        expect(dependencies["@fromstan/pokie-core"]).toBe(fs.realpathSync(path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core")));
         const cjs = await loadPokieGameRuntime(result.projectRoot, entry => require(entry));
         fractionalGames.push(cjs);
         const typed = await loadPokieGameRuntime(result.projectRoot, entry => require(path.join(path.dirname(entry), "fractional-typed.js")));
@@ -485,7 +485,7 @@ describe("GamePackageGenerator", () => {
 
         expect(pkg.name).toBe("sample-slot");
         expect(pkg.version).toBe("0.1.0");
-        expect(pkg.dependencies).toEqual({"@fromstan/pokie": "^1.3.0"});
+        expect(pkg.dependencies).toEqual({"@fromstan/pokie-core": "^1.3.0"});
         expect(pkg.pokie).toEqual({entry: "./dist/index.js"});
         expect(pkg.main).toBe("./dist/index.js");
         expect(pkg.exports).toBe("./dist/index.js");
@@ -561,7 +561,7 @@ describe("GamePackageGenerator", () => {
         const source = fs.readFileSync(path.join(result.projectRoot, "src", "index.ts"), "utf-8");
         const distIndexJs = fs.readFileSync(path.join(result.projectRoot, "dist", "index.js"), "utf-8");
 
-        expect(source).toContain('import type {GameBlueprint, PokieGameContext} from "@fromstan/pokie" with { "resolution-mode": "require" };');
+        expect(source).toContain('import type {GameBlueprint, PokieGameContext} from "@fromstan/pokie-core" with { "resolution-mode": "require" };');
         expect(source).toContain("const blueprint: GameBlueprint = ");
         expect(source).toContain("const sequences: unknown[] = [];");
         expect(source).toContain("module.exports = {");

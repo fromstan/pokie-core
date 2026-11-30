@@ -1,6 +1,6 @@
 import {parentPort, workerData} from "worker_threads";
 import {StudioBuildService} from "./StudioBuildService.js";
-import {PackageBlueprintExtraction, type OutputFormat} from "@fromstan/pokie";
+import {PackageBlueprintExtraction, type OutputFormat} from "@fromstan/pokie-core";
 
 // An asynchronous descriptor may have no active I/O handle. Keep ownership until the
 // parent receives its terminal message or explicitly terminates this worker.

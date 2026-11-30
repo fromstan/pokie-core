@@ -5,7 +5,7 @@ import {
     ExternalExportTarget,
     ExternalRoundProjector,
     RoundRecord,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {externalExportTestLibrary} from "./ExternalExportTestFixtures.js";
 
 class MarkerRoundProjector implements ExternalRoundProjector {

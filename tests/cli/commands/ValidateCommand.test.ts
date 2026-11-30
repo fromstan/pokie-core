@@ -1,5 +1,5 @@
 import {weightedBlueprint} from "../../contracts/fixtures/WeightedWholeSequenceGame.js";
-import {OutcomeLibraryFolderModeIndex, OutcomeLibraryFolderWriter, PokieGamePackageValidating, PokieGamePackageValidationReport, PokieGamePackageValidator, resolvePokieGameDependencyRoots} from "@fromstan/pokie";
+import {OutcomeLibraryFolderModeIndex, OutcomeLibraryFolderWriter, PokieGamePackageValidating, PokieGamePackageValidationReport, PokieGamePackageValidator, resolvePokieGameDependencyRoots} from "@fromstan/pokie-core";
 import {createPackageExtractionTestEnvironment} from "../../contracts/fixtures/PackageExtractionFixture.js";
 import fs from "fs";
 import os from "os";
@@ -540,7 +540,7 @@ describe("ValidateCommand project artifacts and CI report schema", () => {
 
     it("validates a resolved Stake Engine export through its own export contract", async () => {
         const stakeDir = path.join(outDir, "stake-export");
-        const {StakeEngineExporter} = await import("@fromstan/pokie");
+        const {StakeEngineExporter} = await import("@fromstan/pokie-core");
         const {buildStakeEngineTestLibrary} = await import("../../stakeengine/StakeEngineTestFixtures.js");
         await new StakeEngineExporter("1.3.0").exportToDirectory([{modeName: "base", cost: 1,
             library: buildStakeEngineTestLibrary({libraryId: "validate-stake", betMode: "base", stake: 1})}], stakeDir);
@@ -691,10 +691,10 @@ describe("ValidateCommand (integration, real PokieGamePackageValidator + fixture
             });
             const manifestPath = path.join(fixtureRoot, "package.json");
             const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-            manifest.dependencies = {...manifest.dependencies, "@fromstan/pokie": "*"};
+            manifest.dependencies = {...manifest.dependencies, "@fromstan/pokie-core": "*"};
             fs.writeFileSync(manifestPath, JSON.stringify(manifest));
-            expect((await resolvePokieGameDependencyRoots(fixtureRoot))["@fromstan/pokie"])
-                .toBe(path.join(os.tmpdir(), "node_modules/@fromstan/pokie"));
+            expect((await resolvePokieGameDependencyRoots(fixtureRoot))["@fromstan/pokie-core"])
+                .toBe(path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core"));
         }
     });
 
@@ -895,7 +895,7 @@ it("reports an oversized source as inconclusive before structural parsing or rep
 });
 
 it("analyzes the original PAR workbook while structurally validating its owned runtime", async () => {
-    const {ParSheetExporter} = await import("@fromstan/pokie");
+    const {ParSheetExporter} = await import("@fromstan/pokie-core");
     const {AdvancedModelSourceValidator} = await import("../../../src/validation/AdvancedModelSourceValidator.js");
     const {fractionalBetBlueprint} = await import("../../fixtures/math/FractionalBetFixture.js");
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "validate-par-authority-"));

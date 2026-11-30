@@ -57,7 +57,7 @@ describe("FormatConversionPlanner", () => {
             fs.writeFileSync(executableDependency, "module.exports = 1;");
             fs.writeFileSync(path.join(runtimeCache, "jest"), "first");
             fs.writeFileSync(path.join(packageCache, "jest"), "first");
-            fs.symlinkSync(runtime, path.join(packageRoot, "node_modules", "@fromstan", "pokie"), "dir");
+            fs.symlinkSync(runtime, path.join(packageRoot, "node_modules", "@fromstan", "pokie-core"), "dir");
             const prepared = computeBuildInputHash([packageRoot]);
 
             fs.writeFileSync(path.join(runtimeCache, "jest"), "second");
@@ -83,7 +83,7 @@ describe("FormatConversionPlanner", () => {
             fs.writeFileSync(path.join(packageRoot, "package.json"), '{"pokie":{"entry":"./dist/index.js"}}');
             fs.writeFileSync(entry, "module.exports = {version: 1};");
             fs.writeFileSync(runtimeFile, "module.exports = {runtime: 1};");
-            fs.symlinkSync(runtime, path.join(packageRoot, "node_modules", "@fromstan", "pokie"), "dir");
+            fs.symlinkSync(runtime, path.join(packageRoot, "node_modules", "@fromstan", "pokie-core"), "dir");
             const prepared = computeProjectInputBindingHash({type: "tsPackage", rootPath: packageRoot});
 
             fs.writeFileSync(runtimeFile, "module.exports = {runtime: 2};");

@@ -4,7 +4,7 @@ import {
     VideoSlotConfig, VideoSlotSession, VideoSlotWithBetModesSession,
     VideoSlotWithFreeGamesConfig, VideoSlotWithFreeGamesSession,
     type PokieGame, type VideoSlotSessionHandling,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export const legacyCompositions = ["free-games", "bet-modes", "bet-free", "free-bet"] as const;
 export type LegacyComposition = typeof legacyCompositions[number];

@@ -1,6 +1,6 @@
 import fs from "fs";
 import readline from "readline";
-import {WeightedOutcomeInput} from "@fromstan/pokie";
+import {WeightedOutcomeInput} from "@fromstan/pokie-core";
 
 // Streams "filePath" (one canonical-JSON `{"id": string, "weight": number, "record": object}` outcome per
 // line, NOT wrapped in a WeightedOutcomeLibrary object) via Node's readline over a read stream — so

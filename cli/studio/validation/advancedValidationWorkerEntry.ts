@@ -1,5 +1,5 @@
 import {parentPort, workerData} from "node:worker_threads";
-import {AdvancedModelSourceValidator, type AdvancedAnalysisLimits} from "@fromstan/pokie";
+import {AdvancedModelSourceValidator, type AdvancedAnalysisLimits} from "@fromstan/pokie-core";
 
 // Keep the worker alive until the parent receives the terminal message (an async validation may
 // have no active I/O handle of its own).

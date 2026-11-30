@@ -55,7 +55,7 @@ import {
     VALIDATE_OPERATION,
     isSimulationReportSet,
     type SimulationReportExactReference,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {deriveDeterministicSeed} from "../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import {projectRevision} from "../../src/optimization/internal/optimizationData.js";
 import crypto from "crypto";

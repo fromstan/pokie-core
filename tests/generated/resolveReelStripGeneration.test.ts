@@ -1,4 +1,4 @@
-import {GameBlueprint, resolveReelStripGeneration} from "@fromstan/pokie";
+import {GameBlueprint, resolveReelStripGeneration} from "@fromstan/pokie-core";
 import {materializeAuthoredBlueprint} from "../../src/generated/materializeAuthoredBlueprint.js";
 
 function baseBlueprint(overrides: Partial<GameBlueprint> = {}): GameBlueprint {

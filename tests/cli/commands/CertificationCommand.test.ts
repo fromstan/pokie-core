@@ -2,7 +2,7 @@ import {
     CertificationPackVerifying,
     DEFAULT_CERTIFICATION_PACK_TEMPLATE,
     ProjectResolving,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CertificationCommand} from "../../../cli/commands/CertificationCommand.js";
 
 function commandWith(verifier: CertificationPackVerifying, loadJson: (filePath: string) => unknown): CertificationCommand {

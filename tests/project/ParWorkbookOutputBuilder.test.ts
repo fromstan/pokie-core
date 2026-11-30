@@ -12,7 +12,7 @@ import {
     PokieProject,
     PROJECT_TYPE_CAPABILITIES,
     type ParSheetExporting,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 function parWorkbookProjectOf(rootPath: string): PokieProject {
     return {

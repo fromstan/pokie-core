@@ -83,7 +83,7 @@ invariants below actually hold, rather than leaving it to every caller to reimpl
  that failure was a normally-reported issue or a caught exception.
 
 ```ts
-import {ExternalExportService} from "@fromstan/pokie";
+import {ExternalExportService} from "@fromstan/pokie-core";
 
 const result = await new ExternalExportService().deploy(target, modes);
 
@@ -296,7 +296,7 @@ lowercase hex characters, so it can never itself be `".."` or contain a path sep
 ```
 
 ```ts
-import {ExternalExportService, ExternalExportTargetRegistry, createLocalJsonExternalExportTarget} from "@fromstan/pokie";
+import {ExternalExportService, ExternalExportTargetRegistry, createLocalJsonExternalExportTarget} from "@fromstan/pokie-core";
 
 const target = createLocalJsonExternalExportTarget({outDir: "./out/local-example"});
 

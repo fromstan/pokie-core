@@ -1,4 +1,4 @@
-import {OutcomeLibraryFolderWriteResult, OutcomeLibraryFolderWriter} from "@fromstan/pokie";
+import {OutcomeLibraryFolderWriteResult, OutcomeLibraryFolderWriter} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 
 export const CERTIFICATION_TEST_POKIE_VERSION = "1.3.0";

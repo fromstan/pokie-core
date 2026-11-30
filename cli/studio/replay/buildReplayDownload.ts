@@ -1,4 +1,4 @@
-import type {ReplayDescriptor} from "@fromstan/pokie";
+import type {ReplayDescriptor} from "@fromstan/pokie-core";
 
 export type StudioReplayDownload = {
     contentType: string;

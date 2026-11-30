@@ -15,7 +15,7 @@ import {
     ProjectTargetResolver,
     readWasmComponentInfo,
     SERVE_OPERATION,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {passthroughRuntimePackageResolver, RuntimePackageResolution, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
 import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";

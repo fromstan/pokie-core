@@ -12,7 +12,7 @@ import {
     CertificationPackModeSampleInput,
     OutcomeLibraryFolderValidating,
     OutcomeLibraryFolderValidator,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import {resolveProjectDirectory} from "../outcomeLibrary/resolveProjectDirectory.js";
 import type {StudioCertificationBuildView} from "./StudioCertificationBuildView.js";

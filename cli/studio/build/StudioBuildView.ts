@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, OutputFormat, ProjectType, StakeEngineInfo} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutputFormat, ProjectType, StakeEngineInfo} from "@fromstan/pokie-core";
 
 // POST /api/project/build/build's own DTO -- mirrors BuildOutputBuilderRegistry.build()'s own outcomes
 // exactly, the same ones "pokie build <project> --target <target>" itself can hit: a successful build's
@@ -21,7 +21,7 @@ export type StudioBuildView =
           /** Durable PAR import records, when this artifact was derived from a workbook. */
           readonly importedBlueprintPath?: string;
           readonly conversionEvidencePath?: string;
-          readonly parConversion?: import("@fromstan/pokie").BuildOutputResult["parConversion"];
+          readonly parConversion?: import("@fromstan/pokie-core").BuildOutputResult["parConversion"];
           readonly preflight?: {readonly estimatedItemCount?: string; readonly estimatedBytes?: string; readonly complexityWarning?: string};
           /** Exact Stake publication evidence for the goal-oriented Stake card. */
           readonly stakeManifest?: StakeEngineInfo;

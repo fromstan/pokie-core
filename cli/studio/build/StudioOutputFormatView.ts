@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, OutputFormat, BuildProductMatrixCellState} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutputFormat, BuildProductMatrixCellState} from "@fromstan/pokie-core";
 
 // GET /api/project/build/targets' own DTO -- one entry per BuildOutputBuilderRegistry.listTargets(),
 // with `supported` already resolved against the active project's own ProjectType (see

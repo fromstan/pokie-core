@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {buildPackageJsonPatch, PackageJsonLike, PokieGameInfo, renderTsconfig} from "@fromstan/pokie";
+import {buildPackageJsonPatch, PackageJsonLike, PokieGameInfo, renderTsconfig} from "@fromstan/pokie-core";
 import type {PackageModuleFormat} from "../../src/gamepackage/renderTsconfig.js";
 import {deriveManifestDefaults} from "./deriveManifestDefaults.js";
 import {GamePackageMergeConflictError, PackageJsonFieldConflict} from "./GamePackageMergeConflictError.js";

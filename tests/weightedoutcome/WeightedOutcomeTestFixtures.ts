@@ -6,7 +6,7 @@ import {
     WinningValue,
     buildRoundRecord,
     type RoundRecordFeatureEventInput,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export const testProvenance: RoundRecordOrigin = {
     game: {id: "sample-slot", name: "Sample Slot", version: "0.1.0"},

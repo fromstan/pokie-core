@@ -1,4 +1,4 @@
-import {PokieProject, ProjectResolving, ProjectTargetMalformedError, ProjectTargetUnsupportedError, resolvePokieGameDependencyRoots} from "@fromstan/pokie";
+import {PokieProject, ProjectResolving, ProjectTargetMalformedError, ProjectTargetUnsupportedError, resolvePokieGameDependencyRoots} from "@fromstan/pokie-core";
 import ExcelJS from "@xlvane/exceljs";
 import fs from "fs";
 import os from "os";
@@ -263,9 +263,9 @@ describe("InspectCommand (integration, real GamePackageInspector)", () => {
         const packageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-inspect-hand-written-"));
         fs.cpSync(path.join(__dirname, "..", "..", "gamepackage", "fixtures", "valid-game"), packageRoot, {recursive: true});
         const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-        fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({...manifest, dependencies: {"@fromstan/pokie": "*"}}));
+        fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({...manifest, dependencies: {"@fromstan/pokie-core": "*"}}));
         try {
-            expect(await resolvePokieGameDependencyRoots(packageRoot)).toEqual({"@fromstan/pokie": path.join(os.tmpdir(), "node_modules/@fromstan/pokie")});
+            expect(await resolvePokieGameDependencyRoots(packageRoot)).toEqual({"@fromstan/pokie-core": path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core")});
             const command = new InspectCommand();
             const exitCode = await command.run([packageRoot]);
 

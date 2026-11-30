@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import type * as PublicApi from "@fromstan/pokie";
-import type {PokieGame, PokieSessionState, SpinCommandResult, VideoSlotSessionHandling} from "@fromstan/pokie";
+import type * as PublicApi from "@fromstan/pokie-core";
+import type {PokieGame, PokieSessionState, SpinCommandResult, VideoSlotSessionHandling} from "@fromstan/pokie-core";
 import type {legacyRoundGame} from "./RuntimeExtension.js";
 import type {legacyComposedGame} from "./LegacyComposedGame.js";
 

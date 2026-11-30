@@ -1,4 +1,4 @@
-import {SeededRandomNumberGenerator} from "@fromstan/pokie";
+import {SeededRandomNumberGenerator} from "@fromstan/pokie-core";
 
 describe("SeededRandomNumberGenerator", () => {
     test("stays within the requested [min, max) range", () => {

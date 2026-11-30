@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, OutputFormat, ProjectType} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutputFormat, ProjectType} from "@fromstan/pokie-core";
 
 // POST /api/project/build/preview's own DTO -- the pre-build counterpart to StudioBuildView
 // (see its own doc comment): the exact same registry-resolved target/destination/sourceType a subsequent

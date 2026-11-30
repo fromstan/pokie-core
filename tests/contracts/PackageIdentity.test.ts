@@ -12,7 +12,7 @@ import {inspectRuntimeGraph, runtimeEdges} from "./helpers/runtimeGraph.js";
 import {PACKAGE_EXTRACTION_TEST_TIMEOUT} from "./fixtures/PackageExtractionFixture.js";
 
 const root = path.resolve(__dirname, "../..");
-const identity = "@fromstan/pokie";
+const identity = "@fromstan/pokie-core";
 const metadata = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const tempRoot = path.join(root, "node_modules/.cache/pokie-tmp");
 
@@ -48,7 +48,7 @@ function files(directory: string): string[] {
 // Local, private compiler fixtures exercise Node's resolver, never Jest's name mappings.
 // They do not pack, install, build production dist, or contact a registry.
 function nativeRuntimeFixture(directory: string): void {
-    const packageRoot = path.join(directory, "node_modules/@fromstan/pokie");
+    const packageRoot = path.join(directory, "node_modules/@fromstan/pokie-core");
     fs.mkdirSync(packageRoot, {recursive: true});
     fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({...metadata, private: true, scripts: {}}));
     for (const [sourceRoot, destination, module] of [
@@ -112,7 +112,7 @@ describe("Package delivery identity", () => {
             fs.unlinkSync(path.join(fixtureModules, identity));
             fs.symlinkSync(path.join(directory, "missing-runtime"), path.join(fixtureModules, identity), "dir");
             linkFixtureRuntime(runtimeRoot, fixtureModules);
-            fs.writeFileSync(path.join(directory, "fixtures/consumer.cjs"), "const runtime = require('@fromstan/pokie'); console.log(typeof runtime.loadPokieGameRuntime);");
+            fs.writeFileSync(path.join(directory, "fixtures/consumer.cjs"), "const runtime = require('@fromstan/pokie-core'); console.log(typeof runtime.loadPokieGameRuntime);");
             expect(execFileSync(process.execPath, [path.join(directory, "fixtures/consumer.cjs")], {encoding: "utf8"})).toBe("function\n");
             const manifest = {id: "private-slot", name: "Private slot", version: "0.1.0"};
             const scaffold = new GamePackageMerger(metadata.version).merge(path.join(directory, "private-slot"));
@@ -157,7 +157,7 @@ describe("Package delivery identity", () => {
                 const isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'external-consumer-'));
                 try {
                     fs.writeFileSync(path.join(isolated, 'package.json'), JSON.stringify({private:true, pokie:{entry:'./game.cjs'}}));
-                    fs.writeFileSync(path.join(isolated, 'game.cjs'), "const runtime = require('@fromstan/pokie'); module.exports = {getInfo(){return {id:'external',name:'External',version:'1'};}, createSession(){return new runtime.SeededRandomNumberGenerator('external');}};");
+                    fs.writeFileSync(path.join(isolated, 'game.cjs'), "const runtime = require('@fromstan/pokie-core'); module.exports = {getInfo(){return {id:'external',name:'External',version:'1'};}, createSession(){return new runtime.SeededRandomNumberGenerator('external');}};");
                     process.chdir(os.tmpdir());
                     for (const [load, release] of [[loadPokieGame, releasePokieGame], [require('${identity}').loadPokieGame, require('${identity}').releasePokieGame]]) {
                         const game = await load(isolated); assert.equal(game.createSession().getRandomInt(0,100), new ESM('external').getRandomInt(0,100));
@@ -214,7 +214,7 @@ describe("Package delivery identity", () => {
     it.each([
         'import "node:crypto";', 'export * from "fs/promises";', 'const fs = require("fs");',
         'void import("node:worker_threads");', 'import fs = require("node:fs");',
-        'void import(`node:net`);', 'require.resolve("fs/promises");', 'export * from "@fromstan/pokie";',
+        'void import(`node:net`);', 'require.resolve("fs/promises");', 'export * from "@fromstan/pokie-core";',
     ])("rejects portable runtime edge %s with an offending dependency path", source => {
         const directory = fixtureDirectory();
         try {
@@ -283,7 +283,7 @@ describe("Package delivery identity", () => {
     });
 
     it.each([
-        'npx --package @fromstan/pokie pokie dev ./game', 'from "@fromstan/pokie"',
+        'npx --package @fromstan/pokie-core pokie dev ./game', 'from "@fromstan/pokie-core"',
         'npx --no-install pokie inspect .', 'npx --no-install\n  pokie dev ./game',
         'pokie.entry .pokie pokie-info.json pokie.state.v2', 'https://github.com/sta-ger/pokie-examples',
     ])("preserves product contracts and explicit scoped launch guidance: %s", text => {

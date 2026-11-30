@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
-import {POKIE_WASM_RUNTIME_API_VERSION, BoundedPokieWasmTraceCollector} from "@fromstan/pokie";
-import * as browser from "@fromstan/pokie/browser";
-import {instantiatePokieWasm, SeededPokieWasmHost} from "@fromstan/pokie/wasm";
+import {POKIE_WASM_RUNTIME_API_VERSION, BoundedPokieWasmTraceCollector} from "@fromstan/pokie-core";
+import * as browser from "@fromstan/pokie-core/browser";
+import {instantiatePokieWasm, SeededPokieWasmHost} from "@fromstan/pokie-core/wasm";
 import {createCanonicalWasmFixture} from "../fixtures/wasm/createCanonicalWasmFixture.js";
 
 describe("browser-safe WASM runtime API", () => {

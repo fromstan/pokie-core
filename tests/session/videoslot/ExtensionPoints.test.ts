@@ -35,9 +35,9 @@ import {
     WinningValueDescribing,
     WinningWay,
     WinningWayDescribing,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 
 import {legacyComposedGame, legacyCompositions} from "../../contracts/fixtures/LegacyComposedGame.js";
 import {legacyFractionalGame} from "../../contracts/fixtures/LegacyFractionalGame.js";

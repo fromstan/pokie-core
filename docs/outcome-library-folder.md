@@ -354,7 +354,7 @@ import {
  OutcomeLibraryFolderReader,
  OutcomeLibraryFolderWriter,
  loadWeightedOutcomeLibraryFromFolder,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 // "outcomes" can be a plain array or a genuine AsyncIterable (e.g. an async generator reading from a database
 // cursor or a JSONL file) — consumed exactly once, streamed straight to disk. Streaming sources must already
@@ -366,7 +366,7 @@ await new OutcomeLibraryFolderWriter(pokieVersion).writeToDirectory(
 );
 
 // For a streaming source with natural 0,1,2,... ids, use the helper instead of hand-picking an offset:
-import {canonicalSequentialOutcomeIds} from "@fromstan/pokie";
+import {canonicalSequentialOutcomeIds} from "@fromstan/pokie-core";
 for (const id of canonicalSequentialOutcomeIds(count)) {
  const outcome = {id, weight: 1, record};
  // yield outcome from your generator

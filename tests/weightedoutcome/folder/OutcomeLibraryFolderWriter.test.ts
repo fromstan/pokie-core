@@ -13,7 +13,7 @@ import {
     WeightedOutcomeLibraryAnalyzer,
     WeightedOutcomeInput,
     capturePublishDirectoryOwnership,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput, buildOutcomeLibraryFolderTestLibrary} from "./OutcomeLibraryFolderTestFixtures.js";
 
 function siblingLeftovers(outDir: string): string[] {

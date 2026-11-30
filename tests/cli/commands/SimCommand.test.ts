@@ -20,7 +20,7 @@ import {
     SIM_OPERATION,
     WeightedOutcomeRandomSource,
     loadPokieWasmFileRuntime,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import ExcelJS from "@xlvane/exceljs";
 import fs from "fs";
 import os from "os";
@@ -44,7 +44,7 @@ beforeAll(() => {
         const root = path.join(os.tmpdir(), name);
         fs.cpSync(path.join(__dirname, "..", "fixtures", name), root, {recursive: true});
         const manifest = path.join(root, "package.json");
-        fs.writeFileSync(manifest, JSON.stringify({...JSON.parse(fs.readFileSync(manifest, "utf8")), dependencies: {"@fromstan/pokie": "*"}}));
+        fs.writeFileSync(manifest, JSON.stringify({...JSON.parse(fs.readFileSync(manifest, "utf8")), dependencies: {"@fromstan/pokie-core": "*"}}));
         simulationFixtures.set(name, root);
     }
 }, PACKAGE_EXTRACTION_TEST_TIMEOUT);

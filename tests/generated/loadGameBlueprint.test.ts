@@ -1,4 +1,4 @@
-import {loadGameBlueprint} from "@fromstan/pokie";
+import {loadGameBlueprint} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";

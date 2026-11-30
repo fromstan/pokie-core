@@ -15,7 +15,7 @@ import {
     OutcomeLibraryFolderReader,
     OutcomeLibraryFolderReading,
     ValidationIssue,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {assertDeclaredOutcomeLibraryMode} from "./internal/assertDeclaredOutcomeLibraryMode.js";
 import {assertDestinationIsAFile} from "./internal/assertDestinationIsAFile.js";

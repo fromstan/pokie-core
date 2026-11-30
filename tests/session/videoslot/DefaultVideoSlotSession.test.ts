@@ -4,7 +4,7 @@ import {
     VideoSlotConfig,
     SymbolsCombinationsGenerator,
     VideoSlotWinCalculator,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {
     createCustomConfigForTestProperInitialValues,
     createCustomConfigForWrongBetTest,

@@ -1,4 +1,4 @@
-import type {CertificationPackIndex, ValidationIssue} from "@fromstan/pokie";
+import type {CertificationPackIndex, ValidationIssue} from "@fromstan/pokie-core";
 
 // Mirrors CertificationPackBuilder.buildFromBundle's own "no partial bundle" contract exactly:
 // `manifest` is present iff `errors` is empty. Never re-derived here -- every field comes straight off

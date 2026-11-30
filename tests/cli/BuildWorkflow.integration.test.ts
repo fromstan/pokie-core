@@ -1,6 +1,6 @@
 import {expectInconclusiveBuildValidation} from "../testUtils/expectInconclusiveBuildValidation.js";
 import {createPackageExtractionTestEnvironment, PACKAGE_EXTRACTION_TEST_TIMEOUT} from "../contracts/fixtures/PackageExtractionFixture.js";
-import {loadPokieGame, PokieClientServer, PokieClientServerHandling, PokieDevServer, PokieDevServerHandling, ReplayDescriptor, SimulationReport} from "@fromstan/pokie";
+import {loadPokieGame, PokieClientServer, PokieClientServerHandling, PokieDevServer, PokieDevServerHandling, ReplayDescriptor, SimulationReport} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -52,7 +52,7 @@ describe("CLI workflow (integration): pokie build output passes validate/sim/rep
         // Match cli/pokie.ts's public command registration: a fresh package is linked to the exact
         // runtime that built it, so the next package-consuming command need not first resolve an
         // unpublished candidate from npm.
-        const buildExitCode = await new BuildCommand("1.3.0", undefined, undefined, undefined, undefined, undefined, path.join(os.tmpdir(), "node_modules/@fromstan/pokie")).run([
+        const buildExitCode = await new BuildCommand("1.3.0", undefined, undefined, undefined, undefined, undefined, path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core")).run([
             blueprintPath,
             "--target",
             "tsPackage",
@@ -68,7 +68,7 @@ describe("CLI workflow (integration): pokie build output passes validate/sim/rep
         expect(fs.existsSync(path.join(outDir, "README.md"))).toBe(true);
         expect(fs.existsSync(path.join(outDir, "src", "index.ts"))).toBe(true);
         expect(fs.existsSync(path.join(outDir, "dist", "index.js"))).toBe(true);
-        expect(fs.lstatSync(path.join(outDir, "node_modules", "@fromstan", "pokie")).isSymbolicLink()).toBe(true);
+        expect(fs.lstatSync(path.join(outDir, "node_modules", "@fromstan", "pokie-core")).isSymbolicLink()).toBe(true);
         // No blueprint/build-info/creation-seed metadata of any kind is left in a newly built package.
         expect(fs.readdirSync(path.join(outDir, "src"))).toEqual(["index.ts"]);
         await expect(loadPokieGame(outDir)).resolves.toMatchObject({getInfo: expect.any(Function)});
@@ -311,9 +311,9 @@ describe("CLI workflow (integration): pokie build output passes validate/sim/rep
         await prepareExactCodeFirstPackage(packageRoot, localPokieDependencyRunner());
         // Init still installs and compiles the author's real TS module. Subsequent
         // snapshots use the same source-bound runtime without copying checkout evidence.
-        const runtimeLink = path.join(packageRoot, "node_modules/@fromstan/pokie");
+        const runtimeLink = path.join(packageRoot, "node_modules/@fromstan/pokie-core");
         fs.rmSync(runtimeLink, {recursive: true, force: true});
-        fs.symlinkSync(path.join(os.tmpdir(), "node_modules/@fromstan/pokie"), runtimeLink, "junction");
+        fs.symlinkSync(path.join(os.tmpdir(), "node_modules/@fromstan/pokie-core"), runtimeLink, "junction");
 
         await expectInconclusiveBuildValidation([packageRoot]);
         const simFile = path.join(workDir, "code-first-sim.json");

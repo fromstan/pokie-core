@@ -14,7 +14,7 @@ import {
     projectPublicRoundStep, buildRoundStepRecord, WinComponent,
     type RoundRecordWin,
 
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 const origin: RoundRecordOrigin = {
     game: {id: "sample-slot", name: "Sample Slot", version: "0.1.0"},

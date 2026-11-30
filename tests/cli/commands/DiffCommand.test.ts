@@ -2,7 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import zlib from "zlib";
-import {PROJECT_TYPE_CAPABILITIES, type ProjectResolving} from "@fromstan/pokie";
+import {PROJECT_TYPE_CAPABILITIES, type ProjectResolving} from "@fromstan/pokie-core";
 import {DiffCommand} from "../../../cli/commands/DiffCommand.js";
 
 function writeForeignStakeOutcomeDirectory(dir: string, winningPayout: number): void {

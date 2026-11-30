@@ -1,4 +1,4 @@
-import {GameSessionHandling, isPokieGame, PokieGame, PokieGameContractValidationRule, PokieGameInfo} from "@fromstan/pokie";
+import {GameSessionHandling, isPokieGame, PokieGame, PokieGameContractValidationRule, PokieGameInfo} from "@fromstan/pokie-core";
 
 function createStubSession(): GameSessionHandling {
     return {

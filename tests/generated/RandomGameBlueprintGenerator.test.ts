@@ -6,7 +6,7 @@ import {
     RandomGameBlueprintMechanics,
     RandomGameBlueprintStrategy,
     resolveReelStripGeneration,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 function stubStrategy(features: readonly GameMechanicFeature[] = [], name = "stub"): RandomGameBlueprintStrategy {
     return {

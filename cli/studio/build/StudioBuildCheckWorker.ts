@@ -2,7 +2,7 @@ import {Worker} from "worker_threads";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import type {OutputFormat, PackageBlueprintExtractionResult} from "@fromstan/pokie";
+import type {OutputFormat, PackageBlueprintExtractionResult} from "@fromstan/pokie-core";
 import {StudioBuildCheckCleanupError, type StudioBuildChecking, type StudioPreparedArtifactPreview} from "./StudioBuildChecking.js";
 import type {StudioOutputFormatView} from "./StudioOutputFormatView.js";
 import {canonicalStudioProjectIdentity} from "../jobs/canonicalStudioProjectIdentity.js";

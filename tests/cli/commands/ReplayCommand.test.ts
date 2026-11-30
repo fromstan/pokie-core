@@ -15,7 +15,7 @@ import {
     REPLAY_OPERATION,
     ReplayDescriptor,
     ReplayRecorder,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import ExcelJS from "@xlvane/exceljs";
 import fs from "fs";
 import os from "os";
@@ -344,7 +344,7 @@ describe("ReplayCommand (integration, real loadPokieGame + fixture game package)
         fs.cpSync(path.join(__dirname, "..", "fixtures", "playable-game"), fixtureRoot, {recursive: true});
         const manifestPath = path.join(fixtureRoot, "package.json");
         const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-        fs.writeFileSync(manifestPath, JSON.stringify({...manifest, dependencies: {"@fromstan/pokie": "*"}}));
+        fs.writeFileSync(manifestPath, JSON.stringify({...manifest, dependencies: {"@fromstan/pokie-core": "*"}}));
     }, PACKAGE_EXTRACTION_TEST_TIMEOUT);
     afterAll(() => restoreRuntimeEnvironment());
 

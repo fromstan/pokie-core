@@ -8,7 +8,7 @@ const {pathToFileURL} = require('node:url');
 const crypto = require('node:crypto');
 const directory = process.argv[2];
 const nativeRequire = createRequire(path.join(directory, 'consumer.cjs'));
-const pokie = nativeRequire('@fromstan/pokie');
+const pokie = nativeRequire('@fromstan/pokie-core');
 const hash = bytes => `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
 const stakes = [0.05, 7.5, 1e-7];
 const inventory = ['A', 'B', 'W', 'S'];
@@ -78,7 +78,7 @@ function referenceCalculator(model) {
 }
 async function main() {
     // Resolve the actual ESM package root and browser-safe exports with native Node conditions.
-    const packageRoot = nativeRequire.resolve('@fromstan/pokie').replace(/[/\\]dist[/\\]esm[/\\]index\.js$/, '');
+    const packageRoot = nativeRequire.resolve('@fromstan/pokie-core').replace(/[/\\]dist[/\\]esm[/\\]index\.js$/, '');
     const esm = await import(pathToFileURL(path.join(packageRoot, 'dist/esm/index.js')).href);
     const browser = await import(pathToFileURL(path.join(packageRoot, 'dist/esm/browser.js')).href);
     const portable = await import(pathToFileURL(path.join(packageRoot, 'dist/esm/wasm/browser.js')).href);
@@ -133,7 +133,7 @@ async function main() {
         const descriptor = {schemaVersion: '1.0.0', component: {id: invalid.info.id, version: '1.0.0'},
             serialization: {session: 'pokie.session.v2', play: 'pokie.play.v2', state: 'pokie.state.v3'}, host: {rng: 'pokie.rng.v2', services: []},
             capabilities: ['runtime.play', 'runtime.serialize', 'runtime.replay'],
-            artifact: {format: 'pokie.wasm.v1', abiVersion: '3.0.0', adapter: '@fromstan/pokie/wasm', configurationHash}};
+            artifact: {format: 'pokie.wasm.v1', abiVersion: '3.0.0', adapter: '@fromstan/pokie-core/wasm', configurationHash}};
         const binary = pokie.compileSharedSlotBuild(model, descriptor);
         const sidecar = {...descriptor, artifact: {...descriptor.artifact, bytes: binary.length, sha256: hash(binary)}};
         assert.equal(WebAssembly.validate(binary), true);

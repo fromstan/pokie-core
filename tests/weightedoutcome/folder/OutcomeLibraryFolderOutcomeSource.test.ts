@@ -6,7 +6,7 @@ import {
     OutcomeLibraryFolderReader,
     OutcomeLibraryFolderWriter,
     SeededWeightedOutcomeRandomSource,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "./OutcomeLibraryFolderTestFixtures.js";
 
 class CountingReader extends OutcomeLibraryFolderReader {

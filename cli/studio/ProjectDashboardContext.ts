@@ -1,4 +1,4 @@
-import type {OutcomeSourceProjectReport, PokieGameInfo, PokieProject, ProjectType, WasmProductContractView} from "@fromstan/pokie";
+import type {OutcomeSourceProjectReport, PokieGameInfo, PokieProject, ProjectType, WasmProductContractView} from "@fromstan/pokie-core";
 import type {StudioProjectOrigin} from "./StudioProjectRegistryEntry.js";
 
 // The Project Dashboard's own read model — richer than StudioContext (which only ever carries

@@ -1,4 +1,4 @@
-import {GameSessionHandling} from "@fromstan/pokie";
+import {GameSessionHandling} from "@fromstan/pokie-core";
 
 export class GameSessionReturnSpecifiedWinMock implements GameSessionHandling {
     private readonly winModel: {value: number};

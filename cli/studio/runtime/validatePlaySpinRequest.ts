@@ -1,4 +1,4 @@
-import {validateRepositoryCommand, validateSessionCommand, type SessionCommand} from "@fromstan/pokie";
+import {validateRepositoryCommand, validateSessionCommand, type SessionCommand} from "@fromstan/pokie-core";
 export type PlaySpinRequestInput = {bet?: unknown; mode?: unknown; requestId?: unknown; delivery?: unknown; roundId?: unknown; continuation?: unknown; maxSubrounds?: unknown; expectedVersion?: unknown};
 
 export type ValidatedPlaySpinRequest = Omit<SessionCommand, "kind"> & {requestId?: string; expectedVersion?: number};

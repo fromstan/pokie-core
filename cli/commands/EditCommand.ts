@@ -10,7 +10,7 @@ import {
     ProjectResolving,
     ProjectTargetResolver,
     writeFileAtomically,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
 import {GameBlueprintWizard} from "../wizard/GameBlueprintWizard.js";

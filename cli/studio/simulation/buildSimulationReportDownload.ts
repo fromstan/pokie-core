@@ -1,4 +1,4 @@
-import {HtmlSimulationReportRenderer, MarkdownSimulationReportRenderer, SimulationReport, SimulationReportSet, isSimulationReportSet, SimulationReportRendering, type SimulationReportExactReference} from "@fromstan/pokie";
+import {HtmlSimulationReportRenderer, MarkdownSimulationReportRenderer, SimulationReport, SimulationReportSet, isSimulationReportSet, SimulationReportRendering, type SimulationReportExactReference} from "@fromstan/pokie-core";
 
 export type ReportDownloadFormat = "json" | "markdown" | "html";
 

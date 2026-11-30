@@ -19,7 +19,7 @@ import {
     VideoSlotWithFreeGamesConfig,
     VideoSlotWithFreeGamesConfigRepresenting,
     VideoSlotWithFreeGamesSession,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {
     testAnteModeChargesTheMultipliedStake,
     testAnteModeGatesCanPlayNextGameOnTheFullCost,

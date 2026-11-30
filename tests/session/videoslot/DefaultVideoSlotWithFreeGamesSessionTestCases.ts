@@ -6,7 +6,7 @@ import {
     VideoSlotWithFreeGamesConfigRepresenting,
     VideoSlotWithFreeGamesSessionHandling,
     VideoSlotWithFreeGamesSessionState,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export const testDefaultVideoSlotWithFreeGamesSession = (session: VideoSlotWithFreeGamesSessionHandling): void => {
     expect(session.getFreeGamesNum()).toBe(0);

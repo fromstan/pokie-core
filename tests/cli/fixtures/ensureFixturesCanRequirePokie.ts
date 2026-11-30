@@ -10,15 +10,15 @@ const COMPILED_ESM_RUNTIME_LOCATION = path.join(REPO_ROOT, "dist", "esm", "gamep
 const FIXTURES_NODE_MODULES = path.join(__dirname, "node_modules");
 
 // The fixture game packages in this directory (playable-game, -with-bonus-round, -with-free-games,
-// -with-serializer) each do a bare `require("@fromstan/pokie")` inside their own index.js, deliberately --
+// -with-serializer) each do a bare `require("@fromstan/pokie-core")` inside their own index.js, deliberately --
 // that's exactly what a real external game package looks like. When one of these is loaded inside a
 // real worker_thread (a fresh Node realm -- never through ts-jest's moduleNameMapper, which is what
-// lets `from "@fromstan/pokie"` resolve to src/index.ts everywhere else in this repo), Node has to resolve
-// "@fromstan/pokie" for real. Node's self-reference resolution only fires when the *nearest ancestor*
-// package.json is itself named "@fromstan/pokie" -- but each fixture's own package.json is named after the
-// fixture, so self-reference never fires, and with no node_modules/@fromstan/pokie anywhere, resolution fails
-// deterministically (not intermittently) every time. This gives fixtures a real, resolvable "@fromstan/pokie"
-// without touching their bare `require("@fromstan/pokie")` (which would make them less representative of a
+// lets `from "@fromstan/pokie-core"` resolve to src/index.ts everywhere else in this repo), Node has to resolve
+// "@fromstan/pokie-core" for real. Node's self-reference resolution only fires when the *nearest ancestor*
+// package.json is itself named "@fromstan/pokie-core" -- but each fixture's own package.json is named after the
+// fixture, so self-reference never fires, and with no node_modules/@fromstan/pokie-core anywhere, resolution fails
+// deterministically (not intermittently) every time. This gives fixtures a real, resolvable "@fromstan/pokie-core"
+// without touching their bare `require("@fromstan/pokie-core")` (which would make them less representative of a
 // real consumer). Node >=20.19 loads this ESM package through require(esm), so one ESM build serves both the
 // fixture's bare require and the worker's native import. In a fresh clone two Jest workers used to race and
 // launch multiple overlapping compilers; the shared lock below makes all waiters reuse one complete runtime
@@ -34,7 +34,7 @@ export function ensureFixturesCanRequirePokie(): void {
 }
 
 export function linkFixtureRuntime(repositoryRoot: string, fixtureNodeModules: string): void {
-    const pokieSymlink = path.join(fixtureNodeModules, "@fromstan", "pokie");
+    const pokieSymlink = path.join(fixtureNodeModules, "@fromstan", "pokie-core");
     fs.mkdirSync(path.dirname(pokieSymlink), {recursive: true});
     // A task clone may inherit a fixture symlink created inside a disposable
     // container (`/workspace`).  Treat that stale target as absent: otherwise
@@ -51,7 +51,7 @@ export function linkFixtureRuntime(repositoryRoot: string, fixtureNodeModules: s
         // Parallel jest workers (--maxWorkers=2) can each pass the existsSync check before either
         // has created the link. A remove-then-create here would leave a window where the path
         // resolves to nothing at all -- and by the time any worker reaches this point, an *earlier*
-        // suite's real worker_thread may already be mid-flight and doing its own `require("@fromstan/pokie")`
+        // suite's real worker_thread may already be mid-flight and doing its own `require("@fromstan/pokie-core")`
         // through this same symlink, so that window is a genuine transient failure, not just an
         // EEXIST race to swallow. Build the replacement at a private temp path and fs.renameSync it
         // into place: rename() atomically replaces whatever is at pokieSymlink, so every observer

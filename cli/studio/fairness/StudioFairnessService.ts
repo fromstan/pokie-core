@@ -9,7 +9,7 @@ import {
     FairnessRoundProofVerifying,
     OutcomeLibraryFolderReader,
     OutcomeLibraryFolderReading,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import type {StudioFairnessConfigureView} from "./StudioFairnessConfigureView.js";

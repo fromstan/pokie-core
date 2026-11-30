@@ -112,7 +112,7 @@ export function runtimeDependencyFilePrefixes(packageRoot: string): string[] | u
     } catch {
         return undefined;
     }
-    if (manifest.name !== "@fromstan/pokie") return undefined;
+    if (manifest.name !== "@fromstan/pokie-core") return undefined;
     const targets: string[] = [];
     const collect = (value: unknown): void => {
         if (typeof value === "string") {
@@ -326,7 +326,7 @@ export async function resolvePokieGameDependencyRoots(startPath: string, include
     }
     // Resolve only declared runtime dependencies, never every ancestor workspace entry.
     // Both the detachable overlay and isolated execution graph use this resolution authority.
-    // `@fromstan/pokie` is the host runtime contract for a generated package.  Older
+    // `@fromstan/pokie-core` is the host runtime contract for a generated package.  Older
     // package fixtures and packages built before dependency metadata was
     // standardized may omit it from package.json, yet were loadable from a
     // normal workspace ancestor. Keep that single compatibility dependency;
@@ -334,23 +334,23 @@ export async function resolvePokieGameDependencyRoots(startPath: string, include
     const declaredDependencies = declaredRuntimeDependencies(startPath);
     const hostRuntimeRoot = includeHostRuntime ? await resolveHostPokieRuntimeRoot() : undefined;
     const roots: Record<string, string | null> = {};
-    for (const dependencyName of [...new Set([...(includeHostRuntime ? ["@fromstan/pokie"] : []), ...declaredDependencies])].sort()) {
+    for (const dependencyName of [...new Set([...(includeHostRuntime ? ["@fromstan/pokie-core"] : []), ...declaredDependencies])].sort()) {
         // An explicit package dependency remains authoritative. The compatibility `pokie`
         // overlay for old packages that omit it is different: bind that name to the embedding
-        // runtime first, so a stray legacy/local `node_modules/@fromstan/pokie` cannot make a worker load a
+        // runtime first, so a stray legacy/local `node_modules/@fromstan/pokie-core` cannot make a worker load a
         // source checkout rather than the installed API that created it.
-        const hostRuntime = dependencyName === "@fromstan/pokie" && !declaredDependencies.includes("@fromstan/pokie")
+        const hostRuntime = dependencyName === "@fromstan/pokie-core" && !declaredDependencies.includes("@fromstan/pokie-core")
             ? hostRuntimeRoot
             : undefined;
         // A game package is permitted to omit its host runtime from its own ancestry: for
         // example, an embedding application can load a fixture outside its install tree. In that
-        // layout the snapshot still must bind `require("@fromstan/pokie")` to the *same installed runtime*
+        // layout the snapshot still must bind `require("@fromstan/pokie-core")` to the *same installed runtime*
         // that invoked the loader, rather than assuming the fixture's source checkout has a
-        // sibling node_modules/@fromstan/pokie. This is especially important in worker_threads, whose loader
+        // sibling node_modules/@fromstan/pokie-core. This is especially important in worker_threads, whose loader
         // starts from the snapshot path and otherwise loses the embedding app's resolution chain.
         const source = hostRuntime
             ?? dependencyRoots.map((dependencyRoot) => path.join(dependencyRoot, dependencyName)).find((candidate) => fs.existsSync(candidate))
-            ?? (dependencyName === "@fromstan/pokie" ? hostRuntimeRoot : undefined);
+            ?? (dependencyName === "@fromstan/pokie-core" ? hostRuntimeRoot : undefined);
         roots[dependencyName] = source === undefined ? null : fs.realpathSync(source);
     }
     return roots;
@@ -377,7 +377,7 @@ function findHostInstallationRoot(filePath: string): string | undefined {
         const manifestPath = path.join(current, "package.json");
         if (fs.existsSync(manifestPath)) {
             const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {name?: string};
-            if (manifest.name === "@fromstan/pokie") installationRoot = current;
+            if (manifest.name === "@fromstan/pokie-core") installationRoot = current;
         }
         current = path.dirname(current);
     }

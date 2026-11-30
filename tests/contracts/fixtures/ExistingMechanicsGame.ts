@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import ExcelJS from "@xlvane/exceljs";
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 
 export function existingMechanicsBlueprint(row: typeof api.AUTHORED_MECHANIC_CATALOG[number]): api.GameBlueprint {
     const blueprint: api.GameBlueprint = {

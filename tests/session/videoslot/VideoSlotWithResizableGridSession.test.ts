@@ -15,7 +15,7 @@ import {
     VideoSlotWithBetModesSession,
     BetModesConfig,
     BetModeDefinition,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 describe("VideoSlotWithResizableGridSession", () => {
     test.each([0.05, 7.5, 1e-7].flatMap(stake => [0, 2.5].map(multiplier => ({stake, multiplier}))))(

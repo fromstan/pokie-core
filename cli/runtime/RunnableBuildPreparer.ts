@@ -7,7 +7,7 @@ import {
     ProjectPreparationResult,
     ProjectPreparing,
     type ProjectPreparationOptions,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {BlueprintOutputBuilder} from "../../src/project/BlueprintOutputBuilder.js";
 import {computeBuildInputHash} from "../../src/project/FormatConversionPlanner.js";
 import {RuntimePreparationCancelledError} from "./RuntimePreparationCancelledError.js";

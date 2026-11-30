@@ -1,4 +1,4 @@
-import {Paytable} from "@fromstan/pokie";
+import {Paytable} from "@fromstan/pokie-core";
 
 describe("Paytable explicit payout mode", () => {
     it("keeps the legacy provisional ladder for constructor callers that do not opt out", () => {

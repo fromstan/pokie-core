@@ -122,7 +122,7 @@ export class GamePackageGenerator implements GamePackageGenerating {
         return {
             projectRoot,
             info: blueprint.info,
-            createdFiles: [...BUILT_PACKAGE_FILES, ...(runtimePackageRoot === undefined ? [] : ["node_modules/@fromstan/pokie"])],
+            createdFiles: [...BUILT_PACKAGE_FILES, ...(runtimePackageRoot === undefined ? [] : ["node_modules/@fromstan/pokie-core"])],
         };
     }
 
@@ -149,7 +149,7 @@ export class GamePackageGenerator implements GamePackageGenerating {
             // directory into its user-visible destination after it asks us to stop.
             assertNotCancelled(options);
             if (runtimePackageRoot !== undefined) {
-                const runtimeLink = path.join(tempDir, "node_modules", "@fromstan", "pokie");
+                const runtimeLink = path.join(tempDir, "node_modules", "@fromstan", "pokie-core");
                 ensureDirectoryExists(path.dirname(runtimeLink));
                 // Keep the local execution link portable too: POSIX symlinks store a relative target
                 // so the generated tree can move together with its runtime. Windows junctions require

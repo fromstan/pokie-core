@@ -1,4 +1,4 @@
-import type {GameBlueprint} from "@fromstan/pokie";
+import type {GameBlueprint} from "@fromstan/pokie-core";
 
 export type WizardResult = {
     blueprint: GameBlueprint;

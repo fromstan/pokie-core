@@ -1,4 +1,4 @@
-import {AggregateSimulationRunner, GameSessionHandling} from "@fromstan/pokie";
+import {AggregateSimulationRunner, GameSessionHandling} from "@fromstan/pokie-core";
 
 function createBaseOnlySession(rounds: number): GameSessionHandling {
     let round = 0;

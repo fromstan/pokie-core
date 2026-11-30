@@ -12,7 +12,7 @@ import {
     readWasmComponentInfo,
     WASM_RUNTIME_PLAY_CAPABILITY,
     WASM_RUNTIME_REPLAY_CAPABILITY,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
@@ -170,7 +170,7 @@ export class InspectCommand implements CliCommandHandling {
         }
     }
 
-    private async printWasmManifest(project: PokieProject): Promise<import("@fromstan/pokie").PokieWasmComponentInfo> {
+    private async printWasmManifest(project: PokieProject): Promise<import("@fromstan/pokie-core").PokieWasmComponentInfo> {
         const manifestRead = await readWasmComponentInfo(project);
         if (!manifestRead.supported) {
             throw new Error(manifestRead.diagnostic.message);

@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {CertificationPackBuilder, CertificationPackVerifier, DEFAULT_CERTIFICATION_PACK_TEMPLATE} from "@fromstan/pokie";
+import {CertificationPackBuilder, CertificationPackVerifier, DEFAULT_CERTIFICATION_PACK_TEMPLATE} from "@fromstan/pokie-core";
 import {ensureAtomicDirectoryExchange} from "../testUtils/atomicDirectoryExchange.js";
 import {buildSourceOutcomeLibraryFolder, CERTIFICATION_TEST_POKIE_VERSION} from "./CertificationPackTestFixtures.js";
 

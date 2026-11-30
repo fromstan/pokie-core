@@ -2,7 +2,7 @@ import {
     FormatConversionPlan,
     FormatConversionPlanner,
     OutputFormat,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 /**
  * Gives selector-backed Studio actions an explicit *unavailable* planner

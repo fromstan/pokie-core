@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, ExactEnumerationCheckpoint, OutcomeLibraryGeneratorDiagnostics, ValidationIssue} from "@fromstan/pokie";
+import type {FormatConversionPlan, ExactEnumerationCheckpoint, OutcomeLibraryGeneratorDiagnostics, ValidationIssue} from "@fromstan/pokie-core";
 import type {OutcomeLibrarySelector} from "./OutcomeLibrarySelector.js";
 
 // The Studio Generate step's own result: unlike "pokie outcomelibrary generate" (which only ever writes a

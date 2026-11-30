@@ -1,5 +1,5 @@
 import {runInNewContext} from "node:vm";
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 import {renderBuiltGameModule} from "../../../src/generated/renderBuiltGameModule.js";
 
 export const weightedBlueprint: api.GameBlueprint = {
@@ -15,7 +15,7 @@ export const weightedBlueprint: api.GameBlueprint = {
 export function weightedGame(blueprint: api.GameBlueprint = weightedBlueprint): api.PokieGame {
     const module: {exports: unknown} = {exports: {}};
     const require = (id: string): unknown => {
-        if (id !== "@fromstan/pokie") throw new Error(`Unexpected require ${id}`);
+        if (id !== "@fromstan/pokie-core") throw new Error(`Unexpected require ${id}`);
         return api;
     };
     runInNewContext(renderBuiltGameModule(blueprint, "1.3.0"), {require, module});

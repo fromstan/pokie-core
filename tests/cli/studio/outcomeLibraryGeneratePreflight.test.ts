@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {OutcomeLibraryFolderWriter} from "@fromstan/pokie";
+import {OutcomeLibraryFolderWriter} from "@fromstan/pokie-core";
 import {StudioOutcomeLibraryGenerateService} from "../../../cli/studio/outcomeLibrary/StudioOutcomeLibraryGenerateService.js";
 import type {ValidatedOutcomeLibraryGenerateEstimateRequest} from "../../../cli/studio/outcomeLibrary/validateOutcomeLibraryGenerateEstimateRequest.js";
 import type {ValidatedOutcomeLibraryGenerateRequest} from "../../../cli/studio/outcomeLibrary/validateOutcomeLibraryGenerateRequest.js";

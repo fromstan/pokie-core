@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import vm from "node:vm";
-import * as api from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
 import {auditCascadeGame} from "./AuditCascadeGame.js";
 
 const input = JSON.parse(fs.readFileSync(process.argv[2], "utf-8")) as {recording: api.AuditRoundRecording; blueprint?: api.GameBlueprint; cascadeOptions?: api.CascadeResolverOptions; next?: api.AuditRoundRecording};

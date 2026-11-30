@@ -23,7 +23,7 @@ import {
     ProjectTargetResolver,
     PROJECT_TYPE_CAPABILITIES,
     ValidationIssue,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {ensureArtifactDestinationParent} from "../../src/project/BuildOutputOptions.js";
 import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
@@ -337,7 +337,7 @@ export class ParCommand implements CliCommandHandling {
         return this.importer instanceof ParSheetImporter && this.writeFile === writeBlueprintFileAtomically;
     }
 
-    private printPreparedPlan(plan: import("@fromstan/pokie").FormatConversionPlan): void {
+    private printPreparedPlan(plan: import("@fromstan/pokie-core").FormatConversionPlan): void {
         console.log(`Conversion plan: ${plan.steps.map((step) => `${step.choice} ${step.kind}`).join(" → ") || "no executable steps"}.`);
         console.log(`Final destination: ${plan.target.canonicalLocation ?? "selected destination"} (${plan.preflight.destinationKind}).`);
         for (const step of plan.steps) {
@@ -475,7 +475,7 @@ export class ParCommand implements CliCommandHandling {
         }
     }
 
-    private exportDescriptorSource(blueprintPath: string): import("@fromstan/pokie").OutputIdentity {
+    private exportDescriptorSource(blueprintPath: string): import("@fromstan/pokie-core").OutputIdentity {
         const canonicalLocation = path.resolve(blueprintPath);
         return {
             kind: "blueprint",

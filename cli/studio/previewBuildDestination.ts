@@ -1,4 +1,4 @@
-import {BUILT_PACKAGE_FILES, assertPreparedOutputDestinationAvailable, resolveGamePackageDestination} from "@fromstan/pokie";
+import {BUILT_PACKAGE_FILES, assertPreparedOutputDestinationAvailable, resolveGamePackageDestination} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {describeDestinationFilesystemProblem} from "../commands/internal/describeDestinationFilesystemProblem.js";

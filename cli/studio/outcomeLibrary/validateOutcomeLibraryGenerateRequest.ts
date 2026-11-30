@@ -3,7 +3,7 @@ import {
     type OutcomeLibraryGenerationMode,
     type OutcomeLibraryGenerationSample,
     parsePositiveOutcomeLibraryGenerationDecimal,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export type OutcomeLibraryGenerateBoundedInput = {sampleSize?: unknown; seed?: unknown};
 export type OutcomeLibraryGenerateRequestInput = {

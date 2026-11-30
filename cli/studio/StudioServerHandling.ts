@@ -1,4 +1,4 @@
-import type {PokieDevServerAddress} from "@fromstan/pokie";
+import type {PokieDevServerAddress} from "@fromstan/pokie-core";
 
 export interface StudioServerHandling {
     start(): Promise<PokieDevServerAddress>;

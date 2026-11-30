@@ -1,4 +1,4 @@
-import {GameSessionConfig, GameSessionHandling, GameSessionConfigRepresenting} from "@fromstan/pokie";
+import {GameSessionConfig, GameSessionHandling, GameSessionConfigRepresenting} from "@fromstan/pokie-core";
 
 export const testDefaultSessionHasProperInitialValues = (
     session: GameSessionHandling,

@@ -480,12 +480,12 @@ export class BlueprintStakeOutcomeLibraryWorkflow {
         if (blueprint.mechanics?.cascade || blueprint.mechanics?.respins || blueprint.mechanics?.collection) throw new Error("This target cannot preserve bounded cascade, respin or collection semantics. Build a tsPackage instead.");
         if (blueprint.mechanics?.lockAndSpin || blueprint.mechanics?.jackpot) throw new Error("Paid-grid outcome-library/Stake projection cannot preserve LockAndSpin progression or jackpot history. Build a tsPackage instead.");
         const module = {exports: {}} as {exports: unknown};
-        // The generated package contains only require("@fromstan/pokie") plus its generated module body.  Supplying
+        // The generated package contains only require("@fromstan/pokie-core") plus its generated module body.  Supplying
         // the live public runtime namespace executes exactly that generated artifact contract without a
         // caller having to install a throw-away node_modules tree solely to generate outcomes.
         vm.runInNewContext(renderBuiltGameModule(blueprint, this.pokieVersion), {
             require: (name: string) => {
-                if (name !== "@fromstan/pokie") throw new Error(`Generated Blueprint requested unsupported module "${name}".`);
+                if (name !== "@fromstan/pokie-core") throw new Error(`Generated Blueprint requested unsupported module "${name}".`);
                 return GENERATED_RUNTIME;
             },
             module,

@@ -1,4 +1,4 @@
-import {GameSession, VideoSlotSession, isVideoSlotSession} from "@fromstan/pokie";
+import {GameSession, VideoSlotSession, isVideoSlotSession} from "@fromstan/pokie-core";
 
 describe("isVideoSlotSession", () => {
     it("recognizes a real video slot session", () => {

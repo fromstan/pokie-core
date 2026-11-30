@@ -1,4 +1,4 @@
-import type {FreeGamesExactRtp, WeightedOutcomeLibraryAnalysis, WeightedOutcomeLibraryFeatureBreakdown} from "@fromstan/pokie";
+import type {FreeGamesExactRtp, WeightedOutcomeLibraryAnalysis, WeightedOutcomeLibraryFeatureBreakdown} from "@fromstan/pokie-core";
 
 // Design Game's own on-demand exact math preview. "available" means one complete enumeration of the
 // current draft finished successfully; it never represents a sampled Simulation and nothing was saved.

@@ -6,7 +6,7 @@ import {
     type PokieProject,
     ProjectResolving,
     ProjectTargetResolver,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import path from "path";
 import {createUnresolvedRuntimePlan} from "./createExternalFormatConversionPlan.js";
 

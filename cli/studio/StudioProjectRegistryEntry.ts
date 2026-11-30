@@ -1,4 +1,4 @@
-import type {ProjectCapabilities, ProjectType} from "@fromstan/pokie";
+import type {ProjectCapabilities, ProjectType} from "@fromstan/pokie-core";
 
 // "managed" — POKIE itself created this project (Create/Init/Build from Home), living under the
 // platform "POKIE Projects" convention (see PokiePathResolver.resolveIndependentProjectDirectory).

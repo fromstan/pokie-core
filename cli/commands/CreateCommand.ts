@@ -15,7 +15,7 @@ import {
     SlotGameNameGenerator,
     writeReelStrips,
     type PokieGame,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {applyBlueprintNameOverride} from "../build/applyBlueprintNameOverride.js";
 import {buildRandomReelStripGeneration} from "../build/buildRandomReelStripGeneration.js";
 import {createBlankGameBlueprint} from "../build/createBlankGameBlueprint.js";

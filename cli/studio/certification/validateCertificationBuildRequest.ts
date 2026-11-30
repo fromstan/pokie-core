@@ -1,4 +1,4 @@
-import {validateCertificationPackInputs, validateCertificationPackOutput, type CertificationPackInputs, type CertificationPackOutput} from "@fromstan/pokie";
+import {validateCertificationPackInputs, validateCertificationPackOutput, type CertificationPackInputs, type CertificationPackOutput} from "@fromstan/pokie-core";
 export type CertificationBuildRequestInput = {libraryDir?: unknown; outDir?: unknown; modes?: unknown; pack?: unknown; output?: unknown};
 export type ValidatedCertificationBuildModeInput = {readonly modeName: string; readonly seed: string; readonly sampleCount: number};
 export type ValidatedCertificationBuildRequest = {

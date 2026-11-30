@@ -1,4 +1,4 @@
-import type {SessionCommand, PokieProject, ReplayDescriptor} from "@fromstan/pokie";
+import type {SessionCommand, PokieProject, ReplayDescriptor} from "@fromstan/pokie-core";
 import type {StudioReplayStatus} from "./StudioReplayStatus.js";
 
 // The internal, mutable job record StudioReplayExecutionService/StudioReplayRepository hold —

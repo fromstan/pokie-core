@@ -1,4 +1,4 @@
-import {estimateFullOutcomeBuildDuration, estimateOutcomeGenerationDuration} from "@fromstan/pokie";
+import {estimateFullOutcomeBuildDuration, estimateOutcomeGenerationDuration} from "@fromstan/pokie-core";
 
 describe("estimateOutcomeGenerationDuration", () => {
     it("reports a short run without inventing precision", () => {

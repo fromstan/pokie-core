@@ -1,4 +1,4 @@
-import type {LogicalRoundDelivery, PreGeneratedRoundReplayDescriptor, RoundRecordJson} from "@fromstan/pokie";
+import type {LogicalRoundDelivery, PreGeneratedRoundReplayDescriptor, RoundRecordJson} from "@fromstan/pokie-core";
 
 // Studio's own session response DTO for a played/drawn round — built by StudioPlayService directly off
 // a real, in-process PokieSessionState (see its own buildSessionView() doc comment): every public field
@@ -65,7 +65,7 @@ export type StudioRuntimeSessionView = {
     // reconstruct a private descriptor just to move the round to `pokie replay`.
     replay?: PreGeneratedRoundReplayDescriptor;
     debug?: {
-        recording?: import("@fromstan/pokie").ReplayDescriptor;
+        recording?: import("@fromstan/pokie-core").ReplayDescriptor;
         auditUnavailableReason?: string;
         stateAfter?: unknown;
         stateBefore?: unknown;

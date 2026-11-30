@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import {pathToFileURL} from "node:url";
-import {SqliteTransactionalRoundStore, SpinCommandHandler, PokieDevServer, captureInitialPokieSessionState, type RepositoryCommand} from "@fromstan/pokie";
+import {SqliteTransactionalRoundStore, SpinCommandHandler, PokieDevServer, captureInitialPokieSessionState, type RepositoryCommand} from "@fromstan/pokie-core";
 import {transactionalRoundGame} from "./TransactionalRoundGame.js";
 import type {setTransactionBoundaryHook} from "../../../src/server/storage/internal/transactionBoundary.js";
 

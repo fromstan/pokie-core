@@ -50,7 +50,7 @@ describe("packed package", () => {
                 total: 0,
             });
 
-            const packageRoot = path.join(installDir, "node_modules", "@fromstan", "pokie");
+            const packageRoot = path.join(installDir, "node_modules", "@fromstan", "pokie-core");
             expect(fs.existsSync(path.join(packageRoot, "dist", "esm", "index.js"))).toBe(true);
             expect(fs.existsSync(path.join(packageRoot, "dist", "cjs"))).toBe(false);
             expect(fs.existsSync(path.join(packageRoot, "dist", "cli", "pokie.js"))).toBe(true);
@@ -62,7 +62,7 @@ describe("packed package", () => {
             fs.writeFileSync(
                 esmScript,
                 [
-                    'import {VideoSlotSession} from "@fromstan/pokie";',
+                    'import {VideoSlotSession} from "@fromstan/pokie-core";',
                     "const session = new VideoSlotSession();",
                     "session.play();",
                     "console.log(JSON.stringify({win: session.getWinAmount(), credits: session.getCreditsAmount()}));",
@@ -75,7 +75,7 @@ describe("packed package", () => {
             fs.writeFileSync(
                 cjsScript,
                 [
-                    'const {VideoSlotSession} = require("@fromstan/pokie");',
+                    'const {VideoSlotSession} = require("@fromstan/pokie-core");',
                     "const session = new VideoSlotSession();",
                     "session.play();",
                     "console.log(typeof session.getWinAmount());",

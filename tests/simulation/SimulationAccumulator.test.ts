@@ -1,5 +1,5 @@
 import {analyticsEnvelope} from "../../src/simulation/FeatureAnalytics.js";
-import {AggregateSimulationRunner, GameSession, GameSessionConfig, SimulationAccumulator} from "@fromstan/pokie";
+import {AggregateSimulationRunner, GameSession, GameSessionConfig, SimulationAccumulator} from "@fromstan/pokie-core";
 
 it("counts arbitrary half-open payout multiples and event presence once at fractional actual stake", () => {
     const accumulator = new SimulationAccumulator();

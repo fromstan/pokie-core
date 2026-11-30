@@ -12,7 +12,7 @@ import {
     StakeEngineImporting,
     describeFormatConversionPlanDiagnostic,
     removePublishedDirectoryIfOwned,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {loadOutcomeLibraryFromSelector} from "../outcomeLibrary/loadOutcomeLibraryFromSelector.js";
@@ -30,11 +30,11 @@ import type {StudioBuildView} from "../build/StudioBuildView.js";
 /** The canonical Studio project-goal boundary, implemented by StudioBuildService. */
 export interface StudioStakeProjectGoalExporting {
     /** @deprecated Kept optional for embedders compiled against the old adapter. */
-    build?: (projectRoot: string, target: "stakeAdapter", outDir?: string, options?: import("@fromstan/pokie").BuildOutputOptions) => Promise<StudioBuildView>;
-    executeStakeProjection?: (operation: import("@fromstan/pokie").PreparedStakeProjectionOperation, options?: import("@fromstan/pokie").BuildOutputOptions) => Promise<StudioBuildView>;
-    validateStakeProjection(projectRoot: string, outDir?: string): Promise<{readonly plan: import("@fromstan/pokie").FormatConversionPlan; readonly operation: import("@fromstan/pokie").PreparedStakeProjectionOperation} | undefined>;
-    validateStakeProjectionSource(sourcePath: string, destinationPath: string): Promise<{readonly plan: import("@fromstan/pokie").FormatConversionPlan} | undefined>;
-    buildStakeProjectionSource(sourcePath: string, destinationPath: string, options?: import("@fromstan/pokie").BuildOutputOptions): Promise<StudioBuildView>;
+    build?: (projectRoot: string, target: "stakeAdapter", outDir?: string, options?: import("@fromstan/pokie-core").BuildOutputOptions) => Promise<StudioBuildView>;
+    executeStakeProjection?: (operation: import("@fromstan/pokie-core").PreparedStakeProjectionOperation, options?: import("@fromstan/pokie-core").BuildOutputOptions) => Promise<StudioBuildView>;
+    validateStakeProjection(projectRoot: string, outDir?: string): Promise<{readonly plan: import("@fromstan/pokie-core").FormatConversionPlan; readonly operation: import("@fromstan/pokie-core").PreparedStakeProjectionOperation} | undefined>;
+    validateStakeProjectionSource(sourcePath: string, destinationPath: string): Promise<{readonly plan: import("@fromstan/pokie-core").FormatConversionPlan} | undefined>;
+    buildStakeProjectionSource(sourcePath: string, destinationPath: string, options?: import("@fromstan/pokie-core").BuildOutputOptions): Promise<StudioBuildView>;
 }
 
 type LoadModesResult =
@@ -398,7 +398,7 @@ export class StudioStakeEngineExportService {
         projectRoot: string,
         modes: readonly StudioStakeEngineExportModeInput[],
         outDir?: string,
-    ): {readonly status: "unavailable"; readonly error: string; readonly plan: import("@fromstan/pokie").FormatConversionPlan} {
+    ): {readonly status: "unavailable"; readonly error: string; readonly plan: import("@fromstan/pokie-core").FormatConversionPlan} {
         const sourcePath = this.selectedBundleSource(projectRoot, modes) ?? this.selectedExternalSource(projectRoot, modes);
         const destination = outDir === undefined ? undefined : this.resolveArtifactDestination(projectRoot, outDir);
         const plan = createExternalOutcomeLibraryPlan(sourcePath, "stakeAdapter", destination);
@@ -484,7 +484,7 @@ export class StudioStakeEngineExportService {
         projectRoot: string,
         modes: readonly StudioStakeEngineExportModeInput[],
         destinationPath: string | undefined,
-    ): Promise<import("@fromstan/pokie").FormatConversionPlan> {
+    ): Promise<import("@fromstan/pokie-core").FormatConversionPlan> {
         const selectedSource = this.selectedBundleSource(projectRoot, modes);
         if (selectedSource !== undefined) {
             return destinationPath === undefined

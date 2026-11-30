@@ -24,7 +24,7 @@ import {
     StakeProjectionExportService,
     type PreparedStakeProjectionOperation,
     wasmComponentInfoCompanionPath,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
@@ -805,7 +805,7 @@ export class StudioBuildService {
 
     private stakePrerequisiteProvenance(
         operation: PreparedStakeProjectionOperation,
-        result: import("@fromstan/pokie").BuildOutputResult,
+        result: import("@fromstan/pokie-core").BuildOutputResult,
     ): NonNullable<Extract<StudioBuildView, {readonly status: "ok"}>["stakePrerequisiteProvenance"]> {
         const source = operation.plan.source.configurationProvenance;
         const ownership = requireManagedOutcomeProjectOwnership(result)[0];
@@ -865,7 +865,7 @@ export class StudioBuildService {
     }
 
     private async rollbackRegistrationFailure(
-        result: import("@fromstan/pokie").BuildOutputResult,
+        result: import("@fromstan/pokie-core").BuildOutputResult,
         plan: FormatConversionPlan,
         registeredRoots: readonly string[],
         outputDestinationExisted: boolean,
@@ -946,7 +946,7 @@ export class StudioBuildService {
         assertRegistrationCleanup();
     }
 
-    private durableManagedRoots(result: import("@fromstan/pokie").BuildOutputResult): readonly string[] {
+    private durableManagedRoots(result: import("@fromstan/pokie-core").BuildOutputResult): readonly string[] {
         const ownership = requireManagedOutcomeProjectOwnership(result);
         const transient = new Set(ownership.filter((entry) => entry.disposition === "transient").map((entry) => entry.rootPath));
         return Array.from(new Set([...(result.prerequisiteProjectRoots ?? []), ...(result.managedProjectRoots ?? [])]))

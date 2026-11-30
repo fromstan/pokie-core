@@ -7,7 +7,7 @@ import {
     VideoSlotWinCalculator,
     VideoSlotWithFreeGamesConfig,
     VideoSlotWithFreeGamesSession,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {goldenVideoSlotSymbolsSequences} from "./VideoSlotGoldenTestFixtures.js";
 import {
     createCustomConfigForTestProperInitialValues,

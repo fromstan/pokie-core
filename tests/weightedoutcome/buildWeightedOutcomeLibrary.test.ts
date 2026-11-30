@@ -3,7 +3,7 @@ import {
     WEIGHTED_OUTCOME_LIBRARY_SCHEMA_VERSION,
     WeightedOutcomeLibraryBuildError,
     buildWeightedOutcomeLibrary,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {
     artifactWith,
     artifactWithTotalWin,

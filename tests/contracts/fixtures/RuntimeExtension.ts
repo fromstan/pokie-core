@@ -5,7 +5,7 @@ import {
     captureInitialPokieSessionState, resolveGameSessionIdentity,
     type PokieGame, type RepositoryCommandHandling, type SpinCommandResult,
     type VideoSlotWinCalculating, type SymbolsCombinationDescribing,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 // Consumer code: public imports, collaborator composition and an explicit complete state codec.
 export class ConsumerWinCalculator implements VideoSlotWinCalculating<string> {

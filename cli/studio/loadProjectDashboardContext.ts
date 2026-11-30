@@ -1,4 +1,4 @@
-import {isWasmComponentFile, loadPokieGame, OutcomeSourceProjectAnalyzer, OutcomeSourceProjectReport, PokieProject, ProjectTargetResolver, readWasmComponentInfo, releasePokieGame, type ProjectType} from "@fromstan/pokie";
+import {isWasmComponentFile, loadPokieGame, OutcomeSourceProjectAnalyzer, OutcomeSourceProjectReport, PokieProject, ProjectTargetResolver, readWasmComponentInfo, releasePokieGame, type ProjectType} from "@fromstan/pokie-core";
 import path from "path";
 import {BlueprintPreparationError} from "../runtime/BlueprintPreparationError.js";
 import {RuntimePreparationError} from "../runtime/RuntimePreparationError.js";

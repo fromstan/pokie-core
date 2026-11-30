@@ -28,7 +28,7 @@ import {
     releasePokieGame,
     resolveReelStripGeneration,
     StakeProjectionExportService,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {Command} from "commander";
 import path from "path";
 import fs from "fs";
@@ -185,7 +185,7 @@ export class BuildCommand implements CliCommandHandling {
             .option("--seed <string>", "deterministic seed for --sample")
             .option("--dry-run", "validate and preview without writing anything")
             .option("--details", "print every package-extraction field and comparison boundary; default prints a summary")
-            .option("--portable", "write a portable @fromstan/pokie version range instead of a local file: link for a tsPackage")
+            .option("--portable", "write a portable @fromstan/pokie-core version range instead of a local file: link for a tsPackage")
             .action(async (projectPath: string, excess: string[], options: BuildOptions) => {
                 // An empty-string positional ("pokie build ''") is present as far as Commander's own
                 // required-argument check is concerned, but is treated the same as an entirely missing one --
@@ -461,7 +461,7 @@ export class BuildCommand implements CliCommandHandling {
         console.log(`  pokie dev ${quotedOutputPath}`);
         if (!portable) {
             console.log(`\nDependency note: package.json links to the POKIE installation that built it through a relative "file:" dependency, so the package is immediately loadable here.`);
-            console.log(`  If this package will be copied or installed without that installation, rebuild with --portable (or install the fromstan-pokie tarball) before handing it off.`);
+            console.log(`  If this package will be copied or installed without that installation, rebuild with --portable (or install the fromstan-pokie-core tarball) before handing it off.`);
         }
 
         return 0;
@@ -781,7 +781,7 @@ export class BuildCommand implements CliCommandHandling {
     // summary, but expose the selected executable steps, reuse choice and
     // irreversible boundary instead of making a user infer them from target
     // names or a command-specific branch.
-    private printParConversion(report: NonNullable<import("@fromstan/pokie").BuildOutputResult["parConversion"]>): void {
+    private printParConversion(report: NonNullable<import("@fromstan/pokie-core").BuildOutputResult["parConversion"]>): void {
         console.log(`  PAR lossless eligible ${report.losslessEligible}`);
         for (const issue of report.issues) console.log(`  ${issue.severity} ${issue.code}: ${issue.message}`);
         for (const fact of report.facts) console.log(`  ${fact.kind} ${fact.code}: ${fact.message}`);
@@ -810,7 +810,7 @@ export class BuildCommand implements CliCommandHandling {
         if (parImportLosses.length > 0) console.log(`  PAR import boundary ${parImportLosses.join(" ")}`);
         if (plan.preflight.losses.length > 0) console.log(`  data boundary    ${plan.preflight.losses.join(" ")}`);
     }
-    private printExtraction(extraction: import("@fromstan/pokie").PackageBlueprintExtractionResult, details = false): void {
+    private printExtraction(extraction: import("@fromstan/pokie-core").PackageBlueprintExtractionResult, details = false): void {
         console.log(`  package model ${extraction.status} (${extraction.source.kind})`);
         console.log(`  extraction source ${extraction.source.location ?? "caller-owned game"} (${extraction.source.gameId ?? "unknown id"}, v${extraction.source.gameVersion ?? "unknown"})`);
         if (extraction.blueprintHash) console.log(`  extracted Blueprint hash ${extraction.blueprintHash}`);

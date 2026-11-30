@@ -1,4 +1,4 @@
-import type {ExternalExportCapability, ExternalExportRequirements} from "@fromstan/pokie";
+import type {ExternalExportCapability, ExternalExportRequirements} from "@fromstan/pokie-core";
 
 // GET /api/project/deployment/targets' own DTO — one row per registered ExternalExportTarget.
 // Deliberately omits roundProjector/fileGenerator/fileValidator/runtimeConnector/diagnostic:

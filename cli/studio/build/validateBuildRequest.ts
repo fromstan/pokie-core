@@ -1,4 +1,4 @@
-import {ADVERTISED_BUILD_TARGETS, type OutputFormat} from "@fromstan/pokie";
+import {ADVERTISED_BUILD_TARGETS, type OutputFormat} from "@fromstan/pokie-core";
 
 export type BuildRequestInput = {
     target?: unknown;

@@ -6,7 +6,7 @@ import {
     UnknownBetModeError,
     VideoSlotWithBetModesSession,
     VideoSlotWithFreeGamesSessionHandling,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export const testDefaultBetModeBehavesLikeThePlainSession = (
     session: VideoSlotWithBetModesSession<string>,

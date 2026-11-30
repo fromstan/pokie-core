@@ -6,7 +6,7 @@ const {
     SymbolsCombinationsGenerator,
     SeededRandomNumberGenerator,
     SymbolsSequence,
-} = require("@fromstan/pokie");
+} = require("@fromstan/pokie-core");
 
 // FNV-1a: turns any --seed string/number into a 32-bit int for SeededRandomNumberGenerator.
 function hashSeed(seed) {

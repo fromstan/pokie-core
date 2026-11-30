@@ -27,7 +27,7 @@ import {
     ValidationIssue,
     describeWasmRecovery,
     readWasmComponentInfo,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {CliCommandHandling} from "../CliCommandHandling.js";
@@ -372,7 +372,7 @@ export class ValidateCommand implements CliCommandHandling {
         );
     }
 
-    private async validateWasm(project: import("@fromstan/pokie").PokieProject): Promise<ValidateReport> {
+    private async validateWasm(project: import("@fromstan/pokie-core").PokieProject): Promise<ValidateReport> {
         try {
             const result = await readWasmComponentInfo(project);
             if (!result.supported) return this.wasmValidationFailure(project.rootPath, result.diagnostic.message);

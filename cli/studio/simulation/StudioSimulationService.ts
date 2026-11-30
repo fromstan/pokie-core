@@ -30,7 +30,7 @@ import {
     SimulationReportBuilder,
     SimulationReportBuilding,
     WeightedOutcomeRandomSource,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import crypto from "crypto";
 import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import {canonicalStudioProjectIdentity} from "../jobs/canonicalStudioProjectIdentity.js";

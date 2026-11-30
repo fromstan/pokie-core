@@ -71,7 +71,7 @@ export class PokieGamePackageValidator implements PokieGamePackageValidating {
             return [];
         }
         if (typeof dependencies !== "object" || dependencies === null || Array.isArray(dependencies)) return [];
-        const spec = (dependencies as Record<string, unknown>)["@fromstan/pokie"];
+        const spec = (dependencies as Record<string, unknown>)["@fromstan/pokie-core"];
         if (typeof spec !== "string" || !spec.startsWith("file:")) return [];
         const target = spec.slice("file:".length);
         if (target.length === 0) return [];
@@ -80,9 +80,9 @@ export class PokieGamePackageValidator implements PokieGamePackageValidating {
         return [{
             code: "pokie-package-local-runtime-dependency-missing",
             severity: "warning",
-            path: "package.json.dependencies.@fromstan/pokie",
-            message: `This package links @fromstan/pokie through "${spec}", which does not resolve from "${packageRoot}". The host POKIE installation can still validate and run it here, but a copy without the original checkout will fail under plain Node/npm.`,
-            suggestion: "Rebuild with --portable for a version-range dependency, or install the intended @fromstan/pokie tarball/folder in this package before moving it.",
+            path: "package.json.dependencies.@fromstan/pokie-core",
+            message: `This package links @fromstan/pokie-core through "${spec}", which does not resolve from "${packageRoot}". The host POKIE installation can still validate and run it here, but a copy without the original checkout will fail under plain Node/npm.`,
+            suggestion: "Rebuild with --portable for a version-range dependency, or install the intended @fromstan/pokie-core tarball/folder in this package before moving it.",
         }];
     }
 

@@ -22,7 +22,7 @@ export function buildPackageJsonPatch(pkg: PackageJsonLike, pokieVersion: string
             ...pkg.scripts,
         },
         dependencies: {
-            "@fromstan/pokie": `^${pokieVersion}`,
+            "@fromstan/pokie-core": `^${pokieVersion}`,
             ...pkg.dependencies,
         },
         devDependencies: {

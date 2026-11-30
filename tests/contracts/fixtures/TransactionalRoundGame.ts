@@ -1,4 +1,4 @@
-import {GameSession, GameSessionConfig, SeededRandomNumberGenerator, type PokieGame, type SessionStateSchema} from "@fromstan/pokie";
+import {GameSession, GameSessionConfig, SeededRandomNumberGenerator, type PokieGame, type SessionStateSchema} from "@fromstan/pokie-core";
 
 type Snapshot = {rng: number; round: number; free: number; mode: string; win: number};
 function validate(state: unknown): asserts state is Snapshot {

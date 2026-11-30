@@ -1,4 +1,4 @@
-import {GamePackageInspecting, loadPokieGame, OutcomeSourceProjectAnalyzing, PokieGamePackageValidating} from "@fromstan/pokie";
+import {GamePackageInspecting, loadPokieGame, OutcomeSourceProjectAnalyzing, PokieGamePackageValidating} from "@fromstan/pokie-core";
 import type {IncomingMessage} from "http";
 import type {AdvancedModelSourceValidating} from "../../src/validation/AdvancedModelSourceValidator.js";
 import type {RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";

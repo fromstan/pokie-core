@@ -1,4 +1,4 @@
-import type {ExternalExportResult, ValidationIssue} from "@fromstan/pokie";
+import type {ExternalExportResult, ValidationIssue} from "@fromstan/pokie-core";
 import type {StudioDeploymentStageSummary} from "./StudioDeploymentStageSummary.js";
 
 function hasError(issues: readonly ValidationIssue[]): boolean {

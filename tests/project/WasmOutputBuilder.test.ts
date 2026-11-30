@@ -4,7 +4,7 @@ import {evaluatorValidationCases} from "../fixtures/wasm/createCanonicalWasmFixt
 import {resolveSharedSlotMathModel} from "../../src/generated/resolveSharedSlotMathModel.js";
 import {assertPlayableSharedSlotMathModel} from "../../src/wasm/math/SharedSlotMath.js";
 import {BuildOutputBuilderRegistry} from "../../src/project/BuildOutputBuilderRegistry.js";
-import {AUTHORED_MECHANIC_CATALOG} from "@fromstan/pokie";
+import {AUTHORED_MECHANIC_CATALOG} from "@fromstan/pokie-core";
 import {existingMechanicsBlueprint} from "../contracts/fixtures/ExistingMechanicsGame.js";
 import crypto from "crypto";
 import fs from "fs";
@@ -131,7 +131,7 @@ describe("WasmOutputBuilder", () => {
         const project = await new ProjectTargetResolver().resolve(outputPath);
         expect(project).toBeDefined();
         const read = await readWasmComponentInfo(project!);
-        expect(read).toMatchObject({supported: true, manifest: {component: {id: "wasm-fixture"}, artifact: {format: "pokie.wasm.v1", adapter: "@fromstan/pokie/wasm"}}});
+        expect(read).toMatchObject({supported: true, manifest: {component: {id: "wasm-fixture"}, artifact: {format: "pokie.wasm.v1", adapter: "@fromstan/pokie-core/wasm"}}});
         if (read.supported) expect(read.manifest.artifact?.bytes).toBeGreaterThan(8);
         if (read.supported) expect(read.manifest.artifact?.sha256).toBe(`sha256:${crypto.createHash("sha256").update(fs.readFileSync(outputPath)).digest("hex")}`);
     });

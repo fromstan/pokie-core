@@ -6,7 +6,7 @@ import {
     VideoSlotSessionHandling,
     WinningScatter,
     WinningLine,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 import {overscanConfig, overscanGeometry} from "../../contracts/fixtures/OverscanGame.js";
 

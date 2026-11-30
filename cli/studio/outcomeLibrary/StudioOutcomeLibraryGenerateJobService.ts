@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import {randomUUID} from "crypto";
-import type {ExactEnumerationCheckpoint} from "@fromstan/pokie";
+import type {ExactEnumerationCheckpoint} from "@fromstan/pokie-core";
 import {createUnresolvedRuntimePlan} from "../build/createExternalFormatConversionPlan.js";
 import type {StudioOutcomeLibraryGenerateResultView} from "./StudioOutcomeLibraryGenerateResultView.js";
 import {

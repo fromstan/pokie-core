@@ -15,10 +15,10 @@ Run \`npm install && npm run build\` to compile \`src/index.ts\` yourself rather
 
 ## Structure
 
-- \`package.json\` — name/version/description from the blueprint's \`manifest\`, a \`@fromstan/pokie\` dependency,
+- \`package.json\` — name/version/description from the blueprint's \`manifest\`, a \`@fromstan/pokie-core\` dependency,
   and \`start\`/\`server\`/\`client\`/\`build\` scripts. \`pokie.entry\`/\`main\`/\`exports\` all point at
   \`dist/index.js\`, the same entry path \`pokie init\` packages compile their own TypeScript source into.
-- \`node_modules/@fromstan/pokie\` — when built with a local runtime, a link to that installation for
+- \`node_modules/@fromstan/pokie-core\` — when built with a local runtime, a link to that installation for
   immediate execution. This dependency directory is not a published package file.
 - \`package-lock.json\`/\`tsconfig.json\` — the same lockfile seed/compiler config \`pokie init\` writes,
   so \`npm install && npm run build\` behaves identically here.
@@ -42,7 +42,7 @@ relative location. For a package that will be copied or distributed on its own, 
 version-range dependency instead. The bundled \`package-lock.json\` is a deterministic dependency seed, not a
 complete install receipt: use \`npm install\` (not \`npm ci\`) before the first install; \`npm ci\` only accepts a
 lockfile produced by a real install. When moving a local-link package, explicitly select an available runtime with
-\`npm install /absolute/path/to/fromstan-pokie.tgz\` (the same candidate archive), or
+\`npm install /absolute/path/to/fromstan-pokie-core.tgz\` (the same candidate archive), or
 \`npm install /absolute/path/to/installed/pokie\`, then run \`npm install\` for the remaining local dependencies. A published compatible version may also be selected explicitly when available.
 No registry publication of this candidate is assumed. On the original machine:
 

@@ -1,4 +1,4 @@
-import type {WeightedOutcomeLibrary} from "@fromstan/pokie";
+import type {WeightedOutcomeLibrary} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {isPathWithin} from "../isPathWithin.js";

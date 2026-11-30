@@ -1,4 +1,4 @@
-import {PokieGameInfo} from "@fromstan/pokie";
+import {PokieGameInfo} from "@fromstan/pokie-core";
 import type {PackageModuleFormat} from "../../src/gamepackage/renderTsconfig.js";
 
 export function renderEntryModule(manifest: PokieGameInfo, moduleFormat: PackageModuleFormat = "cjs"): string {
@@ -17,7 +17,7 @@ export function renderEntryModule(manifest: PokieGameInfo, moduleFormat: Package
     computeGameBlueprintHash,
     validateExecutableState,
     type GameBlueprint,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 const manifest = ${JSON.stringify(manifest, null, 4)};
 

@@ -7,7 +7,7 @@ import {
     WinningValue,
     buildRoundRecord,
     buildWeightedOutcomeLibrary,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 
 export const externalExportTestOrigin: RoundRecordOrigin = {
     game: {id: "sample-slot", name: "Sample Slot", version: "0.1.0"},

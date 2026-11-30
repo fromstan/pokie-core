@@ -1,6 +1,6 @@
 import vm from "node:vm";
-import * as api from "@fromstan/pokie";
-import type {GameBlueprint, PokieGame, ScreenGeometry} from "@fromstan/pokie";
+import * as api from "@fromstan/pokie-core";
+import type {GameBlueprint, PokieGame, ScreenGeometry} from "@fromstan/pokie-core";
 
 export const overscanGeometry: ScreenGeometry = {
     generated: {reels: 5, rows: 7}, visible: {rowOffset: 1, rows: 3}, evaluated: {rowOffset: 2, rows: 3}, paylineSpace: "evaluated",
@@ -18,7 +18,7 @@ export function createOverscanGame(blueprint: GameBlueprint = overscanBlueprint)
     const module = {exports: {} as {default?: PokieGame}};
     vm.runInNewContext(`(function(require, module, exports) {${api.renderBuiltGameModule(blueprint, "1.3.0")}\n})`)(
         (name: string) => {
-            if (name !== "@fromstan/pokie") throw new Error(`Unexpected generated import: ${name}`);
+            if (name !== "@fromstan/pokie-core") throw new Error(`Unexpected generated import: ${name}`);
             return api;
         }, module, module.exports,
     );

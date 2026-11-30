@@ -1,4 +1,4 @@
-import type {FormatConversionPlan, OutputFormat, PackageBlueprintExtractionResult, PokieProject, PreparedStakeProjectionOperation} from "@fromstan/pokie";
+import type {FormatConversionPlan, OutputFormat, PackageBlueprintExtractionResult, PokieProject, PreparedStakeProjectionOperation} from "@fromstan/pokie-core";
 import type {StudioOutputPreviewView} from "./StudioOutputPreviewView.js";
 import type {StudioOutputFormatView} from "./StudioOutputFormatView.js";
 

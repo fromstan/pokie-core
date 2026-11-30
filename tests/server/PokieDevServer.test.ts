@@ -31,7 +31,7 @@ import {
     VideoSlotWithFreeGamesSession,
     VideoSlotWithFreeGamesConfig,
     WalletPort,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -59,7 +59,7 @@ async function loadPokieGame(source: string): Promise<PokieGame> {
             fs.cpSync(source, packageRoot, {recursive: true});
             const manifestPath = path.join(packageRoot, "package.json");
             const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-            fs.writeFileSync(manifestPath, JSON.stringify({...manifest, dependencies: {...manifest.dependencies, "@fromstan/pokie": "*"}}));
+            fs.writeFileSync(manifestPath, JSON.stringify({...manifest, dependencies: {...manifest.dependencies, "@fromstan/pokie-core": "*"}}));
         }
     }
     const game = await loadFixtureGame(packageRoot);
@@ -2219,7 +2219,7 @@ describe("PokieDevServer logical recovery and capability (controller-owned HTTP 
             expect(failed.body.committedSession).not.toHaveProperty("internal");
             const debug = await postJson(`${base}/sessions/${sessionId}/spin?debug=1`, entry);
             expect(debug).toMatchObject({status: 500, body: {committedSession: {internal: {requestId: "entry", sessionVersion: 2}}}});
-            const internal = (debug.body.committedSession as {internal: import("@fromstan/pokie").PokieInternalSessionData}).internal;
+            const internal = (debug.body.committedSession as {internal: import("@fromstan/pokie-core").PokieInternalSessionData}).internal;
             expect(internal.audit!.deliveries).toHaveLength(1);
             expect(internal.audit!.deliveries[0]).toMatchObject({disposition: {requestId: "entry", status: "committed", version: 2}, result: {logicalRound: {status: "pending", deliveryCursor: 1}}});
             fail = false;
@@ -2228,7 +2228,7 @@ describe("PokieDevServer logical recovery and capability (controller-owned HTTP 
             expect(resumed.body).not.toHaveProperty("internal");
             const beforeRetry = calculations;
             const historical = await postJson(`${base}/sessions/${sessionId}/spin?debug=true`, entry);
-            const audit = (historical.body.internal as import("@fromstan/pokie").PokieInternalSessionData).audit!;
+            const audit = (historical.body.internal as import("@fromstan/pokie-core").PokieInternalSessionData).audit!;
             expect(audit.deliveries[0]).toEqual(internal.audit!.deliveries[0]);
             expect(audit.deliveries.map(delivery => delivery.disposition.requestId)).toEqual(["entry", "entry:subround:1", "entry:subround:2"]);
             expect(calculations).toBe(beforeRetry);

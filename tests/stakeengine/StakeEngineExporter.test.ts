@@ -18,7 +18,7 @@ import {
     buildRoundRecord,
     buildWeightedOutcomeLibrary,
     computeWeightedOutcomeLibraryHash,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildSingleOutcomeStakeEngineLibrary, buildStakeEngineTestLibrary, stakeEngineTestProvenance} from "./StakeEngineTestFixtures.js";
 
 const eventsProjector = new StakeEngineRoundEventsProjector<string>();

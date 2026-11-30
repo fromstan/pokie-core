@@ -9,7 +9,7 @@ import {
     OutcomeLibraryFolderWriter,
     PokieProject,
     PROJECT_TYPE_CAPABILITIES,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 
 function outcomeLibraryProjectOf(rootPath: string): PokieProject {

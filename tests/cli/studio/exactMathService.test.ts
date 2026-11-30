@@ -7,7 +7,7 @@ import {
     OutcomeLibraryFolderWriter,
     WinEvaluationResult,
     buildRoundRecord,
-} from "@fromstan/pokie";
+} from "@fromstan/pokie-core";
 import {StudioExactMathService} from "../../../cli/studio/exact/StudioExactMathService.js";
 import type {StudioOutcomeLibraryRegistryView} from "../../../cli/studio/outcomeLibrary/StudioOutcomeLibraryRegistryView.js";
 import {buildOutcomeLibraryFolderModeInput} from "../../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
@@ -143,7 +143,7 @@ describe("StudioExactMathService", () => {
         const reader = {
             readIndex: () => Promise.resolve(manifest),
             readLibrary: () => Promise.reject(new Error("outcomes file unavailable")),
-        } as unknown as import("@fromstan/pokie").OutcomeLibraryFolderReading<string>;
+        } as unknown as import("@fromstan/pokie-core").OutcomeLibraryFolderReading<string>;
         const service = new StudioExactMathService(() => Promise.resolve(registryFor(projectRoot, manifest)), reader);
 
         const view = await service.get(projectRoot);

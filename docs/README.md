@@ -101,7 +101,7 @@ dev` are local/reference tools, not production infrastructure.
 | Round records and replay | `RoundRecord`, `buildRoundRecordFromSession` |
 | Exact RTP over every outcome | `WeightedOutcomeLibrary`, `WeightedOutcomeLibraryAnalyzer` |
 | Stake Engine exchange | `StakeEngineExporter`, `StakeEngineImporter` |
-| Portable WASM execution | `@fromstan/pokie/wasm`, `src/wasm` |
+| Portable WASM execution | `@fromstan/pokie-core/wasm`, `src/wasm` |
 | Local Studio | `pokie`, `pokie.` |
 
 The public API also uses role interfaces: `*Describing`/`*Determining` for reads, `*Setting` for writes,

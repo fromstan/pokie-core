@@ -4,13 +4,13 @@ POKIE is an ISC-licensed JavaScript/TypeScript toolkit for video-slot game math:
 evaluation, free games, feature mechanics, RTP simulation, reproducible replay and ready-to-run game
 packages.
 
-The 2.0 source is prepared for publication as `@fromstan/pokie`. Until the package is published, install
+The 2.0 source is prepared for publication as `@fromstan/pokie-core`. Until the package is published, install
 a built checkout or a locally produced archive:
 
 ```bash
 npm install /absolute/path/to/pokie
 # or
-npm install /absolute/path/to/fromstan-pokie-2.0.0.tgz
+npm install /absolute/path/to/fromstan-pokie-core-2.0.0.tgz
 ```
 
 From a checkout, build the local CLI once and start Studio:
@@ -84,7 +84,7 @@ with one design, one package and one simulation report.
 ## Session
 
 ```js
-import {VideoSlotSession} from "@fromstan/pokie";
+import {VideoSlotSession} from "@fromstan/pokie-core";
 
 const session = new VideoSlotSession();
 
@@ -100,7 +100,7 @@ session.getWinningScatters(); // winning scatters data
 ## Simulation
 
 ```js
-import {SimulationConfig, Simulation} from "@fromstan/pokie";
+import {SimulationConfig, Simulation} from "@fromstan/pokie-core";
 
 const simulationConfig = new SimulationConfig();
 simulationConfig.setNumberOfRounds(10000);
@@ -119,7 +119,7 @@ Large runs can use `AggregateSimulationRunner`, which keeps only running statist
 round:
 
 ```js
-import {AggregateSimulationRunner, VideoSlotSession} from "@fromstan/pokie";
+import {AggregateSimulationRunner, VideoSlotSession} from "@fromstan/pokie-core";
 
 const runner = new AggregateSimulationRunner(new VideoSlotSession(), 1_000_000);
 const stats = runner.run().getStatistics();
@@ -133,7 +133,7 @@ stats.logicalRoundMetrics?.rounds; // completed paid rounds, when the session re
 ## Reproducible RNG
 
 ```js
-import {SymbolsCombinationsGenerator, SeededRandomNumberGenerator, VideoSlotConfig} from "@fromstan/pokie";
+import {SymbolsCombinationsGenerator, SeededRandomNumberGenerator, VideoSlotConfig} from "@fromstan/pokie-core";
 
 const config = new VideoSlotConfig();
 const generator = new SymbolsCombinationsGenerator(config, new SeededRandomNumberGenerator(12345));
