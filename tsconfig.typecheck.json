@@ -4,6 +4,7 @@
         "paths": {
             "@fromstan/pokie-core": ["./src/index.ts"],
             "@fromstan/pokie-core/browser": ["./src/browser.ts"],
+            "@fromstan/pokie-core/client/player": ["./src/client/player/index.ts"],
             "@fromstan/pokie-core/wasm": ["./src/wasm/browser.ts"]
         }
     },

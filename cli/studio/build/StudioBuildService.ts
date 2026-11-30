@@ -24,6 +24,7 @@ import {
     StakeProjectionExportService,
     type PreparedStakeProjectionOperation,
     wasmComponentInfoCompanionPath,
+    describeDestinationFilesystemProblem,
 } from "@fromstan/pokie-core";
 import path from "path";
 import fs from "fs";
@@ -35,7 +36,7 @@ import type {StudioOutputPreviewView} from "./StudioOutputPreviewView.js";
 import type {StudioOutputFormatView} from "./StudioOutputFormatView.js";
 import {createUnresolvedRuntimePlan} from "./createExternalFormatConversionPlan.js";
 import {describeFileTargetDestinationProblem} from "./artifactFileDestinationProblem.js";
-import {describeDestinationFilesystemProblem} from "../../commands/internal/describeDestinationFilesystemProblem.js";
+
 import {resolveStudioProjectSource} from "./StudioFormatConversionPlanningService.js";
 import {StudioJobService} from "../jobs/StudioJobService.js";
 import {canonicalStudioProjectIdentity} from "../jobs/canonicalStudioProjectIdentity.js";

@@ -1,5 +1,5 @@
 import fs from "fs";
-import {describeDestinationFilesystemProblem} from "./describeDestinationFilesystemProblem.js";
+import {describeDestinationFilesystemProblem} from "@fromstan/pokie-core";
 
 // Every CLI command that accepts an explicit --out path writes a single file. Reject a folder (and
 // translate a filesystem failure while inspecting it) before an atomic writer stages a temp sibling and

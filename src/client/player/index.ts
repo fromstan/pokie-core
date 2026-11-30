@@ -1,7 +1,7 @@
 // The canonical player presentation: pure view-derivation (videoSlotRoundView.ts) plus the DOM
 // rendering built directly on top of it (renderPlayer.ts). This is the one barrel any consumer --
 // this repo's own cli/client/main.ts, an external one like pokie-examples, or Studio
-// (cli/studio-client) -- imports from (see package.json's "./client/player" export), so every consumer
+// (Studio) -- imports from (see package.json's "./client/player" export), so every consumer
 // stays wired to a single reusable presentation rather than each maintaining its own.
 //
 // Two authoritative DTO shapes feed it, via two adapters that both converge on the exact same

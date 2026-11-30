@@ -6,12 +6,6 @@ import {extractKnownRoundView, extractStages} from "./interpretResponse.js";
 import {
     clearConnectionError,
     createPlayerRoundElements,
-    deriveWinHighlightsFromRoundRecordWins,
-    renderConnectionError,
-    renderPlayerRound,
-    type PlayerRoundElements,
-} from "./player/index.js";
-import {
     deriveAvailableBetModeIds,
     deriveAvailableBets,
     deriveBetModeId,
@@ -19,11 +13,15 @@ import {
     deriveLineDefinitions,
     derivePaytableView,
     deriveWinHighlights,
+    deriveWinHighlightsFromRoundRecordWins,
     isVideoSlotRoundResponse,
-    LineDefinitionView,
-    PaytableView,
-    VideoSlotRoundResponse,
-} from "./player/videoSlotRoundView.js";
+    renderConnectionError,
+    renderPlayerRound,
+    type LineDefinitionView,
+    type PaytableView,
+    type PlayerRoundElements,
+    type VideoSlotRoundResponse,
+} from "@fromstan/pokie-core/client/player";
 import {ensureSession, restoreSession} from "./sessionFlow.js";
 import {clearSessionId, StorageLike} from "./sessionStorage.js";
 import {bindSessionControls, readSessionControlValue} from "./sessionControls.js";

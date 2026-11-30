@@ -1,5 +1,5 @@
 import {Table, Text} from "@mantine/core";
-import {formatPaytableMatchCount} from "../../../../client/player";
+import {formatPaytableMatchCount} from "@fromstan/pokie-core/client/player";
 import {SymbolPresentation} from "./SymbolPresentation";
 
 // Mirrors GameBlueprint.paytable's own shape (src/generated/GameBlueprint.ts) and Paytable.toJSON's own

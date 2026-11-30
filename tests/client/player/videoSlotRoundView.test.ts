@@ -5,7 +5,7 @@ import {
     formatPaytableMatchCount,
     formatPaytablePays,
     type VideoSlotRoundResponse,
-} from "../../../cli/client/player/videoSlotRoundView.js";
+} from "../../../src/client/player/videoSlotRoundView.js";
 
 describe("player feature counters", () => {
     it("reports cumulative free games plus the remaining count", () => {

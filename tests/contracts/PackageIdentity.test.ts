@@ -78,8 +78,8 @@ describe("Package delivery identity", () => {
         expect(metadata.name).toBe(identity);
         expect(lock.name).toBe(identity);
         expect(lock.packages[""].name).toBe(identity);
-        expect(metadata.repository.url).toBe("git+https://github.com/sta-ger/pokie.git");
-        expect(metadata.homepage).toBe("https://github.com/sta-ger/pokie");
+        expect(metadata.repository.url).toBe("git+https://github.com/sta-ger/pokie-core.git");
+        expect(metadata.homepage).toBe("https://github.com/sta-ger/pokie-core");
         expect(metadata.bin).toEqual({pokie: "./dist/cli/pokie.js"});
         expect(metadata.main).toBe("./dist/esm/index.js");
         expect(metadata.types).toBe("./dist/esm/index.d.ts");
@@ -205,7 +205,7 @@ describe("Package delivery identity", () => {
     });
 
     it("checks complete portable graphs and runtime dependency direction", () => {
-        for (const entry of ["src/browser.ts", "src/wasm/browser.ts", "src/wasm/worker.ts", "cli/client/player/index.ts"]) {
+        for (const entry of ["src/browser.ts", "src/wasm/browser.ts", "src/wasm/worker.ts", "src/client/player/index.ts"]) {
             expect(inspectRuntimeGraph([path.join(root, entry)], {portable: true, packageRoot: root}).length).toBeGreaterThan(1);
         }
         expect(inspectRuntimeGraph([path.join(root, "src/index.ts"), path.join(root, "cli/pokie.ts")], {packageRoot: root}).length).toBeGreaterThan(100);

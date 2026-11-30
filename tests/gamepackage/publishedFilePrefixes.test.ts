@@ -48,7 +48,7 @@ describe("runtimeDependencyFilePrefixes", () => {
             name: "@fromstan/pokie-core",
             exports: {
                 ".": {import: "./dist/esm/index.js"},
-                "./client/player": {import: "./dist/cli/client/player/index.js"},
+                "./client/player": {import: "./dist/esm/client/player/index.js"},
                 "./browser": {import: "./dist/esm/browser.js"},
             },
         });
@@ -57,7 +57,7 @@ describe("runtimeDependencyFilePrefixes", () => {
         expect(runtimeDependencyFilePrefixes(root)).toEqual([
             "package.json",
             "dist/esm",
-            "dist/cli/client/player",
+            "dist/esm/client/player",
         ]);
     });
 

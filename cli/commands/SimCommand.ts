@@ -31,6 +31,7 @@ import {
     SeededPokieWasmHost,
     loadPokieWasmFileRuntime,
     WeightedOutcomeRandomSource,
+    describeRuntimePackageLoadError,
 } from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
@@ -38,7 +39,7 @@ import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOpe
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 import {writeOutputFileAtomically} from "./internal/writeOutputFile.js";
-import {describeRuntimePackageLoadError} from "./internal/describeLocalRuntimeError.js";
+
 import {assertDeclaredOutcomeLibraryMode} from "./internal/assertDeclaredOutcomeLibraryMode.js";
 
 type SimFormat = "summary" | "json";
@@ -467,7 +468,6 @@ export class SimCommand implements CliCommandHandling {
             this.printReportDestination(options.out, options.format === "json");
         }
     }
-
 
     private async executeAgainstRuntimePackage(options: SimOptions): Promise<void> {
         // Loaded once up front regardless of path (single mode, no mode, or --mode all) purely to read

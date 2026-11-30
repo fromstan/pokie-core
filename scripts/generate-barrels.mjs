@@ -5,8 +5,14 @@ const sourceDirectory = "./src";
 
 const outputFile = "./src/index.ts";
 
-// Browser-only fixture surface: exported from ./browser.ts, never from the Node-oriented root barrel.
-const excludedFiles = new Set(["fixtures/StudioFixtureGame.ts"]);
+// Browser-only surfaces: exported from ./browser.ts or the explicit ./client/player subpath,
+// never from the Node-oriented root barrel.
+const excludedFiles = new Set([
+    "fixtures/StudioFixtureGame.ts",
+    "client/player/index.ts",
+    "client/player/renderPlayer.ts",
+    "client/player/videoSlotRoundView.ts",
+]);
 
 function scanDirectory(directory) {
     const files = fs.readdirSync(directory).sort();

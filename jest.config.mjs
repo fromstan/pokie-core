@@ -37,7 +37,7 @@ const sourceTestModuleNameMapper = {
     "^@fromstan/pokie-core$": "<rootDir>/src/index.ts",
     "^@fromstan/pokie-core/browser$": "<rootDir>/src/browser.ts",
     "^@fromstan/pokie-core/wasm$": "<rootDir>/src/wasm/browser.ts",
-    "^@fromstan/pokie-core/client/player$": "<rootDir>/cli/client/player/index.ts",
+    "^@fromstan/pokie-core/client/player$": "<rootDir>/src/client/player/index.ts",
     "^(\\.\\.?\\/.+)\\.jsx?$": "$1",
 };
 
@@ -46,15 +46,15 @@ const pokieExamplesModuleNameMapper = {
     // sources/tests. Map both the old and the new spelling to this checkout so the release gate
     // exercises the examples against the package it is actually shipping, instead of failing
     // before any test runs. The examples must migrate to @fromstan/pokie-core separately.
-    "^pokie/client/player$": "<rootDir>/cli/client/player/index.ts",
+    "^pokie/client/player$": "<rootDir>/src/client/player/index.ts",
     "^pokie/browser$": "<rootDir>/src/browser.ts",
     "^pokie/wasm$": "<rootDir>/src/wasm/browser.ts",
     "^pokie$": "<rootDir>/src/index.ts",
-    "^@fromstan/pokie/client/player$": "<rootDir>/cli/client/player/index.ts",
+    "^@fromstan/pokie/client/player$": "<rootDir>/src/client/player/index.ts",
     "^@fromstan/pokie/browser$": "<rootDir>/src/browser.ts",
     "^@fromstan/pokie/wasm$": "<rootDir>/src/wasm/browser.ts",
     "^@fromstan/pokie$": "<rootDir>/src/index.ts",
-    "^@fromstan/pokie-core/client/player$": "<rootDir>/cli/client/player/index.ts",
+    "^@fromstan/pokie-core/client/player$": "<rootDir>/src/client/player/index.ts",
     "^@fromstan/pokie-core/browser$": "<rootDir>/src/browser.ts",
     "^@fromstan/pokie-core/wasm$": "<rootDir>/src/wasm/browser.ts",
     "^@fromstan/pokie-core$": "<rootDir>/src/index.ts",

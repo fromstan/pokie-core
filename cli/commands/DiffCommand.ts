@@ -17,6 +17,7 @@ import {
     SimulationReportSet,
     SimulationReportSetDiff,
     SimulationReportSetDiffer,
+    describeDestinationFilesystemProblem,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
@@ -25,7 +26,7 @@ import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOpe
 import {canonicalPlannedPath} from "./internal/canonicalPlannedPath.js";
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
-import {describeDestinationFilesystemProblem} from "./internal/describeDestinationFilesystemProblem.js";
+
 import {isSimulationReport} from "./internal/isSimulationReport.js";
 import {recognizeStandaloneStakeOutcomeDirectory} from "./internal/recognizeStandaloneStakeOutcomeDirectory.js";
 import {renderOutcomeSourceProjectDiff} from "./internal/renderOutcomeSourceProjectDiff.js";

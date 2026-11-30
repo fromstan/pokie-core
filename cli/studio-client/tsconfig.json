@@ -11,7 +11,11 @@
         "forceConsistentCasingInFileNames": true,
         "isolatedModules": true,
         "noEmit": true,
-        "resolveJsonModule": true
+        "resolveJsonModule": true,
+        "baseUrl": ".",
+        "paths": {
+            "@fromstan/pokie-core/client/player": ["../../src/client/player/index.ts"]
+        }
     },
     "include": ["src"]
 }

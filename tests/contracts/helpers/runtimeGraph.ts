@@ -65,7 +65,7 @@ export function inspectRuntimeGraph(entries: readonly string[], options: Runtime
             else if (edge === "@fromstan/pokie-core") next = path.join(root, "src/index.ts");
             else if (edge === "@fromstan/pokie-core/browser") next = path.join(root, "src/browser.ts");
             else if (edge === "@fromstan/pokie-core/wasm") next = path.join(root, "src/wasm/browser.ts");
-            else if (edge === "@fromstan/pokie-core/client/player") next = path.join(root, "cli/client/player/index.ts");
+            else if (edge === "@fromstan/pokie-core/client/player") next = path.join(root, "src/client/player/index.ts");
             else if (options.portable) throw new Error(`Unclassified portable dependency: ${trace}`);
             if (next) {
                 const resolved = resolveFile(next);

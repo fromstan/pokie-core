@@ -1,4 +1,5 @@
-import type {PokieProject, RunnableRuntimePlan} from "@fromstan/pokie-core";
+import type {PokieProject} from "../project/PokieProject.js";
+import type {RunnableRuntimePlan} from "../project/FormatConversionPlanner.js";
 
 /**
  * A safe, caller-facing account of a failed runnable-runtime plan.  The

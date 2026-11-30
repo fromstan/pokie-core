@@ -11,8 +11,8 @@
         },
         "./client/player": {
             "import": {
-                "types": "./dist/cli/client/player/index.d.ts",
-                "default": "./dist/cli/client/player/index.js"
+                "types": "./dist/esm/client/player/index.d.ts",
+                "default": "./dist/esm/client/player/index.js"
             }
         },
         "./browser": {

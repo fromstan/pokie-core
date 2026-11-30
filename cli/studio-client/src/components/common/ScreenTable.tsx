@@ -9,7 +9,7 @@ import {Table} from "@mantine/core";
 //
 // Every round-inspection surface (Play, Replay, sampled rounds, Outcome Library) that needs a screen with
 // its own wins highlighted renders through GameScreenView/CanonicalPlayerView instead -- that component
-// mounts cli/client/player's own canonical DOM grid/highlight functions directly (see its own doc
+// mounts src/client/player's own canonical DOM grid/highlight functions directly (see its own doc
 // comment), not this table. ScreenTable itself is only ever a bare preview grid today (Blueprint Editor's
 // own reel-strip generation window), with no win/payline data of its own to show.
 export function ScreenTable({screen, renderCell}: {screen: string[][]; renderCell?: (symbolId: string) => ReactNode}) {
