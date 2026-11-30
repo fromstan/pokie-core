@@ -15,12 +15,14 @@ import {
     ProjectTargetResolver,
     readWasmComponentInfo,
     SERVE_OPERATION,
+    describeLocalServerStartError,
+    describeRuntimePackageLoadError,
 } from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {passthroughRuntimePackageResolver, RuntimePackageResolution, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
 import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
-import {describeLocalServerStartError, describeRuntimePackageLoadError} from "./internal/describeLocalRuntimeError.js";
+
 import {assertDeclaredOutcomeLibraryMode} from "./internal/assertDeclaredOutcomeLibraryMode.js";
 
 const USAGE = "Usage: pokie serve <packageRoot> [--port <number>] [--host <string>]\n   or: pokie serve <outcomeLibraryPath> --mode <modeName> [--port <number>] [--host <string>]";
@@ -238,7 +240,6 @@ export class ServeCommand implements CliCommandHandling {
             throw describeRuntimePackageLoadError(packageRoot, error);
         }
     }
-
 
     private parseArgs(args: string[]): ServeOptions {
         const resultRef: {value?: ServeOptions} = {};

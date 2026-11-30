@@ -19,6 +19,7 @@ import {
     REPLAY_OPERATION,
     SeededPokieWasmHost,
     loadPokieWasmFileRuntime,
+    describeRuntimePackageLoadError,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
@@ -30,7 +31,7 @@ import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 import {assertDestinationIsAFile} from "./internal/assertDestinationIsAFile.js";
 import {canonicalPlannedPath} from "./internal/canonicalPlannedPath.js";
 import {pathEntryExists} from "./internal/pathEntryExists.js";
-import {describeRuntimePackageLoadError} from "./internal/describeLocalRuntimeError.js";
+
 import {assertDeclaredOutcomeLibraryMode} from "./internal/assertDeclaredOutcomeLibraryMode.js";
 
 type ReplayOptions = {
@@ -303,7 +304,6 @@ export class ReplayCommand implements CliCommandHandling {
             console.log(`\nReplay written to "${options.out}".`);
         }
     }
-
 
     // Replay descriptors are derived artifacts published to new files. Refuse an occupied destination, a folder,
     // and an output inside a package/outcome-library source tree before resolving or loading anything; the same

@@ -9,11 +9,11 @@ import {
     type LineDefinitionView,
     type PaytableView as PaytableViewData,
     type PlayerRoundElements,
-} from "../../../../client/player";
+} from "@fromstan/pokie-core/client/player";
 import {useActiveSymbolArtwork} from "./SymbolPresentation";
 
 // The one place Studio's round-inspection surfaces (Play, Replay -- recorded/recreated/simulation-
-// sampled rounds, Session Spin -- an Outcome Source draw) actually mount cli/client/player's
+// sampled rounds, Session Spin -- an Outcome Source draw) actually mount src/client/player's
 // own renderPlayerRound entrypoint, via refs -- not a second, independently-maintained React/Mantine
 // re-presentation of the same screen/wins/paytable/bets/modes/features data (see this repo's own
 // cli/client/main.ts and pokie-examples' src/ui/ui.ts for the two other consumers of that exact module).
@@ -25,7 +25,7 @@ import {useActiveSymbolArtwork} from "./SymbolPresentation";
 // A section only mounts at all when its caller actually has that data -- RoundRecord carries no
 // paytable/bets/modes/feature-counter fields today (see PaytableView.tsx's own doc comment for the same
 // story about paytable specifically), so those sections are simply absent for every current Studio
-// caller, the same honest "not available" default cli/client/player's own renderBetInfo/renderModeInfo
+// caller, the same honest "not available" default src/client/player's own renderBetInfo/renderModeInfo
 // already apply when a session never reports more than one choice.
 export function CanonicalPlayerView({
     reelsSymbols,

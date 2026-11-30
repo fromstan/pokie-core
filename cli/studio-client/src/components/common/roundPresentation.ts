@@ -9,7 +9,7 @@ import {
     type FeatureCounter,
     type LineDefinitionView,
     type PaytableView,
-} from "../../../../client/player";
+} from "@fromstan/pokie-core/client/player";
 
 // RoundRecord deliberately contains only the result of one evaluated round.  A captured Studio
 // session state additionally retains the serializer's initial payload, which is the authoritative

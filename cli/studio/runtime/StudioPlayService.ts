@@ -3,7 +3,9 @@ import {projectPokieWasmRoundRecord} from "../../../src/wasm/node/PokieWasmFileR
 import {nextPokieWasmPlayCommand} from "../../../src/wasm/PokieWasmCommands.js";
 import type {ValidatedPlaySpinRequest} from "./validatePlaySpinRequest.js";
 import {
-    ReplayRecorder, projectLogicalRound, SessionRuntime,
+    ReplayRecorder,
+    projectLogicalRound,
+    SessionRuntime,
     captureInitialPokieSessionState,
     describeUnsupportedProjectOperation,
     GameSessionHandling,
@@ -49,13 +51,14 @@ import {
     type PokieWasmRuntime,
     type PokieWasmRuntimeSession,
     type PokieWasmRound,
+    describeRuntimePackageLoadError,
 } from "@fromstan/pokie-core";
 import {captureCoordinatePublicPayload} from "../../../src/server/session/internal/captureCoordinatePublicPayload.js";
 import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import crypto from "crypto";
 import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../../runtime/prepareRuntimePackage.js";
 import {StudioRoundRecorder, type StudioRoundOperation, type StudioRoundProvenance} from "./StudioRoundRecorder.js";
-import {describeRuntimePackageLoadError} from "../../commands/internal/describeLocalRuntimeError.js";
+
 import type {StudioRuntimeSessionView} from "./StudioRuntimeSessionView.js";
 
 export type StudioPlaySessionResult = {status: "ok"; session: StudioRuntimeSessionView} | {status: "failed"; error: string};

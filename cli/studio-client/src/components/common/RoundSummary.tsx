@@ -1,7 +1,7 @@
 import {Alert, Table, Text} from "@mantine/core";
 import {IconCircleCheck} from "@tabler/icons-react";
 import {useState} from "react";
-import {deriveBetModeId} from "../../../../client/player";
+import {deriveBetModeId} from "@fromstan/pokie-core/client/player";
 import type {StudioRuntimeSessionView} from "../../api/types";
 import {describeRoundRecord} from "../../domain/interpret/Replay";
 import {formatCount} from "../../domain/formatCount";

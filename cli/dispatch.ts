@@ -1,7 +1,7 @@
 import {CliCommandHandling} from "./CliCommandHandling.js";
 import {BlueprintPreparationError} from "./runtime/BlueprintPreparationError.js";
 import {GamePackagePreparationError} from "./prepare/GamePackagePreparationError.js";
-import {describeDestinationFilesystemProblem} from "./commands/internal/describeDestinationFilesystemProblem.js";
+import {describeDestinationFilesystemProblem} from "@fromstan/pokie-core";
 import {isTopLevelHelpRequest, isTopLevelVersionRequest, resolveCliInvocation} from "./resolveCliInvocation.js";
 import {buildUsageText} from "./usageText.js";
 

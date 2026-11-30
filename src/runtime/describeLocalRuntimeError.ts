@@ -1,8 +1,9 @@
 // Keeps the three local-runtime commands' actionable startup/load diagnostics in one place. These
 // commands deliberately expose the same local HTTP workflow, so their recovery guidance must not
 // drift as their individual server wiring evolves.
-import {ProjectTargetMalformedError, ProjectTargetUnsupportedError} from "@fromstan/pokie-core";
-import {RuntimePreparationError} from "../../runtime/RuntimePreparationError.js";
+import {ProjectTargetMalformedError} from "../project/ProjectTargetMalformedError.js";
+import {ProjectTargetUnsupportedError} from "../project/ProjectTargetUnsupportedError.js";
+import {RuntimePreparationError} from "./RuntimePreparationError.js";
 
 export function describeLocalServerStartError(
     error: unknown,

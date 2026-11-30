@@ -1,9 +1,13 @@
 import {Command} from "commander";
-import {PokieClientServer, PokieClientServerHandling, PokieClientServerOptions} from "@fromstan/pokie-core";
+import {
+    PokieClientServer,
+    PokieClientServerHandling,
+    PokieClientServerOptions,
+    describeLocalServerStartError,
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {openBrowser} from "../openBrowser.js";
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
-import {describeLocalServerStartError} from "./internal/describeLocalRuntimeError.js";
 
 const DEFAULT_API_HOST = "127.0.0.1";
 const DEFAULT_API_PORT = 3000;

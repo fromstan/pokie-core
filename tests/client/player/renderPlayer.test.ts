@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import {createPlayerRoundElements, renderPlayerRound} from "../../../../cli/client/player/renderPlayer.js";
+import {createPlayerRoundElements, renderPlayerRound} from "../../../src/client/player/renderPlayer.js";
 
 describe("canonical player presentation", () => {
     it("outlines winning cells and labels every symbol on screen", () => {

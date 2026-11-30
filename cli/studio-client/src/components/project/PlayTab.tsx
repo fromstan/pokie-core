@@ -1,6 +1,6 @@
 import {Alert, Badge, Button, Group, Select, Text, TextInput} from "@mantine/core";
 import {ReactNode, useEffect, useMemo, useState} from "react";
-import {deriveAvailableBetModeIds, deriveAvailableBets, deriveBetModeId} from "../../../../client/player";
+import {deriveAvailableBetModeIds, deriveAvailableBets, deriveBetModeId} from "@fromstan/pokie-core/client/player";
 import type {PlayScenarioSummary} from "../../api/apiClient";
 import {describeRuntimeActionError} from "../../domain/runtimeActionError";
 import {formatCount} from "../../domain/formatCount";

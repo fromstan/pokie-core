@@ -1,7 +1,11 @@
-import {BUILT_PACKAGE_FILES, assertPreparedOutputDestinationAvailable, resolveGamePackageDestination} from "@fromstan/pokie-core";
+import {
+    BUILT_PACKAGE_FILES,
+    assertPreparedOutputDestinationAvailable,
+    resolveGamePackageDestination,
+    describeDestinationFilesystemProblem,
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
-import {describeDestinationFilesystemProblem} from "../commands/internal/describeDestinationFilesystemProblem.js";
 
 // Advisory only: execution rechecks the same shared publication guard.
 export type BuildDestinationPreview = {
