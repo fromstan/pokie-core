@@ -3,7 +3,7 @@ import path from "path";
 import {execFile} from "child_process";
 import {createRequire} from "module";
 import util from "util";
-import {PackageCommandResult, PackageCommandRunning, withLocalPokieInstall} from "../../cli/prepare/PackageCommandRunner.js";
+import {PackageCommandResult, PackageCommandRunning, withLocalPokieInstall} from "@fromstan/pokie-core";
 
 export const REPO_ROOT = path.join(__dirname, "..", "..");
 

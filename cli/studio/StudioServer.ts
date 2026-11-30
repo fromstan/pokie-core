@@ -1,12 +1,8 @@
 import {StudioOptimizationService} from "./optimization/StudioOptimizationService.js";
 import {StudioWasmBrowserService} from "./wasm/StudioWasmBrowserService.js";
-import {describeValidationSourceChanges, readValidationSourceSnapshot} from "../validation/readValidationSourceRevision.js";
-import {AdvancedModelSourceValidator, type AdvancedModelSourceValidating} from "../../src/validation/AdvancedModelSourceValidator.js";
-import type {AdvancedModelValidationReport} from "../../src/validation/AdvancedModelValidation.js";
-import {StudioAdvancedValidationWorker} from "./validation/StudioAdvancedValidationWorker.js";
-import {compareMathDefinitions} from "../../src/diff/MathDefinitionSourceReader.js";
-import type {MathDefinitionDiff} from "../../src/diff/MathDefinitionDiff.js";
 import {
+    describeValidationSourceChanges,
+    readValidationSourceSnapshot,
     FormatConversionPlan,
     GameBlueprint,
     GamePackageInspecting,
@@ -55,7 +51,18 @@ import {
     VALIDATE_OPERATION,
     isSimulationReportSet,
     type SimulationReportExactReference,
+    openInFileManager,
+    createPreparingRuntimePackageResolver,
+    RuntimePackageResolving,
+    isPathWithin,
+    PokiePathResolver,
 } from "@fromstan/pokie-core";
+import {AdvancedModelSourceValidator, type AdvancedModelSourceValidating} from "../../src/validation/AdvancedModelSourceValidator.js";
+import type {AdvancedModelValidationReport} from "../../src/validation/AdvancedModelValidation.js";
+import {StudioAdvancedValidationWorker} from "./validation/StudioAdvancedValidationWorker.js";
+import {compareMathDefinitions} from "../../src/diff/MathDefinitionSourceReader.js";
+import type {MathDefinitionDiff} from "../../src/diff/MathDefinitionDiff.js";
+
 import {deriveDeterministicSeed} from "../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import {projectRevision} from "../../src/optimization/internal/optimizationData.js";
 import crypto from "crypto";
@@ -91,7 +98,7 @@ import {StudioDeploymentService} from "./deployment/StudioDeploymentService.js";
 import type {StudioDeploymentRunView} from "./deployment/StudioDeploymentRunView.js";
 import {StudioExactMathService} from "./exact/StudioExactMathService.js";
 import {validateDeploymentRunRequest, DeploymentRunRequestInput} from "./deployment/validateDeploymentRunRequest.js";
-import {createPreparingRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
+
 import {StudioFairnessService} from "./fairness/StudioFairnessService.js";
 import {validateFairnessConfigureRequest, FairnessConfigureRequestInput} from "./fairness/validateFairnessConfigureRequest.js";
 import {validateFairnessGenerateRequest, FairnessGenerateRequestInput} from "./fairness/validateFairnessGenerateRequest.js";
@@ -117,8 +124,7 @@ import {validateOpenProjectRequest, OpenProjectRequestInput} from "./home/valida
 import {loadProjectDashboardContext, type ProjectLocationDescribing} from "./loadProjectDashboardContext.js";
 import type {ProjectDashboardContext} from "./ProjectDashboardContext.js";
 import {isLoopbackRequest} from "./isLoopbackRequest.js";
-import {isPathWithin} from "./isPathWithin.js";
-import {openInFileManager} from "../openInFileManager.js";
+
 import {validateOpenFolderRequest, OpenFolderRequestInput} from "./home/validateOpenFolderRequest.js";
 import {buildReplayDownload} from "./replay/buildReplayDownload.js";
 import type {StudioReplayJobRecord} from "./replay/StudioReplayJobRecord.js";
@@ -152,7 +158,7 @@ import {canonicalStudioProjectIdentity} from "./jobs/canonicalStudioProjectIdent
 import {StudioJobService, type StudioJobExecutorContext, type StudioJobExecutorTerminal} from "./jobs/StudioJobService.js";
 import {StudioPreferencesService} from "./preferences/StudioPreferencesService.js";
 import type {StudioJobProgressView, StudioJobView} from "./jobs/StudioJobView.js";
-import {PokiePathResolver} from "../paths/PokiePathResolver.js";
+
 import {StudioProjectOpeningCancelledError} from "./StudioProjectOpeningCancelledError.js";
 import {StudioProjectOpeningCleanupError} from "./StudioProjectOpeningCleanupError.js";
 

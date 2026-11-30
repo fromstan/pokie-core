@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {isPathWithin} from "../isPathWithin.js";
+import {isPathWithin} from "@fromstan/pokie-core";
 
 export type StudioFsEntry = {name: string; isDirectory: boolean};
 

@@ -1,15 +1,11 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {
-    FormatConversionPlanner,
-    PokieProject,
-    ProjectPreparationResult,
-    ProjectPreparing,
-    type ProjectPreparationOptions,
-} from "@fromstan/pokie-core";
-import {BlueprintOutputBuilder} from "../../src/project/BlueprintOutputBuilder.js";
-import {computeBuildInputHash} from "../../src/project/FormatConversionPlanner.js";
+import {computeBuildInputHash, FormatConversionPlanner} from "../../project/FormatConversionPlanner.js";
+import type {PokieProject} from "../../project/PokieProject.js";
+import type {ProjectPreparationResult} from "../../project/ProjectPreparationResult.js";
+import type {ProjectPreparationOptions, ProjectPreparing} from "../../project/ProjectPreparing.js";
+import {BlueprintOutputBuilder} from "../../project/BlueprintOutputBuilder.js";
 import {RuntimePreparationCancelledError} from "./RuntimePreparationCancelledError.js";
 import {RuntimePreparationCleanupError} from "./RuntimePreparationCleanupError.js";
 

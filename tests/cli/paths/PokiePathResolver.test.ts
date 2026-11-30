@@ -1,5 +1,4 @@
-import {PokiePathResolver} from "../../../cli/paths/PokiePathResolver.js";
-import type {UserBaseDirectoryResult} from "../../../cli/paths/PlatformDirectories.js";
+import {PokiePathResolver, UserBaseDirectoryResult} from "@fromstan/pokie-core";
 
 const HOME = "/home/user";
 

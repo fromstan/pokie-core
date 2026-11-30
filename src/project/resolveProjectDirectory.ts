@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {isPathWithin} from "../isPathWithin.js";
+import {isPathWithin} from "./isPathWithin.js";
 
 export type ResolveProjectDirectoryResult =
     | {readonly status: "ok"; readonly resolvedPath: string}

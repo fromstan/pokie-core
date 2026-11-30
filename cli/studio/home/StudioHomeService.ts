@@ -1,13 +1,22 @@
-import {describeUnavailableWasmComponent, isWasmComponentFile, loadPokieGame, ProjectTargetResolver} from "@fromstan/pokie-core";
+import {
+    describeUnavailableWasmComponent,
+    isWasmComponentFile,
+    loadPokieGame,
+    ProjectTargetResolver,
+    passthroughRuntimePackageResolver,
+    RuntimePackageResolving,
+    IndependentProjectDirectoryResult,
+    PokiePathResolver,
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
-import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../../runtime/prepareRuntimePackage.js";
+
 import {loadProjectDashboardContext, type ProjectDashboardLoadOptions, type ProjectLocationDescribing} from "../loadProjectDashboardContext.js";
 import type {ProjectDashboardContext} from "../ProjectDashboardContext.js";
 import {StudioProjectOpeningCancelledError} from "../StudioProjectOpeningCancelledError.js";
 import {InMemoryRecentProjectsRepository} from "../InMemoryRecentProjectsRepository.js";
 import type {RecentProjectsRepository} from "../RecentProjectsRepository.js";
-import {IndependentProjectDirectoryResult, PokiePathResolver} from "../../paths/PokiePathResolver.js";
+
 import type {StudioDefaultLocationView} from "./StudioDefaultLocationView.js";
 import type {StudioHomeRecentProjectView} from "./StudioHomeRecentProjectView.js";
 

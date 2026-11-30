@@ -2,26 +2,22 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {
-    computeGameBlueprintHash,
-    GAME_BLUEPRINT_SCHEMA_VERSION,
-    GameBlueprint,
-    GameBlueprintValidating,
-    GameBlueprintValidator,
-    GamePackageGenerating,
-    GamePackageGenerator,
-    loadGameBlueprint,
-    PokieGamePackageValidating,
-    PokieGamePackageValidator,
-    PokieProject,
-    ProjectPreparationResult,
-    ProjectPreparing,
-    type ProjectPreparationOptions,
-} from "@fromstan/pokie-core";
+import {computeGameBlueprintHash} from "../../generated/computeGameBlueprintHash.js";
+import {GAME_BLUEPRINT_SCHEMA_VERSION, type GameBlueprint} from "../../generated/GameBlueprint.js";
+import type {GameBlueprintValidating} from "../../generated/GameBlueprintValidating.js";
+import {GameBlueprintValidator} from "../../generated/GameBlueprintValidator.js";
+import type {GamePackageGenerating} from "../../generated/GamePackageGenerating.js";
+import {GamePackageGenerator} from "../../generated/GamePackageGenerator.js";
+import {loadGameBlueprint} from "../../generated/loadGameBlueprint.js";
+import type {PokieGamePackageValidating} from "../../gamepackage/PokieGamePackageValidating.js";
+import {PokieGamePackageValidator} from "../../gamepackage/PokieGamePackageValidator.js";
+import type {PokieProject} from "../../project/PokieProject.js";
+import type {ProjectPreparationResult} from "../../project/ProjectPreparationResult.js";
+import type {ProjectPreparationOptions, ProjectPreparing} from "../../project/ProjectPreparing.js";
 import {BlueprintPreparationError} from "./BlueprintPreparationError.js";
 import {RuntimePreparationCancelledError} from "./RuntimePreparationCancelledError.js";
 import {RuntimePreparationCleanupError} from "./RuntimePreparationCleanupError.js";
-import {extractNpmStderr, PackageCommandRunning, runPackageCommand} from "../prepare/PackageCommandRunner.js";
+import {extractNpmStderr, type PackageCommandRunning, runPackageCommand} from "../../tooling/package/PackageCommandRunner.js";
 
 // Where every BlueprintProjectPreparer defaults to caching a materialized runtime -- a machine-wide,
 // process-external location, deliberately never inside the blueprint's own directory or the caller's cwd

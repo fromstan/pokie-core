@@ -7,10 +7,11 @@ import {
     type FreeGamesExactRtp,
     type OutcomeLibraryFolderReading,
     type WeightedOutcomeLibraryAnalysis,
+    resolveProjectDirectory,
 } from "@fromstan/pokie-core";
 import path from "node:path";
 import type {StudioOutcomeLibraryRegistryView} from "../outcomeLibrary/StudioOutcomeLibraryRegistryView.js";
-import {resolveProjectDirectory} from "../outcomeLibrary/resolveProjectDirectory.js";
+
 import type {StudioExactMathContributionTable, StudioExactMathEventTable, StudioExactMathFeatureEvent, StudioExactMathView} from "./StudioExactMathView.js";
 
 // Reading every retained outcome is only needed for the line/symbol breakdown; the exact headline

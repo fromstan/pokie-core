@@ -3,9 +3,10 @@ import fs from "fs";
 import {isDeepStrictEqual} from "node:util";
 import path from "path";
 import type {Readable} from "stream";
-import {PackageJsonLike, withLocalPokieDependency} from "@fromstan/pokie-core";
+import type {PackageJsonLike} from "../../gamepackage/PackageJsonLike.js";
+import {withLocalPokieDependency} from "../../gamepackage/withLocalPokieDependency.js";
 import {LocalPokieDependencyClosureEntry, resolveLocalPokieDependencyClosure} from "./localPokieDependencyClosure.js";
-import {RuntimePreparationCancelledError} from "../runtime/RuntimePreparationCancelledError.js";
+import {RuntimePreparationCancelledError} from "../../runtime/preparation/RuntimePreparationCancelledError.js";
 
 export type PackageCommandResult = {stdout: string; stderr: string};
 // The runner consumes piped output; ignored stdin is null on native spawned children.

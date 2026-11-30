@@ -38,12 +38,12 @@ import {
     resolveGamePackageDestination,
     SlotGameNameGenerator,
     describeDestinationFilesystemProblem,
+    PokiePathResolver,
+    isPathWithin,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {PokiePathResolver} from "../../paths/PokiePathResolver.js";
-import {isPathWithin} from "../isPathWithin.js";
 
 import {previewBuildDestination} from "../previewBuildDestination.js";
 import type {StudioHomeService} from "../home/StudioHomeService.js";

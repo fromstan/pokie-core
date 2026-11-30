@@ -20,12 +20,14 @@ import {
     SeededPokieWasmHost,
     loadPokieWasmFileRuntime,
     describeRuntimePackageLoadError,
+    passthroughRuntimePackageResolver,
+    RuntimePackageResolving,
+    UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
-import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
+
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 import {assertDestinationIsAFile} from "./internal/assertDestinationIsAFile.js";

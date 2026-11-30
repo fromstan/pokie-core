@@ -1,4 +1,4 @@
-import type {UnsupportedProjectOperationDiagnostic} from "@fromstan/pokie-core";
+import type {UnsupportedProjectOperationDiagnostic} from "../../project/UnsupportedProjectOperationDiagnostic.js";
 
 // Thrown by createPreparingRuntimePackageResolver when a resolved PokieProject can't perform the
 // operation it was resolved for (e.g. "pokie sim" pointed at a parWorkbook or outcomeLibrary path) --

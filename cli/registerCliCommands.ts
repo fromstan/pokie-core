@@ -1,4 +1,12 @@
-import {DEV_OPERATION, REPLAY_OPERATION, SERVE_OPERATION, SIM_OPERATION, VALIDATE_OPERATION} from "@fromstan/pokie-core";
+import {
+    DEV_OPERATION,
+    REPLAY_OPERATION,
+    SERVE_OPERATION,
+    SIM_OPERATION,
+    VALIDATE_OPERATION,
+    createPreparingRuntimePackageResolver,
+    withLocalPokieInstall,
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "./CliCommandHandling.js";
 import {BuildCommand} from "./commands/BuildCommand.js";
 import {CertificationCommand} from "./commands/CertificationCommand.js";
@@ -24,8 +32,6 @@ import {SampleCommand} from "./commands/SampleCommand.js";
 import {SimCommand} from "./commands/SimCommand.js";
 import {StudioCommand} from "./commands/StudioCommand.js";
 import {ValidateCommand} from "./commands/ValidateCommand.js";
-import {createPreparingRuntimePackageResolver} from "./runtime/prepareRuntimePackage.js";
-import {withLocalPokieInstall} from "./prepare/PackageCommandRunner.js";
 
 export type RegisterCliCommandsOptions = {
     version: string;

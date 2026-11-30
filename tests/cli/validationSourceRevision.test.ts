@@ -5,7 +5,7 @@ import {
     describeValidationSourceChanges,
     readValidationSourceRevision,
     readValidationSourceSnapshot,
-} from "../../cli/validation/readValidationSourceRevision.js";
+} from "@fromstan/pokie-core";
 
 describe("validation source snapshots", () => {
     let root: string;

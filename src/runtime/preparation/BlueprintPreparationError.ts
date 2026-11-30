@@ -5,7 +5,7 @@ export type BlueprintPreparationPhase = "validate" | "generate" | "dependencies"
 // states the concrete problem (validation errors, a failed "npm install", a failed post-install verify, an
 // abandoned per-cache-key lock that could not be reclaimed), never a raw underlying error surfaced as the
 // primary message. Same "a dedicated Error subclass per specific
-// failure" naming convention as GamePackagePreparationError (cli/prepare/GamePackagePreparationError.ts), for
+// failure" naming convention as GamePackagePreparationError (src/tooling/package/GamePackagePreparationError.ts), for
 // the analogous lifecycle one layer up: that one turns a name into a hand-editable scaffold, this one turns an
 // already-resolved "blueprint" PokieProject into a cached, verified runtime.
 //

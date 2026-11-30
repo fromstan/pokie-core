@@ -12,12 +12,13 @@ import {
     StakeEngineImporting,
     describeFormatConversionPlanDiagnostic,
     removePublishedDirectoryIfOwned,
+    resolveProjectDirectory,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {loadOutcomeLibraryFromSelector} from "../outcomeLibrary/loadOutcomeLibraryFromSelector.js";
 import type {OutcomeLibrarySelector} from "../outcomeLibrary/OutcomeLibrarySelector.js";
-import {resolveProjectDirectory} from "../outcomeLibrary/resolveProjectDirectory.js";
+
 import {canonicalizeOutcomeIdsForStakeEngine} from "./canonicalizeOutcomeIdsForStakeEngine.js";
 import {StudioFormatConversionPlanning, StudioFormatConversionPlanningService} from "../build/StudioFormatConversionPlanningService.js";
 import {createExternalOutcomeLibraryPlan} from "../build/createExternalFormatConversionPlan.js";

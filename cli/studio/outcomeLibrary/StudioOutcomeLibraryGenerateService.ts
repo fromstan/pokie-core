@@ -40,12 +40,13 @@ import {
     ProjectTargetResolver,
     type GameBlueprint,
     type ProjectResolving,
+    resolveProjectDirectory,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {randomUUID} from "crypto";
 import {estimateFullOutcomeBuildDuration, estimateOutcomeGenerationDuration} from "../../../src/project/BlueprintStakeOutcomeLibraryWorkflow.js";
-import {resolveProjectDirectory} from "./resolveProjectDirectory.js";
+
 import {StudioFormatConversionPlanning, StudioFormatConversionPlanningService} from "../build/StudioFormatConversionPlanningService.js";
 import {describePreparedBuildPlanDrift} from "../build/describePreparedBuildPlanDrift.js";
 import {createUnresolvedRuntimePlan} from "../build/createExternalFormatConversionPlan.js";

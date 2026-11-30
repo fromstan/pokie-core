@@ -1,6 +1,13 @@
-import type {OutcomeLibraryFolderReading, StakeEngineImporting, StakeEngineImportResult, ValidationIssue, WeightedOutcomeLibrary} from "@fromstan/pokie-core";
+import {
+    OutcomeLibraryFolderReading,
+    StakeEngineImporting,
+    StakeEngineImportResult,
+    ValidationIssue,
+    WeightedOutcomeLibrary,
+    resolveProjectDirectory,
+} from "@fromstan/pokie-core";
 import {loadWeightedOutcomeLibraryFromProjectFile} from "../deployment/loadWeightedOutcomeLibraryFromProjectFile.js";
-import {resolveProjectDirectory} from "./resolveProjectDirectory.js";
+
 import type {OutcomeLibrarySelector} from "./OutcomeLibrarySelector.js";
 
 export type LoadedOutcomeLibrary =

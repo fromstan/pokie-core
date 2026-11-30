@@ -1,5 +1,5 @@
 import path from "path";
-import {resolveProjectDirectory, ResolveProjectDirectoryResult} from "../studio/outcomeLibrary/resolveProjectDirectory.js";
+import {resolveProjectDirectory, ResolveProjectDirectoryResult} from "../project/resolveProjectDirectory.js";
 import {isUnsafeStartDirectory, UnsafeStartDirectoryContext} from "./isUnsafeStartDirectory.js";
 import {resolvePlatformAppDataDirectory, resolvePlatformHomeDirectory, resolveUserBaseDirectory, UserBaseDirectoryResult} from "./PlatformDirectories.js";
 import {defaultPlatformDirectoryEnvironment, PlatformDirectoryEnvironment} from "./PlatformDirectoryEnvironment.js";

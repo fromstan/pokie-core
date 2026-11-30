@@ -12,9 +12,10 @@ import {
     CertificationPackModeSampleInput,
     OutcomeLibraryFolderValidating,
     OutcomeLibraryFolderValidator,
+    resolveProjectDirectory,
 } from "@fromstan/pokie-core";
 import fs from "fs";
-import {resolveProjectDirectory} from "../outcomeLibrary/resolveProjectDirectory.js";
+
 import type {StudioCertificationBuildView} from "./StudioCertificationBuildView.js";
 import type {StudioCertificationSourceValidateView} from "./StudioCertificationSourceValidateView.js";
 import type {ValidatedCertificationBuildRequest, ValidatedCertificationBuildModeInput} from "./validateCertificationBuildRequest.js";
@@ -204,6 +205,5 @@ export class StudioCertificationService {
             ...(output ? {output: {...output, ...(output.templateFile ? {templateFile: resolve(output.templateFile)} : {})}} : {}),
         };
     }
-
 
 }
