@@ -22,9 +22,10 @@ import {
     ProjectTargetResolver,
     validateCertificationPackTemplate,
     ValidationIssue,
+    UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
+
 import {CommanderErrorMessages, createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 import {readJsonFileWithContext} from "./internal/readJsonFileWithContext.js";

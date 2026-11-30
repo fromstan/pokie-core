@@ -2,14 +2,6 @@ import {recognizesNativeStakeTuningManifest} from "../../src/optimization/intern
 import {
     describeValidationSourceChanges,
     readValidationSourceSnapshot,
-} from "../validation/readValidationSourceRevision.js";
-import {AdvancedModelSourceValidator} from "../../src/validation/AdvancedModelSourceValidator.js";
-import type {AdvancedAnalysisLimits, AdvancedModelValidationReport} from "../../src/validation/AdvancedModelValidation.js";
-import {assertDestinationIsAFile} from "./internal/assertDestinationIsAFile.js";
-import {pathEntryExists} from "./internal/pathEntryExists.js";
-import {writeNewValidationReportAtomically} from "./internal/writeNewValidationReportAtomically.js";
-import {Command} from "commander";
-import {
     OutcomeLibraryFolderValidating,
     OutcomeLibraryFolderValidator,
     GameBlueprintValidator,
@@ -27,11 +19,20 @@ import {
     ValidationIssue,
     describeWasmRecovery,
     readWasmComponentInfo,
+    passthroughRuntimePackageResolver,
+    RuntimePackageResolving,
 } from "@fromstan/pokie-core";
+import {AdvancedModelSourceValidator} from "../../src/validation/AdvancedModelSourceValidator.js";
+import type {AdvancedAnalysisLimits, AdvancedModelValidationReport} from "../../src/validation/AdvancedModelValidation.js";
+import {assertDestinationIsAFile} from "./internal/assertDestinationIsAFile.js";
+import {pathEntryExists} from "./internal/pathEntryExists.js";
+import {writeNewValidationReportAtomically} from "./internal/writeNewValidationReportAtomically.js";
+import {Command} from "commander";
+
 import fs from "fs";
 import path from "path";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
+
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 

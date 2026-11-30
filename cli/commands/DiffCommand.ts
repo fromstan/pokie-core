@@ -18,11 +18,12 @@ import {
     SimulationReportSetDiff,
     SimulationReportSetDiffer,
     describeDestinationFilesystemProblem,
+    UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
+
 import {canonicalPlannedPath} from "./internal/canonicalPlannedPath.js";
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";

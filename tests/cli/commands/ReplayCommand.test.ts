@@ -15,13 +15,14 @@ import {
     REPLAY_OPERATION,
     ReplayDescriptor,
     ReplayRecorder,
+    createPreparingRuntimePackageResolver,
 } from "@fromstan/pokie-core";
 import ExcelJS from "@xlvane/exceljs";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import {ReplayCommand} from "../../../cli/commands/ReplayCommand.js";
-import {createPreparingRuntimePackageResolver} from "../../../cli/runtime/prepareRuntimePackage.js";
+
 import {buildOutcomeLibraryFolderModeInput} from "../../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 import {createCanonicalWasmFixture} from "../../fixtures/wasm/createCanonicalWasmFixture.js";
 import {mechanicsSession, replayModesBlueprint} from "../../contracts/fixtures/ExistingMechanicsGame.js";
@@ -755,7 +756,6 @@ describe("ReplayCommand outcome-source routing (integration, real outcome-librar
         logSpy.mockRestore();
     });
 });
-
 
 describe("ReplayCommand output preflight", () => {
     let root: string;

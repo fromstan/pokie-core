@@ -32,10 +32,12 @@ import {
     loadPokieWasmFileRuntime,
     WeightedOutcomeRandomSource,
     describeRuntimePackageLoadError,
+    passthroughRuntimePackageResolver,
+    RuntimePackageResolving,
+    UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
-import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
+
 import {createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";
 import {parseNonEmptyPathOption} from "./internal/parseNonEmptyPathOption.js";
 import {writeOutputFileAtomically} from "./internal/writeOutputFile.js";

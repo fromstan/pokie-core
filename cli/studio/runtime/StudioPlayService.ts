@@ -52,11 +52,13 @@ import {
     type PokieWasmRuntimeSession,
     type PokieWasmRound,
     describeRuntimePackageLoadError,
+    passthroughRuntimePackageResolver,
+    RuntimePackageResolving,
 } from "@fromstan/pokie-core";
 import {captureCoordinatePublicPayload} from "../../../src/server/session/internal/captureCoordinatePublicPayload.js";
 import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
 import crypto from "crypto";
-import {passthroughRuntimePackageResolver, RuntimePackageResolving} from "../../runtime/prepareRuntimePackage.js";
+
 import {StudioRoundRecorder, type StudioRoundOperation, type StudioRoundProvenance} from "./StudioRoundRecorder.js";
 
 import type {StudioRuntimeSessionView} from "./StudioRuntimeSessionView.js";

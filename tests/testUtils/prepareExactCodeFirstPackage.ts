@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import {InitCommand} from "../../cli/commands/InitCommand.js";
-import {PackageCommandRunning} from "../../cli/prepare/PackageCommandRunner.js";
+import {PackageCommandRunning} from "@fromstan/pokie-core";
 
 // `pokie init` deliberately starts with a minimal, hand-editable runtime rather than prescribing a
 // game's reel model.  This is the bounded code-first implementation an author adds when their game

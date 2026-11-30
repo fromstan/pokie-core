@@ -1,8 +1,17 @@
-import {describeUnavailableWasmComponent, ProjectTargetResolver, WASM_CANONICAL_ARTIFACT_CAPABILITY, type PokieProject, type ProjectResolving, type ProjectType, wasmProductContractView} from "@fromstan/pokie-core";
+import {
+    describeUnavailableWasmComponent,
+    ProjectTargetResolver,
+    WASM_CANONICAL_ARTIFACT_CAPABILITY,
+    type PokieProject,
+    type ProjectResolving,
+    type ProjectType,
+    wasmProductContractView,
+    PokiePathResolver,
+} from "@fromstan/pokie-core";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {PokiePathResolver} from "../paths/PokiePathResolver.js";
+
 import {FileStudioProjectRegistry} from "./FileStudioProjectRegistry.js";
 import type {StudioHomeRecentProjectView} from "./home/StudioHomeRecentProjectView.js";
 import {InMemoryStudioProjectRegistry} from "./InMemoryStudioProjectRegistry.js";

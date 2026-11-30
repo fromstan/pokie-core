@@ -1,6 +1,6 @@
 import childProcess from "child_process";
 import util from "util";
-import {defaultPlatformDirectoryEnvironment, PlatformDirectoryEnvironment} from "../../paths/PlatformDirectoryEnvironment.js";
+import {defaultPlatformDirectoryEnvironment, PlatformDirectoryEnvironment} from "@fromstan/pokie-core";
 
 const execFileAsync = util.promisify(childProcess.execFile);
 

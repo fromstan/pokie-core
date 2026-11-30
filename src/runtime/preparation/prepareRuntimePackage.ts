@@ -1,18 +1,16 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import {
-    FormatConversionPlanner,
-    describeUnsupportedProjectOperation,
-    PokieOperation,
-    PokieProject,
-    ProjectPreparing,
-    ProjectResolving,
-    ProjectTargetResolver,
-    ProjectTargetMalformedError,
-    RuntimePreparationError,
-} from "@fromstan/pokie-core";
-import {withLinkedLocalPokieRuntime} from "../prepare/PackageCommandRunner.js";
+import {FormatConversionPlanner} from "../../project/FormatConversionPlanner.js";
+import {describeUnsupportedProjectOperation} from "../../project/describeUnsupportedProjectOperation.js";
+import type {PokieOperation} from "../../project/PokieOperation.js";
+import type {PokieProject} from "../../project/PokieProject.js";
+import type {ProjectPreparing} from "../../project/ProjectPreparing.js";
+import type {ProjectResolving} from "../../project/ProjectResolving.js";
+import {ProjectTargetResolver} from "../../project/ProjectTargetResolver.js";
+import {ProjectTargetMalformedError} from "../../project/ProjectTargetMalformedError.js";
+import {RuntimePreparationError} from "../RuntimePreparationError.js";
+import {withLinkedLocalPokieRuntime} from "../../tooling/package/PackageCommandRunner.js";
 import {BlueprintProjectPreparer} from "./BlueprintProjectPreparer.js";
 import {BlueprintPreparationError} from "./BlueprintPreparationError.js";
 import {RunnableBuildPreparer} from "./RunnableBuildPreparer.js";

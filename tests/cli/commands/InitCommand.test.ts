@@ -1,10 +1,16 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {PokieGamePackageValidating, PokieGamePackageValidationReport} from "@fromstan/pokie-core";
+import {
+    PokieGamePackageValidating,
+    PokieGamePackageValidationReport,
+    GamePackagePreparationError,
+    PackageCommandResult,
+    PackageCommandRunning,
+    withLocalPokieInstall,
+} from "@fromstan/pokie-core";
 import {defaultDirectoryNeedsConfirmation, InitCommand} from "../../../cli/commands/InitCommand.js";
-import {GamePackagePreparationError} from "../../../cli/prepare/GamePackagePreparationError.js";
-import {PackageCommandResult, PackageCommandRunning, withLocalPokieInstall} from "../../../cli/prepare/PackageCommandRunner.js";
+
 import {GamePackageMergeConflictError} from "../../../cli/scaffold/GamePackageMergeConflictError.js";
 import {GamePackageMergeOverrides, GamePackageMerging} from "../../../cli/scaffold/GamePackageMerging.js";
 import {ScaffoldResult} from "../../../cli/scaffold/ScaffoldResult.js";

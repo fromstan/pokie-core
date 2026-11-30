@@ -1,7 +1,6 @@
-import type {WeightedOutcomeLibrary} from "@fromstan/pokie-core";
+import {WeightedOutcomeLibrary, isPathWithin} from "@fromstan/pokie-core";
 import fs from "fs";
 import path from "path";
-import {isPathWithin} from "../isPathWithin.js";
 
 export type LoadWeightedOutcomeLibraryResult =
     | {readonly status: "ok"; readonly library: WeightedOutcomeLibrary<string>}

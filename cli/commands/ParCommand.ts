@@ -23,10 +23,11 @@ import {
     ProjectTargetResolver,
     PROJECT_TYPE_CAPABILITIES,
     ValidationIssue,
+    UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 import {ensureArtifactDestinationParent} from "../../src/project/BuildOutputOptions.js";
-import {UnsupportedProjectOperationError} from "../runtime/UnsupportedProjectOperationError.js";
+
 import {assertBlueprintImportDestination} from "./internal/assertBlueprintImportDestination.js";
 import {assertParWorkbookDestination} from "./internal/assertParWorkbookDestination.js";
 import {CommanderErrorMessages, createCommanderCliCommand, isCommanderHelpDisplay, translateCommanderError} from "./internal/CommanderCliAdapter.js";

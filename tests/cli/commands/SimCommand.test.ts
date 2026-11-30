@@ -20,13 +20,14 @@ import {
     SIM_OPERATION,
     WeightedOutcomeRandomSource,
     loadPokieWasmFileRuntime,
+    createPreparingRuntimePackageResolver,
 } from "@fromstan/pokie-core";
 import ExcelJS from "@xlvane/exceljs";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import {SimCommand} from "../../../cli/commands/SimCommand.js";
-import {createPreparingRuntimePackageResolver} from "../../../cli/runtime/prepareRuntimePackage.js";
+
 import {buildOutcomeLibraryFolderModeInput} from "../../weightedoutcome/folder/OutcomeLibraryFolderTestFixtures.js";
 import {createCanonicalWasmFixture} from "../../fixtures/wasm/createCanonicalWasmFixture.js";
 

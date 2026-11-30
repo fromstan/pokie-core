@@ -15,15 +15,19 @@ import {
     PROJECT_TYPE_CAPABILITIES,
     SIM_OPERATION,
     ValidationIssue,
+    BlueprintPreparationError,
+    BlueprintProjectPreparer,
+    createLocalRuntimeIdentity,
+    createPreparingRuntimePackageResolver,
+    RuntimePreparationCancelledError,
+    RuntimePreparationCleanupError,
+    UnsupportedProjectOperationError,
+    PackageCommandResult,
+    PackageCommandRunning,
+    runPackageCommand,
+    withLinkedLocalPokieRuntime,
 } from "@fromstan/pokie-core";
 import {createStarterGameBlueprint} from "../../../cli/build/createStarterGameBlueprint.js";
-import {BlueprintPreparationError} from "../../../cli/runtime/BlueprintPreparationError.js";
-import {BlueprintProjectPreparer} from "../../../cli/runtime/BlueprintProjectPreparer.js";
-import {createLocalRuntimeIdentity, createPreparingRuntimePackageResolver} from "../../../cli/runtime/prepareRuntimePackage.js";
-import {RuntimePreparationCancelledError} from "../../../cli/runtime/RuntimePreparationCancelledError.js";
-import {RuntimePreparationCleanupError} from "../../../cli/runtime/RuntimePreparationCleanupError.js";
-import {UnsupportedProjectOperationError} from "../../../cli/runtime/UnsupportedProjectOperationError.js";
-import {PackageCommandResult, PackageCommandRunning, runPackageCommand, withLinkedLocalPokieRuntime} from "../../../cli/prepare/PackageCommandRunner.js";
 
 type RecordedCommand = {command: string; args: string[]; cwd: string};
 

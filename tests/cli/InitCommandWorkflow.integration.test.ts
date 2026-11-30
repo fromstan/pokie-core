@@ -3,10 +3,15 @@ import {execFileSync} from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {SimulationReport} from "@fromstan/pokie-core";
+import {
+    SimulationReport,
+    GamePackagePreparationError,
+    PackageCommandRunning,
+    runPackageCommand,
+    withLocalPokieInstall,
+} from "@fromstan/pokie-core";
 import {InitCommand} from "../../cli/commands/InitCommand.js";
-import {GamePackagePreparationError} from "../../cli/prepare/GamePackagePreparationError.js";
-import {PackageCommandRunning, runPackageCommand, withLocalPokieInstall} from "../../cli/prepare/PackageCommandRunner.js";
+
 import {ReportCommand} from "../../cli/commands/ReportCommand.js";
 import {SimCommand} from "../../cli/commands/SimCommand.js";
 import {localPokieDependencyRunner, REPO_ROOT} from "../testUtils/offlinePokieDependencyOverride.js";

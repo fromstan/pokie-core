@@ -1,7 +1,13 @@
 import {Command} from "commander";
-import {PokieGamePackageValidator, STUDIO_OPERATION, describeLocalServerStartError} from "@fromstan/pokie-core";
+import {
+    PokieGamePackageValidator,
+    STUDIO_OPERATION,
+    describeLocalServerStartError,
+    createPreparingRuntimePackageResolver,
+    RuntimePackageResolving,
+} from "@fromstan/pokie-core";
 import {CliCommandHandling} from "../CliCommandHandling.js";
-import {createPreparingRuntimePackageResolver, RuntimePackageResolving} from "../runtime/prepareRuntimePackage.js";
+
 import {openBrowser} from "../openBrowser.js";
 import {StudioBlueprintService} from "../studio/blueprint/StudioBlueprintService.js";
 import {StudioHomeService} from "../studio/home/StudioHomeService.js";
