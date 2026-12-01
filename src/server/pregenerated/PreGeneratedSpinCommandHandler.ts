@@ -157,6 +157,13 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
         // there's nothing to compensate — unlike the storage-level version conflict below, which can only be
         // discovered after settlement has already run.
         const round = state.roundsPlayed + 1;
+        if (!Number.isSafeInteger(round)) {
+            return {
+                status: "conflict",
+                sessionId,
+                reason: `Session "${sessionId}" cannot advance past round ${state.roundsPlayed}: the next round index is not representable as a safe integer.`,
+            };
+        }
         const randomSource = new SeededWeightedOutcomeRandomSource(deriveDeterministicSeed(state.seed, round));
 
         let selection: PreGeneratedOutcomeSelection<T>;

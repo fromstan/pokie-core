@@ -868,6 +868,53 @@ describe("PokieDevServer pre-generated sessions", () => {
             await server.stop();
         }
     });
+
+    it("refuses to advance a max safe-integer round index without charging", async () => {
+        const manifest: PokieGameInfo = {id: "pregen-game", name: "Pre-generated Game", version: "1.0.0"};
+        const game = createFakeGame(manifest);
+        const origin = {game: manifest, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "pregen-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        });
+        const repository = {
+            save: () => Promise.resolve(),
+            load: () => Promise.resolve({
+                libraryId: "pregen-lib",
+                libraryHash: computeWeightedOutcomeLibraryHash(library),
+                seed: "pregen-seed",
+                roundsPlayed: Number.MAX_SAFE_INTEGER,
+            }),
+        };
+        const wallet = new InMemoryWallet(100);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, preGeneratedOutcomeLibrary: library,
+            preGeneratedSessionRepository: repository, wallet});
+        try {
+            const address = await server.start();
+            const url = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            expect(await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: "request"})).toMatchObject({
+                status: 409,
+                body: {code: "conflict", error: expect.stringContaining("not representable as a safe integer")},
+            });
+            await expect(wallet.getBalance(sessionId)).resolves.toBe(100);
+        } finally {
+            await server.stop();
+        }
+    });
 });
 
 describe("PokieDevServer (replaceable session storage: DI, restart, unknown sessions)", () => {
