@@ -117,9 +117,9 @@ generator.generateSymbolsCombination(); // the same seed reproduces the same com
 The separate CLI and Studio packages use this library for authoring:
 
 ```bash
-npx --package @fromstan/pokie-cli pokie        # Studio Home
-npx --package @fromstan/pokie-cli pokie .      # open the current project
-npx --package @fromstan/pokie-cli pokie init . # prepare a code-first package
+npx @fromstan/pokie-cli        # Studio Home
+npx @fromstan/pokie-cli .      # open the current project
+npx @fromstan/pokie-cli init . # prepare a code-first package
 ```
 
 See the [CLI reference](https://github.com/sta-ger/pokie-cli/blob/master/docs/cli.md) and the
