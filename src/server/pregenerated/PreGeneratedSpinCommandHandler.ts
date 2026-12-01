@@ -89,6 +89,14 @@ import type {PreGeneratedSpinCommandResult} from "./PreGeneratedSpinCommandResul
 // attempt applied is individually reversed, and an already-saved session state is restored to what it
 // was before this attempt — see SpinCommandHandler's class doc comment for the same process-crash and
 // compensation-failure caveats, which apply here identically.
+function isStoredState(value: unknown): value is PreGeneratedSessionState {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+    const state = value as Record<string, unknown>;
+    return typeof state.libraryId === "string" && state.libraryId.length > 0 &&
+        typeof state.libraryHash === "string" && state.libraryHash.length > 0 &&
+        typeof state.seed === "string" && Number.isSafeInteger(state.roundsPlayed) && (state.roundsPlayed as number) >= 0;
+}
+
 export class PreGeneratedSpinCommandHandler<T extends string | number = string> implements PreGeneratedSpinCommandHandling<T> {
     private readonly outcomeSource: PreGeneratedOutcomeSourcing<T>;
     private readonly wallet: TransactionalWalletPort;
@@ -130,8 +138,15 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
 
     private async handleSerialized(sessionId: string, requestId: string | undefined): Promise<PreGeneratedSpinCommandResult<T>> {
         const {state, version} = await this.loadState(sessionId);
-        if (!state) {
+        if (state === undefined) {
             return {status: "not-found", sessionId};
+        }
+        if (!isStoredState(state)) {
+            return {
+                status: "conflict",
+                sessionId,
+                reason: `Session "${sessionId}" has invalid persisted pre-generated state; refusing to draw or charge until the stored row is repaired.`,
+            };
         }
 
         // The draw always happens first — deterministic, no wallet/session side effects — so every check below
