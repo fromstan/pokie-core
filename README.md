@@ -1,10 +1,42 @@
-# POKIE
+# POKIE Core
 
-POKIE is an ISC-licensed JavaScript/TypeScript toolkit for video-slot game math: reels, paylines, win
-evaluation, free games, feature mechanics, RTP simulation, reproducible replay and ready-to-run game
-packages.
+[![npm version](https://img.shields.io/npm/v/@fromstan/pokie-core?label=npm)](https://www.npmjs.com/package/@fromstan/pokie-core)
+[![license](https://img.shields.io/npm/l/@fromstan/pokie-core.svg)](LICENSE)
+[![node](https://img.shields.io/node/v/@fromstan/pokie-core)](https://www.npmjs.com/package/@fromstan/pokie-core)
 
-The library is published as `@fromstan/pokie-core`:
+POKIE Core is the game-math library behind POKIE: a headless JavaScript/TypeScript runtime for video
+slots, plus the authoring and build tooling used by the CLI and Studio.
+
+Part of POKIE: [meta](https://github.com/sta-ger/pokie) · **core** ·
+[CLI](https://github.com/sta-ger/pokie-cli) · [Studio](https://github.com/sta-ger/pokie-studio) ·
+[examples](https://github.com/sta-ger/pokie-examples)
+
+## What it is
+
+POKIE Core gives you game logic, not a casino backend. It runs in Node.js and the browser, works with
+lines, ways, clusters, scatter/value pays and mixed evaluators, and supports the mechanics needed to
+model a real slot: free games, cascades, resizable grids, respins, Lock & Spin, jackpots, bet modes and
+weighted bonuses.
+
+Generated games and production integrations depend on this package only. The meta package, CLI and
+Studio are separate packages that build on it.
+
+## What you can do
+
+- **Game design** — one JSON file describes the symbols, reels, paytable, paylines and features.
+- **Exact math** — an outcome library can list every possible paid-spin outcome and its weight, so RTP
+  and payout distributions are exact, not sampled. For authored additive free games, total RTP is
+  derived from the trigger distribution and its retrigger series; features that settle in later rounds
+  use simulation.
+- **Simulation** — Monte Carlo RTP, hit frequency, volatility and 95% confidence intervals, including
+  aggregate runs that keep only statistics instead of every round.
+- **Build** — turn a game design into a TypeScript package, an outcome library, a Stake Engine export,
+  a PAR workbook or a WASM build.
+- **Replay and audit** — round records, seeded replay, provably-fair commits and certification packs.
+- **Network primitives** — session serialization plus a local reference HTTP server with pluggable
+  session storage and wallet connectors. It is not a casino backend or RGS.
+
+## Install
 
 ```bash
 npm install @fromstan/pokie-core
@@ -20,43 +52,78 @@ npm run build
 `dist/` is generated and ignored by Git: after pulling or changing the checkout, run `npm run build`
 again rather than relying on an older local build.
 
-The developer-facing packages live in separate repositories:
+## Quick start
 
-- [`@fromstan/pokie-cli`](https://github.com/sta-ger/pokie-cli) — the `pokie` command line.
-- [`@fromstan/pokie-studio`](https://github.com/sta-ger/pokie-studio) — the local Studio server and web UI.
-- [`@fromstan/pokie`](https://github.com/sta-ger/pokie) — the all-in-one meta package.
+### Session
 
-POKIE requires Node `>=22.12.0` and ships one ESM build. ES modules and TypeScript `NodeNext`
-consumers import it directly; CommonJS `require()` loads the same build through Node's `require(esm)`
-support.
+```js
+import {VideoSlotSession} from "@fromstan/pokie-core";
 
-> **RNG:** the default `PseudorandomNumberGenerator` uses `Math.random()` and is not cryptographically
-> secure. `SecureRandomNumberGenerator` uses Node's `crypto.randomInt`, but it is a building block, not
-> an RNG certification. Real-money and regulated games still require independent RNG certification and
-> regulatory sign-off, which is outside POKIE's scope.
+const session = new VideoSlotSession();
+session.play();
 
-## What POKIE gives you
+session.getSymbolsCombination(); // final screen
+session.getWinAmount(); // total round win
+session.getWinEvaluationResult(); // unified win breakdown
+session.getWinningLines(); // winning-line details
+session.getWinningScatters(); // winning-scatter details
+```
 
-- **Game design** — one JSON file describes the symbols, reels, paytable, paylines and features.
-  The built-in no-argument `VideoSlotSession()` demo is tuned to a normal ~94–97% RTP; the default
-  `pokie create --random` preset targets ~96%, and the CLI calibrates the `variant` preset with an exact
-  calculation where the shape permits or a deterministic two-pass 1,000 + 5,000-spin preview otherwise
-  (the standalone strategy remains a structural shape generator). None of these is a release guarantee
-  without a real simulation.
-- **Play and test** — run real rounds locally, or simulate millions of rounds and read RTP, hit
- frequency, volatility and confidence intervals.
-- **Exact math** — an outcome library can list every possible paid-spin outcome and its weight, so RTP and payout
- distributions are exact, not sampled. For authored additive free games, exact math also derives total RTP
- from the paid-spin trigger distribution and its retrigger series; other feature payouts that settle in later
- rounds remain outside the paid-spin library and use Simulation.
-- **Build** — turn a game design into a TypeScript game package, an outcome library, a Stake Engine
- export, a PAR workbook or a WASM build.
-- **Replay and audit** — every round can be recorded, replayed and checked. Certification packs collect
- the evidence an auditor needs.
-- **CLI and Studio** — author, build, validate, simulate, replay and inspect games from the terminal or
- a local browser UI.
-- **Network primitives** — session serialization plus a local reference HTTP server with pluggable
- session storage and wallet connectors. It is not a casino backend or RGS.
+### Simulation
+
+```js
+import {SimulationConfig, Simulation} from "@fromstan/pokie-core";
+
+const simulationConfig = new SimulationConfig();
+simulationConfig.setNumberOfRounds(10000);
+
+const simulation = new Simulation(session, simulationConfig);
+simulation.run();
+
+simulation.getLastRtp();
+simulation.getAverageRtp();
+```
+
+Simulation runs fund their session with a simulation bankroll instead of stopping at the demo wallet
+balance; the requested round count is a measurement budget, not a risk-of-ruin limit.
+
+Large runs can use `AggregateSimulationRunner`, which keeps only running statistics:
+
+```js
+import {AggregateSimulationRunner, VideoSlotSession} from "@fromstan/pokie-core";
+
+const runner = new AggregateSimulationRunner(new VideoSlotSession(), 1_000_000);
+const stats = runner.run().getStatistics();
+
+stats.rtp;
+stats.rtpConfidenceInterval95; // {low, high}
+stats.hitCount;
+stats.logicalRoundMetrics?.rounds; // completed paid rounds, when the session reports them
+```
+
+### Seeded RNG
+
+```js
+import {SymbolsCombinationsGenerator, SeededRandomNumberGenerator, VideoSlotConfig} from "@fromstan/pokie-core";
+
+const config = new VideoSlotConfig();
+const generator = new SymbolsCombinationsGenerator(config, new SeededRandomNumberGenerator(12345));
+
+generator.generateSymbolsCombination(); // the same seed reproduces the same combination
+```
+
+### CLI and Studio
+
+The separate CLI and Studio packages use this library for authoring:
+
+```bash
+npx --package @fromstan/pokie-cli pokie        # Studio Home
+npx --package @fromstan/pokie-cli pokie .      # open the current project
+npx --package @fromstan/pokie-cli pokie init . # prepare a code-first package
+```
+
+See the [CLI reference](https://github.com/sta-ger/pokie-cli/blob/master/docs/cli.md) and the
+[Studio repository](https://github.com/sta-ger/pokie-studio) for the complete workflows.
 
 ## The seven objects
 
@@ -73,135 +140,49 @@ support.
 The rest — build outputs, indexes, manifests, records and views — is implementation detail. Start
 with one design, one package and one simulation report.
 
-## Session
-
-```js
-import {VideoSlotSession} from "@fromstan/pokie-core";
-
-const session = new VideoSlotSession();
-
-session.play();
-
-session.getSymbolsCombination(); // symbols combination
-session.getWinAmount(); // total round win amount
-session.getWinEvaluationResult(); // unified win breakdown
-session.getWinningLines(); // winning lines data
-session.getWinningScatters(); // winning scatters data
-```
-
-## Simulation
-
-```js
-import {SimulationConfig, Simulation} from "@fromstan/pokie-core";
-
-const simulationConfig = new SimulationConfig();
-simulationConfig.setNumberOfRounds(10000);
-
-const simulation = new Simulation(session, simulationConfig);
-simulation.run();
-
-simulation.getLastRtp();
-simulation.getAverageRtp();
-```
-
-Simulation runs fund their session with a simulation bankroll instead of stopping at the demo wallet balance;
-the requested round count is a measurement budget, not a risk-of-ruin limit.
-
-Large runs can use `AggregateSimulationRunner`, which keeps only running statistics instead of every
-round:
-
-```js
-import {AggregateSimulationRunner, VideoSlotSession} from "@fromstan/pokie-core";
-
-const runner = new AggregateSimulationRunner(new VideoSlotSession(), 1_000_000);
-const stats = runner.run().getStatistics();
-
-stats.rtp;
-stats.rtpConfidenceInterval95; // {low, high}
-stats.hitCount;
-stats.logicalRoundMetrics?.rounds; // completed paid rounds, when the session reports them
-```
-
-## Reproducible RNG
-
-```js
-import {SymbolsCombinationsGenerator, SeededRandomNumberGenerator, VideoSlotConfig} from "@fromstan/pokie-core";
-
-const config = new VideoSlotConfig();
-const generator = new SymbolsCombinationsGenerator(config, new SeededRandomNumberGenerator(12345));
-
-generator.generateSymbolsCombination(); // the same seed reproduces the same combination
-```
-
-## CLI
-
-The `pokie` executable has three main entry points:
-
-```bash
-pokie # open Studio Home
-pokie . # open the current project in Studio
-pokie <project> # open a specific project in Studio
-```
-
-Author and run games without the browser:
-
-```bash
-pokie create demo --random --seed 42 --out demo.blueprint.json
-pokie build demo.blueprint.json --target tsPackage --out demo-package
-pokie validate demo-package
-pokie sim demo-package --rounds 10000 --seed demo --out sim.json
-pokie report sim.json
-```
-
-Other commands include `inspect`, `edit`, `reel`, `par`, `optimize`, `replay`, `run`, `serve`, `client`,
-`dev`, `fairness`, `certification` and `diff`. Use `pokie <command> --help` for the exact grammar.
-
-A simulation's play budget counts paid and free spins; when free games are frequent, fewer paid rounds finish.
-Reports show both numbers. `pokie validate` accepts a structurally valid project by default; add `--strict` when
-CI should also require the optional deeper feature check to reach a proof.
-
-## Studio
-
-`pokie` opens a local web app for designing a game, building outputs, running simulations, replaying
-rounds and playing a game in-process. The guided design covers line, ways and cluster win models, and
-its **Mechanics** section holds free games, weighted bonuses, cascades, respins, collection, wild
-modifiers, Lock & Spin and jackpots. Projects can duplicate a saved game design with a fresh Game id,
-and a saved design can reopen in the full editor for PAR import and write back to the same project.
-The full editor can uniformly scale the paytable to a 90–98% target with an explicit paid-spin or
-whole-round scope, shows exact before/after shape metrics, and can keep the result as a separate
-managed project. Multi-spin recorded rounds open in a step-through spin inspector, and the reviewed
-optimizer can save a candidate as a new project without changing the source.
-Overview labels exact tables as whole-round or paid-spin scope, marks wide simulation intervals as
-rough samples, and can apply optional portfolio volatility bands. It is a local development tool, not
-a hosted service or production RGS.
-
 ## Documentation
 
-See [docs/README.md](docs/README.md) for the full reference:
-
 - [Getting started](docs/getting-started.md)
-- [Glossary](docs/glossary.md)
-- [Game session and configuration](docs/game-session.md)
-- [Reels and symbol sequences](docs/reels-and-sequences.md)
-- [Paylines and patterns](docs/paylines-and-patterns.md)
-- [Paytable and wins](docs/paytable-and-wins.md)
-- [Free games](docs/free-games.md)
-- [Resizable grid](docs/resizable-grid.md)
+- [Glossary and the seven objects](docs/glossary.md)
+- [Modeling slot math](docs/math-modeling.md)
 - [Simulation](docs/simulation.md)
-- [Serialization](docs/serialization.md)
-- [Round records](docs/round-records.md)
-- [Outcome library](docs/weighted-outcome-library.md)
+- [Exact outcome libraries](docs/weighted-outcome-library.md)
 - [Game packages](docs/game-packages.md)
-- [CLI](https://github.com/sta-ger/pokie-cli/blob/develop/docs/cli.md)
-- [WASM compatibility](docs/wasm-compatibility-boundary.md)
+- [Reel strip generation](docs/reel-strip-generation.md)
 - [Provably fair](docs/provably-fair.md)
-- [Supported mechanics](docs/supported-mechanics.md)
+- [Certification packs](docs/certification-pack.md)
+
+The full documentation index is [docs/README.md](docs/README.md).
 
 ## Examples
 
 See [pokie-examples](https://github.com/sta-ger/pokie-examples) for working games covering ways wins,
-cluster pays, sticky respins, growing grids, value pays, mixed evaluators and verifiable spins. Local
-game-design examples are inline in the [CLI documentation](https://github.com/sta-ger/pokie-cli/blob/develop/docs/cli.md).
+cluster pays, sticky respins, growing grids, value pays, mixed evaluators and verifiable spins.
+
+## Requirements and scope
+
+POKIE requires Node `>=22.12.0` and ships one ESM build. ES modules and TypeScript `NodeNext`
+consumers import it directly; CommonJS `require()` loads the same build through Node's `require(esm)`
+support. The runtime also works in the browser, including WASM builds.
+
+POKIE is a game-logic library. It is not an RGS, wallet, compliance platform or certification authority.
+
+> **RNG:** the default `PseudorandomNumberGenerator` uses `Math.random()` and is not cryptographically
+> secure. `SecureRandomNumberGenerator` uses Node's `crypto.randomInt`, but it is a building block, not
+> an RNG certification. Real-money and regulated games still require independent RNG certification and
+> regulatory sign-off, which is outside POKIE's scope. See
+> [Reels & Symbol Sequences](docs/reels-and-sequences.md).
+
+## Development
+
+```bash
+npm install
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration
+npm run test:packaging
+```
 
 ## License
 
