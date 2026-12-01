@@ -453,8 +453,8 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
             return {};
         }
         const {requestId, bet, mode} = parsed as {requestId?: unknown; bet?: unknown; mode?: unknown};
-        if (requestId !== undefined && typeof requestId !== "string") {
-            throw new Error('"requestId" must be a string.');
+        if (requestId !== undefined && (typeof requestId !== "string" || requestId.trim().length === 0 || requestId.includes("\0"))) {
+            throw new Error('"requestId" must be a non-empty string without NUL characters.');
         }
         if (bet !== undefined && typeof bet !== "number") {
             throw new Error('"bet" must be a number.');

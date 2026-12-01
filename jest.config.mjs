@@ -17,6 +17,7 @@ const integrationTestMatch = [
     "<rootDir>/tests/**/*.integration.test.ts",
     "<rootDir>/tests/server/PokieDevServer.test.ts",
     "<rootDir>/tests/server/PokieClientServer.test.ts",
+    "<rootDir>/tests/server/OutcomeSourceDevServer.test.ts",
     "<rootDir>/tests/generated/GamePackageGenerator.test.ts",
 ];
 
@@ -24,6 +25,7 @@ const integrationTestPathIgnorePatterns = [
     "\\.integration\\.test\\.ts$",
     "/tests/server/PokieDevServer\\.test\\.ts$",
     "/tests/server/PokieClientServer\\.test\\.ts$",
+    "/tests/server/OutcomeSourceDevServer\\.test\\.ts$",
     "/tests/generated/GamePackageGenerator\\.test\\.ts$",
 ];
 

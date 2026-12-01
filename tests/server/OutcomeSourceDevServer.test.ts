@@ -1,0 +1,73 @@
+import fs from "fs";
+import os from "os";
+import path from "path";
+import {
+    buildRoundRecord,
+    LegacyWinComponent,
+    OutcomeLibraryFolderWriter,
+    OutcomeSourceDevServer,
+    ProjectTargetResolver,
+    WinEvaluationResult,
+} from "@fromstan/pokie-core";
+
+async function postJson(url: string, body?: unknown): Promise<{status: number; body: Record<string, unknown>}> {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: body === undefined ? undefined : {"Content-Type": "application/json"},
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return {status: response.status, body: (await response.json()) as Record<string, unknown>};
+}
+
+describe("OutcomeSourceDevServer", () => {
+    let root: string;
+
+    beforeEach(() => {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-outcome-source-server-"));
+    });
+
+    afterEach(() => {
+        fs.rmSync(root, {recursive: true, force: true});
+    });
+
+    it("rejects an empty requestId with 400 before the pre-generated build layer sees it", async () => {
+        const origin = {game: {id: "source-game", name: "Source Game", version: "1.0.0"}, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const libraryDir = path.join(root, "library");
+        await new OutcomeLibraryFolderWriter("2.0.3").writeToDirectory([{
+            modeName: "base",
+            libraryId: "source-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        }], libraryDir);
+
+        const project = await new ProjectTargetResolver().resolve(libraryDir);
+        if (project === undefined) throw new Error("Could not resolve the outcome-library fixture.");
+        const server = new OutcomeSourceDevServer(project, "base", {host: "127.0.0.1", port: 0});
+        const address = await server.start();
+        const base = `http://${address.host}:${address.port}`;
+        try {
+            const created = await postJson(`${base}/sessions`, {seed: "source-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            const empty = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: ""});
+            expect(empty.status).toBe(400);
+            expect(String(empty.body.error)).toMatch(/requestId.*non-empty/i);
+
+            const played = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "valid"});
+            expect(played.status).toBe(200);
+            expect(played.body.sessionId).toBe(sessionId);
+        } finally {
+            await server.stop();
+        }
+    });
+});
