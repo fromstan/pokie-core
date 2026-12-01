@@ -67,6 +67,31 @@ describe("StakeEngineBundleStreamingExporter", () => {
         expect(books.map((book) => book.payoutMultiplier)).toEqual([0, 200, 500]);
     });
 
+    it("reports an empty source mode instead of succeeding with no output", async () => {
+        const emptyReader = {
+            readModeIndex() {
+                return Promise.resolve({
+                    schemaVersion: 2, modeName: "base", libraryId: "empty", librarySchemaVersion: 2,
+                    libraryHash: `sha256:${"0".repeat(64)}`, outcomeCount: 0, totalWeight: 0,
+                    outcomesFile: "outcomes_base.jsonl", entries: [],
+                });
+            },
+            async *iterateModeOutcomes() {
+                yield* [];
+            },
+        } as never;
+        const result = await new StakeEngineBundleStreamingExporter<string>("1.3.0", undefined, emptyReader).exportToDirectory(
+            [{modeName: "base", cost: 1, libraryDir, libraryModeName: "base"}],
+            outDir,
+        );
+
+        expect(result.issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "stakeengine-mode-empty"}),
+        ]));
+        expect(result.files).toEqual([]);
+        expect(fs.existsSync(outDir)).toBe(false);
+    });
+
     it("refuses a source index that points its outcomes outside the bundle and publishes nothing", async () => {
         const library = buildStakeEngineTestLibrary({libraryId: "stream-base", betMode: "base", stake: 1});
         await new OutcomeLibraryFolderWriter("1.3.0").writeToDirectory(

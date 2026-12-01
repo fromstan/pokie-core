@@ -493,6 +493,13 @@ export class StakeEngineBundleStreamingExporter<T extends string | number = stri
         assertNotCancelled(options);
 
         if (sawError || firstRecord === undefined) {
+            if (!sawError && firstRecord === undefined) {
+                issues.push({
+                    code: "stakeengine-mode-empty",
+                    severity: "error",
+                    message: `mode "${mode.modeName}": the source bundle mode contains no outcomes to export.`,
+                });
+            }
             return undefined;
         }
 
