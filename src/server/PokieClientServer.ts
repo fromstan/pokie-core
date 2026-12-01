@@ -116,10 +116,22 @@ export class PokieClientServer implements PokieClientServerHandling {
         if (resolved !== this.clientRoot && !resolved.startsWith(rootWithSep)) {
             return undefined;
         }
-        if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+        // The lexical containment check above is not enough once symlinks are involved: a link
+        // inside clientRoot could point at any file on the machine. Resolve both sides physically and
+        // reject anything whose real target leaves the real clientRoot.
+        try {
+            const realRoot = fs.realpathSync(this.clientRoot);
+            const realResolved = fs.realpathSync(resolved);
+            if (realResolved !== realRoot && !realResolved.startsWith(realRoot + path.sep)) {
+                return undefined;
+            }
+            if (!fs.statSync(realResolved).isFile()) {
+                return undefined;
+            }
+            return realResolved;
+        } catch {
             return undefined;
         }
-        return resolved;
     }
 
     private sendFile(res: ServerResponse, filePath: string): void {

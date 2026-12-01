@@ -58,6 +58,18 @@ describe("PokieClientServer", () => {
         expect(status).toBe(404);
     });
 
+    it("does not follow a symlink that leaves clientRoot", async () => {
+        const outside = path.join(os.tmpdir(), `pokie-client-server-symlink-${process.pid}.txt`);
+        fs.writeFileSync(outside, "must not be served");
+        fs.symlinkSync(outside, path.join(clientRoot, "leak.txt"));
+        try {
+            const {status} = await get(`${baseUrl}/leak.txt`);
+            expect(status).toBe(404);
+        } finally {
+            fs.rmSync(outside, {force: true});
+        }
+    });
+
     it("returns 500 instead of crashing when an existing asset cannot be read", async () => {
         const spy = jest.spyOn(fs, "readFileSync").mockImplementation(() => {
             const error = new Error("permission denied") as NodeJS.ErrnoException;
