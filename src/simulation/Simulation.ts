@@ -48,6 +48,12 @@ export class Simulation implements AsyncSimulationHandling {
         this.bonusBefore = (session as Partial<WeightedBonusProviding>).getWeightedBonusStatistics?.();
         this.sequenceBefore = (session as Partial<VideoSlotSessionHandling>).getSequenceStatistics?.();
         this.numberOfRounds = config.getNumberOfRounds();
+        // Infinity is the documented "play until the strategy stops" budget; every other value must
+        // be an actual round count. A fractional budget used to play ceil(rounds) rounds silently.
+        if (this.numberOfRounds !== Number.POSITIVE_INFINITY &&
+            (!Number.isSafeInteger(this.numberOfRounds) || this.numberOfRounds < 0)) {
+            throw new Error(`numberOfRounds must be a non-negative safe integer or Infinity, got ${String(this.numberOfRounds)}.`);
+        }
         this.changeBetStrategy = config.getChangeBetStrategy();
         this.playStrategy = config.getPlayStrategy();
     }
