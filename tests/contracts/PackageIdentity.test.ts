@@ -18,7 +18,7 @@ const tempRoot = path.join(root, "node_modules/.cache/pokie-tmp");
 
 // Includes prose package guidance and commands split over whitespace/newlines.
 // The explicit no-install form runs the installed binary without requesting the unscoped package.
-const staleDeliveryIdentity = /(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*(?:\(\s*)?)[`"']+pokie(?:[`"']|\/)|\bnpx\s+(?!--no-install\s+pokie(?:\s|`|$))(?:--?[\w-]+(?:=[^\s`]+)?\s+)*pokie\b|\bnpm\s+(?:install|i)\s+(?:--?[\w-]+(?:=[^\s`]+)?\s+)*pokie\b|github\.com\/sta-ger\/pokie(?![-\w])|npmjs\.com\/package\/pokie\b|node_modules\/pokie\b/;
+const staleDeliveryIdentity = /(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*(?:\(\s*)?)[`"']+pokie(?:[`"']|\/)|\bnpx\s+(?!--no-install\s+pokie(?:\s|`|$))(?:--?[\w-]+(?:=[^\s`]+)?\s+)*pokie\b|\bnpm\s+(?:install|i)\s+(?:--?[\w-]+(?:=[^\s`]+)?\s+)*pokie\b|github\.com\/fromstan\/pokie(?![-\w])|npmjs\.com\/package\/pokie\b|node_modules\/pokie\b/;
 
 function fixtureDirectory(): string {
     fs.mkdirSync(tempRoot, {recursive: true});
@@ -77,8 +77,8 @@ describe("Package delivery identity", () => {
         expect(metadata.name).toBe(identity);
         expect(lock.name).toBe(identity);
         expect(lock.packages[""].name).toBe(identity);
-        expect(metadata.repository.url).toBe("git+https://github.com/sta-ger/pokie-core.git");
-        expect(metadata.homepage).toBe("https://github.com/sta-ger/pokie-core");
+        expect(metadata.repository.url).toBe("git+https://github.com/fromstan/pokie-core.git");
+        expect(metadata.homepage).toBe("https://github.com/fromstan/pokie-core");
         expect(metadata.bin).toBeUndefined();
         expect(metadata.main).toBe("./dist/esm/index.js");
         expect(metadata.types).toBe("./dist/esm/index.d.ts");
@@ -284,7 +284,7 @@ describe("Package delivery identity", () => {
     it.each([
         'npx --package @fromstan/pokie-cli pokie dev ./game', 'from "@fromstan/pokie-core"',
         'npx --no-install pokie inspect .', 'npx --no-install\n  pokie dev ./game',
-        'pokie.entry .pokie pokie-info.json pokie.state.v2', 'https://github.com/sta-ger/pokie-examples',
+        'pokie.entry .pokie pokie-info.json pokie.state.v2', 'https://github.com/fromstan/pokie-examples',
     ])("preserves product contracts and explicit scoped launch guidance: %s", text => {
         expect(staleDeliveryIdentity.test(text)).toBe(false);
     });

@@ -47,7 +47,7 @@ Running \`npm install\` again afterward -- by hand, after deleting \`node_module
 \`@fromstan/pokie-core\` from the registry and refresh the lockfile, or re-run \`pokie init\` on the fresh
 copy instead of a bare \`npm ci\`.
 
-See [\`pokie\`'s CLI docs](https://github.com/sta-ger/pokie/blob/develop/docs/cli.md) for what each
+See [\`pokie\`'s CLI docs](https://github.com/fromstan/pokie/blob/develop/docs/cli.md) for what each
 command does and every available option.
 `;
 }

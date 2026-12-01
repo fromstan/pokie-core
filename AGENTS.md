@@ -24,4 +24,4 @@ Releases happen only on an explicit request, never on every push.
 6. Never commit npm tokens; check `npm whoami` before publishing.
 
 The detailed release order and smoke test live in
-[`sta-ger/pokie/RELEASING.md`](https://github.com/sta-ger/pokie/blob/develop/RELEASING.md).
+[`fromstan/pokie/RELEASING.md`](https://github.com/fromstan/pokie/blob/develop/RELEASING.md).

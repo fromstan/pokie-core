@@ -7,9 +7,9 @@
 POKIE Core is the game-math library behind POKIE: a headless JavaScript/TypeScript runtime for video
 slots, plus the authoring and build tooling used by the CLI and Studio.
 
-Part of POKIE: [meta](https://github.com/sta-ger/pokie) · **core** ·
-[CLI](https://github.com/sta-ger/pokie-cli) · [Studio](https://github.com/sta-ger/pokie-studio) ·
-[examples](https://github.com/sta-ger/pokie-examples)
+Part of POKIE: [meta](https://github.com/fromstan/pokie) · **core** ·
+[CLI](https://github.com/fromstan/pokie-cli) · [Studio](https://github.com/fromstan/pokie-studio) ·
+[examples](https://github.com/fromstan/pokie-examples)
 
 ## What it is
 
@@ -123,8 +123,8 @@ npx pokie .      # open the current project
 npx pokie init . # prepare a code-first package
 ```
 
-See the [CLI reference](https://github.com/sta-ger/pokie-cli/blob/master/docs/cli.md) and the
-[Studio repository](https://github.com/sta-ger/pokie-studio) for the complete workflows.
+See the [CLI reference](https://github.com/fromstan/pokie-cli/blob/master/docs/cli.md) and the
+[Studio repository](https://github.com/fromstan/pokie-studio) for the complete workflows.
 
 ## The seven objects
 
@@ -157,7 +157,7 @@ The full documentation index is [docs/README.md](docs/README.md).
 
 ## Examples
 
-See [pokie-examples](https://github.com/sta-ger/pokie-examples) for working games covering ways wins,
+See [pokie-examples](https://github.com/fromstan/pokie-examples) for working games covering ways wins,
 cluster pays, sticky respins, growing grids, value pays, mixed evaluators and verifiable spins.
 
 ## Requirements and scope

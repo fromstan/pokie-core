@@ -7,7 +7,7 @@ describe("SimulationReportBuilder", () => {
     const gameInfo: PokieGameInfo = {id: "sample-slot", name: "Sample Slot", version: "0.1.0"};
 
     test("maps gameInfo id/name/version into the report's game field, dropping other gameInfo fields", () => {
-        const fullInfo: PokieGameInfo = {...gameInfo, description: "A fruity slot", author: "sta-ger"};
+        const fullInfo: PokieGameInfo = {...gameInfo, description: "A fruity slot", author: "fromstan"};
         const accumulator = new SimulationAccumulator();
         accumulator.addRound(1, 0);
         const builder = new SimulationReportBuilder();
