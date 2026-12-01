@@ -8,31 +8,26 @@ The 2.0 source is prepared for publication as `@fromstan/pokie-core`. Until the 
 a built checkout or a locally produced archive:
 
 ```bash
-npm install /absolute/path/to/pokie
+npm install /absolute/path/to/pokie-core
 # or
 npm install /absolute/path/to/fromstan-pokie-core-2.0.0.tgz
 ```
 
-From a checkout, build the local CLI once and start Studio:
+From a checkout, build the library:
 
 ```bash
 npm install
-npm run build-cli
-npm run studio
+npm run build
 ```
 
-`dist/` is generated and ignored by Git: after pulling or changing the checkout, run `npm run build-cli` again rather than relying on an older local build.
+`dist/` is generated and ignored by Git: after pulling or changing the checkout, run `npm run build`
+again rather than relying on an older local build.
 
-### Start without terminal commands
+The developer-facing packages live in separate repositories:
 
-Double-click the launcher for this computer: `Start POKIE Studio.sh` on Linux, `Start POKIE
-Studio.command` on macOS, or `Start POKIE Studio.cmd` on Windows. If Node.js 22.12 or newer is already
-installed, it is used directly. Otherwise the launcher downloads a pinned, checksum-verified portable
-Node runtime into a user cache on its first run (internet required once), installs the local
-dependencies, builds the Studio and opens it. Keep the launcher's terminal window open while you use
-Studio; closing it stops the local server. `npm run start-studio` is the equivalent one-command
-start when Node is already available. Set `POKIE_RUNTIME_DIR` to choose a different portable-runtime
-cache directory.
+- [`@fromstan/pokie-cli`](https://github.com/sta-ger/pokie-cli) — the `pokie` command line.
+- [`@fromstan/pokie-studio`](https://github.com/sta-ger/pokie-studio) — the local Studio server and web UI.
+- [`@fromstan/pokie`](https://github.com/sta-ger/pokie) — the all-in-one meta package.
 
 POKIE requires Node `>=22.12.0` and ships one ESM build. ES modules and TypeScript `NodeNext`
 consumers import it directly; CommonJS `require()` loads the same build through Node's `require(esm)`

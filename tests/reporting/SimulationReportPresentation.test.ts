@@ -1,4 +1,4 @@
-import {buildSimulationReportDownload} from "../../cli/studio/simulation/buildSimulationReportDownload.js";
+import {buildSimulationReportDownload} from "../../src/reporting/buildSimulationReportDownload.js";
 import {emptyFeatureAnalytics, featureAnalyticsStatistics} from "../../src/simulation/FeatureAnalytics.js";
 import {describeFeatureAnalytics} from "../../src/simulation/describeFeatureAnalytics.js";
 import {HtmlSimulationReportRenderer} from "../../src/reporting/HtmlSimulationReportRenderer.js";

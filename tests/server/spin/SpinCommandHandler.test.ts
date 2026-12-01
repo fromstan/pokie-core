@@ -1,7 +1,7 @@
 import {InMemorySpinOperationLog} from "../../../src/server/spin/InMemorySpinOperationLog.js";
 import {resolveGameSessionIdentity} from "../../../src/runtime/GameSessionIdentity.js";
 import {FRACTIONAL_BET_STAKES, fractionalBetSession} from "../../fixtures/math/FractionalBetFixture.js";
-import {validatePlaySpinRequest} from "../../../cli/studio/runtime/validatePlaySpinRequest.js";
+import {validatePlaySpinRequest} from "../../testUtils/validatePlaySpinRequest.js";
 import {PokieGame} from "../../../src/gamepackage/PokieGame.js";
 import {PokieGameInfo} from "../../../src/gamepackage/PokieGameInfo.js";
 import {IdempotencyRepository} from "../../../src/server/idempotency/IdempotencyRepository.js";

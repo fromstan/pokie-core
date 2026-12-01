@@ -32,7 +32,7 @@ import {
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {GamePackageMerger} from "../../cli/scaffold/GamePackageMerger.js";
+import {GamePackageMerger} from "../../src/scaffold/GamePackageMerger.js";
 
 function buildBlueprint(overrides: Partial<GameBlueprint> = {}): GameBlueprint {
     return {

@@ -1,4 +1,4 @@
-import {createStarterGameBlueprint} from "../../cli/build/createStarterGameBlueprint.js";
+import {createStarterGameBlueprint} from "../../src/build/createStarterGameBlueprint.js";
 import {buildGameModelProjection} from "../../src/project/buildGameModelProjection.js";
 
 describe("buildGameModelProjection", () => {

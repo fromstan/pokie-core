@@ -1,6 +1,6 @@
 import type {GameBlueprint} from "../../src/generated/GameBlueprint.js";
 import {AdvancedModelSourceValidator} from "../../src/validation/AdvancedModelSourceValidator.js";
-import {createStarterGameBlueprint} from "../../cli/build/createStarterGameBlueprint.js";
+import {createStarterGameBlueprint} from "../../src/build/createStarterGameBlueprint.js";
 
 // A complete, deterministic 5×3 game with exactly 3,125 reel-stop combinations. The old default
 // analysis budget stopped at 1,000 outcomes (and then 10,000 transitions once outcomes was raised),

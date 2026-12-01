@@ -5,7 +5,7 @@ import {BlueprintStakeOutcomeLibraryWorkflow} from "../../src/project/BlueprintS
 import type {PokieGame} from "../../src/gamepackage/PokieGame.js";
 import type {PokieProject} from "../../src/project/PokieProject.js";
 import {PROJECT_TYPE_CAPABILITIES} from "../../src/project/ProjectCapabilities.js";
-import {createStarterGameBlueprint} from "../../cli/build/createStarterGameBlueprint.js";
+import {createStarterGameBlueprint} from "../../src/build/createStarterGameBlueprint.js";
 
 function tsPackageProject(rootPath: string): PokieProject {
     return {

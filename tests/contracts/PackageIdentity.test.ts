@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import {execFileSync, spawnSync} from "node:child_process";
 import ts from "typescript";
-import {linkFixtureRuntime} from "../cli/fixtures/ensureFixturesCanRequirePokie.js";
+import {linkFixtureRuntime} from "../testUtils/linkFixtureRuntime.js";
 import {buildPackageJsonPatch} from "../../src/gamepackage/buildPackageJsonPatch.js";
-import {GamePackageMerger} from "../../cli/scaffold/GamePackageMerger.js";
+import {GamePackageMerger} from "../../src/scaffold/GamePackageMerger.js";
 import {GamePackageGenerator} from "../../src/generated/GamePackageGenerator.js";
 import {renderBuiltGameModule} from "../../src/generated/renderBuiltGameModule.js";
-import {renderEntryModule} from "../../cli/scaffold/renderEntryModule.js";
+import {renderEntryModule} from "../../src/scaffold/renderEntryModule.js";
 import {inspectRuntimeGraph, runtimeEdges} from "./helpers/runtimeGraph.js";
 import {PACKAGE_EXTRACTION_TEST_TIMEOUT} from "./fixtures/PackageExtractionFixture.js";
 
@@ -53,7 +53,6 @@ function nativeRuntimeFixture(directory: string): void {
     fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({...metadata, private: true, scripts: {}}));
     for (const [sourceRoot, destination, module] of [
         ["src", "dist/esm", ts.ModuleKind.ESNext],
-        ["cli/client", "dist/cli/client", ts.ModuleKind.ESNext],
     ] as const) {
         for (const file of files(path.join(root, sourceRoot))) {
             if (!(/\.(?:ts|mjs)$/).test(file)) continue;
@@ -80,7 +79,7 @@ describe("Package delivery identity", () => {
         expect(lock.packages[""].name).toBe(identity);
         expect(metadata.repository.url).toBe("git+https://github.com/sta-ger/pokie-core.git");
         expect(metadata.homepage).toBe("https://github.com/sta-ger/pokie-core");
-        expect(metadata.bin).toEqual({pokie: "./dist/cli/pokie.js"});
+        expect(metadata.bin).toBeUndefined();
         expect(metadata.main).toBe("./dist/esm/index.js");
         expect(metadata.types).toBe("./dist/esm/index.d.ts");
         expect(metadata.exports["."]).toEqual({
@@ -208,7 +207,7 @@ describe("Package delivery identity", () => {
         for (const entry of ["src/browser.ts", "src/wasm/browser.ts", "src/wasm/worker.ts", "src/client/player/index.ts"]) {
             expect(inspectRuntimeGraph([path.join(root, entry)], {portable: true, packageRoot: root}).length).toBeGreaterThan(1);
         }
-        expect(inspectRuntimeGraph([path.join(root, "src/index.ts"), path.join(root, "cli/pokie.ts")], {packageRoot: root}).length).toBeGreaterThan(100);
+        expect(inspectRuntimeGraph([path.join(root, "src/index.ts")], {packageRoot: root}).length).toBeGreaterThan(100);
     });
 
     it.each([

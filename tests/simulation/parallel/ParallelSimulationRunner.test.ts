@@ -112,7 +112,7 @@ describe("ParallelSimulationRunner (workers=1, in-process)", () => {
         const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-parallel-runtime-lease-"));
         const packageRoot = path.join(workDir, "game");
         const packageName = "parallel-runtime-lease-fixture";
-        fs.cpSync(path.join(__dirname, "..", "..", "cli", "fixtures", "playable-game"), packageRoot, {
+        fs.cpSync(path.join(__dirname, "..", "..", "fixtures", "cli", "playable-game"), packageRoot, {
             recursive: true,
             filter: (source) => ![".pokie-runtime-cache", "node_modules"].includes(path.basename(source)),
         });
