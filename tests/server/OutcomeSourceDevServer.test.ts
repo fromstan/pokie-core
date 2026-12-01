@@ -59,6 +59,10 @@ describe("OutcomeSourceDevServer", () => {
             expect(created.status).toBe(201);
             const sessionId = created.body.sessionId as string;
 
+            const malformed = await postJson(`${base}/sessions/%E0%A4%A/spin`, {requestId: "x"});
+            expect(malformed.status).toBe(400);
+            expect(malformed.body.error).toMatch(/Malformed URL encoding/);
+
             const empty = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: ""});
             expect(empty.status).toBe(400);
             expect(String(empty.body.error)).toMatch(/requestId.*non-empty/i);

@@ -164,12 +164,19 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
             return;
         }
 
-        const sessionId = this.matchSessionRoute(url.pathname);
+        let sessionId: string | undefined;
+        let spinSessionId: string | undefined;
+        try {
+            sessionId = this.matchSessionRoute(url.pathname);
+            spinSessionId = this.matchSpinRoute(url.pathname);
+        } catch {
+            this.sendJson(res, 400, {error: "Malformed URL encoding in request path."});
+            return;
+        }
         if (method === "GET" && sessionId !== undefined) {
             await this.handleGetSession(sessionId, res, this.isInternalDataRequested(url));
             return;
         }
-        const spinSessionId = this.matchSpinRoute(url.pathname);
         if (method === "POST" && spinSessionId !== undefined) {
             await this.handleSpin(spinSessionId, req, res, this.isInternalDataRequested(url));
             return;

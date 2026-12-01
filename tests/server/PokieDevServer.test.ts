@@ -793,6 +793,10 @@ describe("PokieDevServer pre-generated sessions", () => {
         const address = await server.start();
         const url = `http://${address.host}:${address.port}`;
         try {
+            const malformed = await postJson(`${url}/pregenerated-sessions/%E0%A4%A/spin`, {requestId: "x"});
+            expect(malformed.status).toBe(400);
+            expect(malformed.body.error).toMatch(/Malformed URL encoding/);
+
             const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
             expect(created.status).toBe(201);
             const sessionId = created.body.sessionId as string;

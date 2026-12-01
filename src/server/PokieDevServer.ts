@@ -282,9 +282,11 @@ export class PokieDevServer implements PokieDevServerHandling {
 
         let spinSessionId: string | undefined;
         let sessionId: string | undefined;
+        let preGeneratedSpinSessionId: string | undefined;
         try {
             spinSessionId = this.matchSpinRoute(url.pathname);
             sessionId = this.matchSessionRoute(url.pathname);
+            preGeneratedSpinSessionId = this.matchPreGeneratedSpinRoute(url.pathname);
         } catch {
             // Request-path decoding is caller input, not a server failure. Keep the CORS envelope above
             // and answer a malformed percent escape with 400 instead of the outer 500 handler.
@@ -326,7 +328,6 @@ export class PokieDevServer implements PokieDevServerHandling {
             return;
         }
 
-        const preGeneratedSpinSessionId = this.matchPreGeneratedSpinRoute(url.pathname);
         if (method === "POST" && preGeneratedSpinSessionId !== undefined) {
             await this.handlePreGeneratedSpin(preGeneratedSpinSessionId, req, res, includeInternal);
             return;
