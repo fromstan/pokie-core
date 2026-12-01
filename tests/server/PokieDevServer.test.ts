@@ -51,7 +51,7 @@ afterAll(() => restoreRuntimeEnvironment());
 // Keep real fixture bytes and the production snapshot loader, but resolve their
 // legacy undeclared host dependency from this suite's compiled installation.
 async function loadPokieGame(source: string): Promise<PokieGame> {
-    const fixtureDirectory = path.join(__dirname, "../cli/fixtures");
+    const fixtureDirectory = path.join(__dirname, "../fixtures/cli");
     let packageRoot = source;
     if (path.dirname(source) === fixtureDirectory) {
         packageRoot = path.join(os.tmpdir(), path.basename(source));
@@ -1038,7 +1038,7 @@ describe("PokieDevServer (replaceable session storage: DI, restart, unknown sess
 });
 
 describe("PokieDevServer (integration, real loadPokieGame + fixture game package)", () => {
-    const fixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game");
+    const fixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game");
     let server: PokieDevServer;
     let baseUrl: string;
 
@@ -1082,7 +1082,7 @@ describe("PokieDevServer (integration, real loadPokieGame + fixture game package
 // blocks below drive a *real* VideoSlotSession (the playable-game fixture) through a real HTTP spin —
 // proving the whole pipeline end-to-end, not just captureRoundPokieSessionState in isolation.
 describe("PokieDevServer (sessionCapturePolicyMode: the versioned full/partial round-capture contract)", () => {
-    const fixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game");
+    const fixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game");
 
     describe('default ("partial") — production\'s own posture, never builds a RoundRecord', () => {
         let server: PokieDevServer;
@@ -1216,7 +1216,7 @@ describe("PokieDevServer (sessionCapturePolicyMode: the versioned full/partial r
     });
 
     describe('"full" against a game that exposes PokieGame.getConfigHash() — provenance.configHash is captured, never fabricated', () => {
-        const hashFixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game-with-config-hash");
+        const hashFixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game-with-config-hash");
         let server: PokieDevServer;
         let baseUrl: string;
 
@@ -1388,7 +1388,7 @@ describe("PokieDevServer (sessionCapturePolicyMode: the versioned full/partial r
 });
 
 describe("PokieDevServer (integration, real loadPokieGame + fixture game package with a serializer)", () => {
-    const fixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game-with-serializer");
+    const fixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game-with-serializer");
     let server: PokieDevServer;
     let baseUrl: string;
 
@@ -1846,7 +1846,7 @@ describe("PokieDevServer (public/internal response split)", () => {
 });
 
 describe("PokieDevServer (integration, FileSessionRepository across a simulated restart)", () => {
-    const fixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game");
+    const fixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game");
     let directory: string;
 
     beforeEach(() => {

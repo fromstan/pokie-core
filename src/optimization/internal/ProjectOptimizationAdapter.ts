@@ -6,7 +6,8 @@ import type {SimulationStatistics} from "../../simulation/SimulationStatistics.j
 import type {OptimizationSimulationRecipe} from "./createOptimizationSimulationGame.js";
 import {refreshPackageTuning, verifyPackageSourceHashes} from "./DeclaredTuningAuthority.js";
 import {compareIds} from "../../weightedoutcome/internal/compareIds.js";
-import {writeNativeStakeTuningManifest} from "./NativeStakeTuningManifest.js";
+import {writeNativeStakeTuningManifest} from "../NativeStakeTuningManifest.js";
+import {OptimizationCancelledError} from "../OptimizationCancelledError.js";
 import fs from "fs";
 import path from "path";
 import type {GameBlueprint} from "../../generated/GameBlueprint.js";
@@ -69,7 +70,6 @@ type NativeModel = {
     modes: Record<string, {libraryId?: string; cost?: number; outcomes: Record<string, NativeOutcome>}>;
 };
 export class OptimizationUnsupportedError extends Error {}
-export class OptimizationCancelledError extends Error {}
 export class OptimizationCleanupError extends Error {}
 export class OptimizationExhaustedError extends Error {}
 type OptimizationSamplingOptions = {signal?: AbortSignal; workerEntryUrl?: URL; onProgress(completed: number): void; onValidationWork(completed: number): void};

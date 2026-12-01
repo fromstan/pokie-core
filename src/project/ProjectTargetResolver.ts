@@ -1,4 +1,4 @@
-import {recognizesNativeStakeTuningManifest} from "../optimization/internal/NativeStakeTuningManifest.js";
+import {recognizesNativeStakeTuningManifest} from "../optimization/NativeStakeTuningManifest.js";
 import fs from "fs";
 import path from "path";
 import {BlueprintProjectTargetAdapter} from "./BlueprintProjectTargetAdapter.js";

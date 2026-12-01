@@ -1,5 +1,4 @@
 import {FormatConversionPlanner} from "../../src/project/FormatConversionPlanner.js";
-import {StudioFormatConversionPlanningService} from "../../cli/studio/build/StudioFormatConversionPlanningService.js";
 import {evaluatorValidationCases} from "../fixtures/wasm/createCanonicalWasmFixture.js";
 import {resolveSharedSlotMathModel} from "../../src/generated/resolveSharedSlotMathModel.js";
 import {assertPlayableSharedSlotMathModel} from "../../src/wasm/math/SharedSlotMath.js";
@@ -106,7 +105,6 @@ describe("WasmOutputBuilder", () => {
         expect(effective.features?.blueprint.reelStripGeneration).toBeUndefined();
         if (kind === "literal") expect(effective.reelStrips).toEqual(blueprint.reelStrips);
         expect(new FormatConversionPlanner().plan(source, "wasm").status).toBe("planned");
-        expect((await new StudioFormatConversionPlanningService("1.3.0").prepare(sourcePath, "wasm", outputPath)).status).toBe("planned");
         const builder = new WasmOutputBuilder("1.3.0");
         await builder.validate(source);
         await builder.build(source, outputPath);

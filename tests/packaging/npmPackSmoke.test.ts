@@ -53,10 +53,7 @@ describe("packed package", () => {
             const packageRoot = path.join(installDir, "node_modules", "@fromstan", "pokie-core");
             expect(fs.existsSync(path.join(packageRoot, "dist", "esm", "index.js"))).toBe(true);
             expect(fs.existsSync(path.join(packageRoot, "dist", "cjs"))).toBe(false);
-            expect(fs.existsSync(path.join(packageRoot, "dist", "cli", "pokie.js"))).toBe(true);
-
-            const cli = path.join(packageRoot, "dist", "cli", "pokie.js");
-            expect(run(process.execPath, [cli, "--version"], installDir)).toContain("2.0.0");
+            expect(fs.existsSync(path.join(packageRoot, "dist", "cli"))).toBe(false);
 
             const esmScript = path.join(installDir, "smoke.mjs");
             fs.writeFileSync(

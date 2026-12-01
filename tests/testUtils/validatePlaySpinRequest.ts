@@ -1,0 +1,13 @@
+import {validateRepositoryCommand, validateSessionCommand, type SessionCommand} from "@fromstan/pokie-core";
+
+export type PlaySpinRequestInput = {bet?: unknown; mode?: unknown; requestId?: unknown; delivery?: unknown; roundId?: unknown; continuation?: unknown; maxSubrounds?: unknown; expectedVersion?: unknown};
+export type ValidatedPlaySpinRequest = Omit<SessionCommand, "kind"> & {requestId?: string; expectedVersion?: number};
+
+export function validatePlaySpinRequest(input: PlaySpinRequestInput): ValidatedPlaySpinRequest {
+    const {bet, mode} = input;
+    if (bet !== undefined && (typeof bet !== "number" || !Number.isFinite(bet))) throw new Error('"bet" must be a finite number when given.');
+    if (mode !== undefined && (typeof mode !== "string" || mode.trim().length === 0)) throw new Error('"mode" must be a non-empty string when given.');
+    const invalid = validateSessionCommand({kind: "spin", ...input}) ?? validateRepositoryCommand({sessionId: "play", ...input});
+    if (invalid) throw new Error(invalid);
+    return input as ValidatedPlaySpinRequest;
+}

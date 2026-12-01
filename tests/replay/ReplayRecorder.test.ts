@@ -174,7 +174,7 @@ describe("ReplayRecorder", () => {
 });
 
 describe("ReplayRecorder (integration, real loadPokieGame + fixture game package)", () => {
-    const fixtureRoot = path.join(__dirname, "..", "cli", "fixtures", "playable-game");
+    const fixtureRoot = path.join(__dirname, "..", "fixtures", "cli", "playable-game");
 
     it("replays a real game package's round deterministically for a given seed", async () => {
         const game = await loadPokieGame(fixtureRoot);

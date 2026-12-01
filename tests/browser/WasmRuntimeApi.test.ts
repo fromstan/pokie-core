@@ -151,6 +151,5 @@ it("keeps public browser entries and every executable transitive import free of 
     };
     visit(path.resolve(__dirname, "../../src/browser.ts"));
     visit(path.resolve(__dirname, "../../src/wasm/browser.ts"));
-    visit(path.resolve(__dirname, "../../cli/studio-client/src/wasm/pokie.worker.ts"));
     expect(visited.size).toBeGreaterThan(30);
 });

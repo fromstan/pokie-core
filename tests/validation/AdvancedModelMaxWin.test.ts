@@ -1,6 +1,6 @@
 import type {GameBlueprint} from "../../src/generated/GameBlueprint.js";
 import {AdvancedModelSourceValidator} from "../../src/validation/AdvancedModelSourceValidator.js";
-import {createStarterGameBlueprint} from "../../cli/build/createStarterGameBlueprint.js";
+import {createStarterGameBlueprint} from "../../src/build/createStarterGameBlueprint.js";
 
 // A small fully-enumerable model, matching the ordinary validation-budget fixture. It makes an
 // authored max-win cap cheap to exercise through the real runtime analysis path.

@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import type {StakeEngineExactSource} from "../stakeengine/StakeEngineExactSource.js";
 import {publishExactStakeSource, validateExactStakeSource} from "../stakeengine/internal/publishExactStakeSource.js";
-import {recognizesNativeStakeTuningManifest} from "../optimization/internal/NativeStakeTuningManifest.js";
+import {recognizesNativeStakeTuningManifest} from "../optimization/NativeStakeTuningManifest.js";
 import {StakeEngineExporter} from "../stakeengine/StakeEngineExporter.js";
 import {capturePublishDirectoryOwnership, removePublishedDirectoryIfOwned, type PublishedDirectoryOwnership} from "../stakeengine/internal/publishDirectoryAtomically.js";
 import type {StakeEngineExporting} from "../stakeengine/StakeEngineExporting.js";

@@ -2,7 +2,7 @@ import {GameBlueprint} from "../../src/generated/GameBlueprint.js";
 import {validateAuthoredMechanics} from "../../src/generated/validateAuthoredMechanics.js";
 import {boundedBlueprint} from "../contracts/fixtures/FeatureChainsGame.js";
 import {GameBlueprintValidator} from "../../src/generated/GameBlueprintValidator.js";
-import {createRecommendedBlueprint} from "../../cli/studio-client/src/domain/blueprintEditorState.js";
+import {createRecommendedBlueprint} from "../testUtils/createRecommendedBlueprint.js";
 
 function validBlueprint(): GameBlueprint {
     return {
