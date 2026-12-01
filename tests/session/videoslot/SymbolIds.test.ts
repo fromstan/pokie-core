@@ -4,6 +4,7 @@ import {
     SymbolsSequence,
     VideoSlotConfig,
     VideoSlotSession,
+    VideoSlotSessionSerializer,
 } from "@fromstan/pokie-core";
 
 // The public generic is T extends string | number | symbol. These tests use real Symbol values so a
@@ -79,6 +80,35 @@ describe("Symbol-valued symbol ids", () => {
         expect(session.getSymbolsCombination().toMatrix()).toEqual([[A], [A], [A]]);
         expect(session.getWinAmount()).toBe(5);
         expect(session.getCreditsAmount()).toBe(1004);
+    });
+
+    it("pays a scatter whose string id is __proto__", () => {
+        const X = "__proto__";
+        const config = new VideoSlotConfig();
+        config.setReelsNumber(3);
+        config.setReelsSymbolsNumber(1);
+        config.setAvailableSymbols([X, "A"]);
+        config.setWildSymbols([]);
+        config.setScatterSymbols([X]);
+        config.setSymbolsSequences(
+            Array.from({length: 3}, () => new SymbolsSequence().fromArray([X])),
+        );
+        const paytable = Paytable.explicit(config.getAvailableBets(), [X, "A"], []);
+        paytable.setPayoutForSymbol(X, 3, 10);
+        config.setPaytable(paytable);
+
+        const session = new VideoSlotSession(config);
+        session.setBet(1);
+        session.play();
+
+        const scatters = session.getWinningScatters();
+        expect(Object.hasOwn(scatters, X)).toBe(true);
+        expect((Reflect.get(scatters, X) as {getWinAmount(): number}).getWinAmount()).toBe(10);
+        expect(session.getWinAmount()).toBe(10);
+
+        const payload = new VideoSlotSessionSerializer().getRoundData(session);
+        expect(Object.hasOwn(payload.winningScatters ?? {}, X)).toBe(true);
+        expect((Reflect.get(payload.winningScatters ?? {}, X) as {winAmount: number}).winAmount).toBe(10);
     });
 
     it("pays symbol-keyed scatter wins", () => {

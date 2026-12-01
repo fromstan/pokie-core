@@ -1,4 +1,5 @@
 import {projectEvaluationSymbols} from "../coordinates/projectSymbolsCombination.js";
+import {setRecordValue} from "../../../internal/recordValues.js";
 import type {ScatterWinCalculating} from "./ScatterWinCalculating.js";
 import type {SymbolsCombinationDescribing} from "../combinations/SymbolsCombinationDescribing.js";
 import {SymbolsCombinationsAnalyzer} from "../combinations/SymbolsCombinationsAnalyzer.js";
@@ -36,11 +37,11 @@ export class ScatterWinCalculator<T extends string | number | symbol = string> i
                     curScatterSymbolsPositions.length,
                 );
                 if (winAmount > 0) {
-                    winningScatters[curScatterSymbolId] = new WinningScatter<T>(
+                    setRecordValue(winningScatters, curScatterSymbolId, new WinningScatter<T>(
                         curScatterSymbolId,
                         curScatterSymbolsPositions,
                         winAmount,
-                    );
+                    ));
                 }
             }
         }

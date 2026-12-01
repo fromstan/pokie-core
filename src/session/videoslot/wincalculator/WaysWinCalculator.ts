@@ -1,4 +1,5 @@
 import {projectEvaluationSymbols} from "../coordinates/projectSymbolsCombination.js";
+import {setRecordValue} from "../../../internal/recordValues.js";
 import {VideoSlotConfig} from "../VideoSlotConfig.js";
 import {VideoSlotWithFreeGamesConfig} from "../VideoSlotWithFreeGamesConfig.js";
 import type {SymbolsCombinationDescribing} from "../combinations/SymbolsCombinationDescribing.js";
@@ -57,7 +58,7 @@ export class WaysWinCalculator<T extends string | number | symbol = string> impl
                 const winAmount =
                     this.config.getPaytable().getWinAmountForSymbol(symbolId, reelsMatched, bet) * waysCount;
                 if (winAmount > 0) {
-                    winningWays[symbolId] = new WinningWay<T>(symbolId, positions, waysCount, winAmount);
+                    setRecordValue(winningWays, symbolId, new WinningWay<T>(symbolId, positions, waysCount, winAmount));
                 }
             }
         });
