@@ -218,6 +218,7 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
         const creditTransactionId = `${roundId}:${attemptId}:credit`;
         const appliedTransactionIds: string[] = [];
         let sessionStateSaved = false;
+        let newVersion: number | undefined;
 
         try {
             const balanceBefore = await this.wallet.getBalance(sessionId);
@@ -254,7 +255,6 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
                 roundsPlayed: round,
             };
 
-            let newVersion: number | undefined;
             if (isVersionedPreGeneratedSessionRepository(this.sessionRepository) && expectedVersion !== undefined) {
                 newVersion = await this.sessionRepository.saveVersioned(sessionId, newState, expectedVersion);
             } else {
@@ -272,7 +272,7 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
             return commandResult;
         } catch (error) {
             if (sessionStateSaved) {
-                await this.restoreSessionState(sessionId, state);
+                await this.restoreSessionState(sessionId, state, newVersion);
             }
             await this.reverseApplied(sessionId, appliedTransactionIds);
             if (error instanceof PreGeneratedSessionVersionConflictError) {
@@ -285,9 +285,15 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
     // Best-effort compensating write, undoing this attempt's own sessionRepository.save() when a later
     // step (persisting the idempotency result) fails — see the class doc comment for the risk
     // discussion this shares with SpinCommandHandler's own restoreSessionState().
-    private async restoreSessionState(sessionId: string, state: PreGeneratedSessionState): Promise<void> {
+    private async restoreSessionState(sessionId: string, state: PreGeneratedSessionState, committedVersion: number | undefined): Promise<void> {
         try {
-            await this.sessionRepository.save(sessionId, state);
+            if (committedVersion !== undefined && isVersionedPreGeneratedSessionRepository(this.sessionRepository)) {
+                // Restore only our own just-committed revision. A plain save here could clobber a
+                // concurrent handler's newer state after this attempt's idempotency write failed.
+                await this.sessionRepository.saveVersioned(sessionId, state, committedVersion);
+            } else {
+                await this.sessionRepository.save(sessionId, state);
+            }
         } catch {
             // The error that triggered this restore is what the caller of handle() sees; a failure to
             // restore shouldn't replace or hide it.
