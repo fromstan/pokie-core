@@ -179,7 +179,12 @@ export class StakeEngineOutcomeSourceReader implements StakeEngineOutcomeSourceR
         let start = 0;
         for (let index = 0; index <= buffer.length; index++) {
             if (index !== buffer.length && buffer[index] !== 0x0a) continue;
-            if (index > start) lines.push(buffer.toString("utf-8", start, index));
+            // Accept CRLF exactly like the streaming path's readline(crlfDelay: Infinity) does.
+            // Without this, a perfectly valid CRLF lookup CSV leaves "\r" on its last field and is
+            // rejected as a non-integer payout multiplier by this materializing reader only.
+            let end = index;
+            if (end > start && buffer[end - 1] === 0x0d) end--;
+            if (end > start) lines.push(buffer.toString("utf-8", start, end));
             start = index + 1;
         }
         return lines;

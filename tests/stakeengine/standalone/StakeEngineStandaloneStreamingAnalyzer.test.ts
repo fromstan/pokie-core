@@ -17,15 +17,16 @@ const OUTCOMES: readonly FixtureOutcome[] = [
     {id: 2, weight: 5, payoutMultiplier: 500, events: [{index: 0, type: "reveal"}, {index: 1, type: "freeGamesTriggered"}, {index: 2, type: "win", amount: 500}, {index: 3, type: "finalWin", amount: 500}]},
 ];
 
-function writeFixture(root: string, options: {readonly csv?: readonly string[]; readonly books?: readonly (FixtureOutcome | string)[]; readonly index?: unknown} = {}): void {
+function writeFixture(root: string, options: {readonly csv?: readonly string[]; readonly books?: readonly (FixtureOutcome | string)[]; readonly index?: unknown; readonly newline?: "\n" | "\r\n"} = {}): void {
     fs.mkdirSync(root, {recursive: true});
     const csv = options.csv ?? OUTCOMES.map((outcome) => `${outcome.id},${outcome.weight},${outcome.payoutMultiplier}`);
     const books = options.books ?? OUTCOMES;
     const index = options.index ?? {modes: [{name: "base", cost: 1, events: "books_base.jsonl.zst", weights: "lookup_base.csv"}]};
+    const newline = options.newline ?? "\n";
     fs.writeFileSync(path.join(root, "index.json"), JSON.stringify(index));
-    fs.writeFileSync(path.join(root, "lookup_base.csv"), `${csv.join("\n")}\n`);
+    fs.writeFileSync(path.join(root, "lookup_base.csv"), `${csv.join(newline)}${newline}`);
     const lines = books.map((book) => (typeof book === "string" ? book : JSON.stringify(book)));
-    fs.writeFileSync(path.join(root, "books_base.jsonl.zst"), zlib.zstdCompressSync(Buffer.from(`${lines.join("\n")}\n`, "utf-8")));
+    fs.writeFileSync(path.join(root, "books_base.jsonl.zst"), zlib.zstdCompressSync(Buffer.from(`${lines.join(newline)}${newline}`, "utf-8")));
 }
 
 describe("StakeEngineStandaloneStreamingAnalyzer", () => {
@@ -53,6 +54,18 @@ describe("StakeEngineStandaloneStreamingAnalyzer", () => {
             maxPayoutMultiplier: 500,
             nonInvertibleRatioCount: 0,
         });
+    });
+
+    it("accepts CRLF lookup CSV and books consistently on both reader paths", async () => {
+        writeFixture(root, {newline: "\r\n"});
+        const materialized = await new StakeEngineOutcomeSourceReader().readFromDirectory(root);
+        expect(materialized.issues.filter((issue) => issue.severity === "error")).toEqual([]);
+        expect(materialized.modes).toHaveLength(1);
+        expect(materialized.modes[0].outcomes).toHaveLength(OUTCOMES.length);
+
+        const streamed = await new StakeEngineOutcomeSourceReader().analyzeFromDirectory(root);
+        expect(streamed.issues).toEqual([]);
+        expect(streamed.analysis).toEqual(new StakeEngineStandaloneAnalyzer().analyze(materialized));
     });
 
     it("streams through the public analyzer directly without constructing an outcome array", async () => {
