@@ -1,7 +1,7 @@
 import {generatedMechanicsGame, replayModesBlueprint} from "../contracts/fixtures/ExistingMechanicsGame.js";
 import {transactionalRoundGame} from "../contracts/fixtures/TransactionalRoundGame.js";
 import {createOverscanGame} from "../contracts/fixtures/OverscanGame.js";
-import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie-core";
+import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, POKIE_VERSION, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie-core";
 import path from "path";
 import {createPackageExtractionTestEnvironment} from "../contracts/fixtures/PackageExtractionFixture.js";
 
@@ -502,7 +502,7 @@ describe("F12 seeded step artifact attribution", () => {
                 expect(descriptor.totalBet).toBeCloseTo(stakes.slice(0, round).reduce((sum, stake) => sum + stake, 0), 12);
                 expect(descriptor.totalWin).toBe(0);
                 expect(descriptor.commands).toEqual(stakes.slice(0, round).map(stake => ({kind: "spin", ...(stake > 0 ? {mode} : {})})));
-                expect(descriptor.artifact).toMatchObject({betMode: mode, stake: stakes[round - 1], origin: {pokieVersion: "2.0.0"}});
+                expect(descriptor.artifact).toMatchObject({betMode: mode, stake: stakes[round - 1], origin: {pokieVersion: POKIE_VERSION}});
                 expect(descriptor.artifact?.featureEvents).toContainEqual(expect.objectContaining({type: "chargedBetMode", data: {id: mode}}));
                 expect(Boolean(descriptor.artifact?.sequenceSelections?.length)).toBe(weighted);
             }
