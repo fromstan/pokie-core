@@ -8,7 +8,8 @@ import type {PokieProject} from "../../project/PokieProject.js";
 import {ProjectTargetResolver} from "../../project/ProjectTargetResolver.js";
 import type {SimulationStatistics} from "../../simulation/SimulationStatistics.js";
 import type {OptimizationCandidate, OptimizationEvidence, OptimizationOptions, OptimizationRequest, OptimizationResult, OptimizationScalar} from "../OptimizationPolicy.js";
-import {OptimizationCancelledError, type ProjectOptimizationAdapting} from "./ProjectOptimizationAdapter.js";
+import {OptimizationCancelledError} from "../OptimizationCancelledError.js";
+import type {ProjectOptimizationAdapting} from "./ProjectOptimizationAdapter.js";
 import {assertOnlyTuned, at, constraintsHold, jsonHash, packageExecutableRevision, projectRevision, put, sourceInventory} from "../optimizationData.js";
 
 export {sampledEstimates, assessOptimizationSample} from "./assessOptimizationSample.js";

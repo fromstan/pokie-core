@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {inventory, jsonHash, readJson, writeJson} from "../optimizationData.js";
+import {inventory, jsonHash, readJson, writeJson} from "./optimizationData.js";
 const FILE = "pokie-native-weights.json";
 /** Native weight candidates cannot retain an old reconstructed-library hash as current provenance. */
 export function writeNativeStakeTuningManifest(directory: string): void {

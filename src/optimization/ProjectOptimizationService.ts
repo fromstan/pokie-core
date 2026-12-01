@@ -33,9 +33,9 @@ import {
     OptimizationInputError,
     validateOptimizationRequest,
 } from "./validateOptimizationRequest.js";
+import {OptimizationCancelledError} from "./OptimizationCancelledError.js";
 import {
     acquireOptimizationAdapter,
-    OptimizationCancelledError,
     OptimizationCleanupError,
     OptimizationExhaustedError,
     OptimizationUnsupportedError,

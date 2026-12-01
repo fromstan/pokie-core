@@ -194,6 +194,8 @@ export * from "./net/videoslot/projectVideoSlotNetworkData.js";
 export * from "./net/videoslot/serializeWinEvaluationResult.js";
 export * from "./optimization/BrowserBlueprintOptimization.js";
 export * from "./optimization/DeclaredTuningContract.js";
+export * from "./optimization/NativeStakeTuningManifest.js";
+export * from "./optimization/OptimizationCancelledError.js";
 export * from "./optimization/OptimizationPolicy.js";
 export * from "./optimization/ProjectOptimizationService.js";
 export * from "./optimization/applyAuthoredFiles.js";

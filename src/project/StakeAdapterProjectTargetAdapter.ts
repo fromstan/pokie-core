@@ -1,4 +1,4 @@
-import {recognizesNativeStakeTuningManifest} from "../optimization/internal/NativeStakeTuningManifest.js";
+import {recognizesNativeStakeTuningManifest} from "../optimization/NativeStakeTuningManifest.js";
 import {isRecognizedStakeEngineExportDirectory} from "../stakeengine/isRecognizedStakeEngineExportDirectory.js";
 import type {ProjectTargetTypeAdapter} from "./ProjectTargetTypeAdapter.js";
 
