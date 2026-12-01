@@ -231,6 +231,18 @@ describe("readPokiePackageConfig", () => {
     it("throws a descriptive error when package.json does not exist", () => {
         expect(() => readPokiePackageConfig(path.join(fixturesRoot, "does-not-exist"))).toThrow();
     });
+
+    it("rejects a package.json containing null or another non-object root", () => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-package-config-"));
+        try {
+            for (const content of ["null", "[]", "\"x\"", "1", "true"]) {
+                fs.writeFileSync(path.join(root, "package.json"), content);
+                expect(() => readPokiePackageConfig(root)).toThrow(/must contain a JSON object/);
+            }
+        } finally {
+            fs.rmSync(root, {recursive: true, force: true});
+        }
+    });
 });
 
 describe("loadPokieGame", () => {

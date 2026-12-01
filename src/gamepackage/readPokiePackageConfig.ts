@@ -14,16 +14,19 @@ export function readPokiePackageConfig(packageRoot: string): PokiePackageConfig 
         );
     }
 
-    let packageJson: {pokie?: {entry?: unknown}};
+    let parsed: unknown;
     try {
-        packageJson = JSON.parse(packageJsonContent);
+        parsed = JSON.parse(packageJsonContent);
     } catch (error) {
         throw new Error(
             `Could not parse "${packageJsonPath}" as JSON: ${error instanceof Error ? error.message : String(error)}`,
         );
     }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+        throw new Error(`"${packageJsonPath}" must contain a JSON object.`);
+    }
 
-    const entry = packageJson.pokie?.entry;
+    const entry = (parsed as {pokie?: {entry?: unknown}}).pokie?.entry;
     if (typeof entry !== "string" || entry.trim().length === 0) {
         throw new Error(
             `"${packageJsonPath}" is missing a "pokie.entry" field. Add e.g. {"pokie": {"entry": "./dist/index.js"}}.`,
