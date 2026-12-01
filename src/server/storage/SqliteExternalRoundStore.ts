@@ -9,6 +9,7 @@ import {validateSessionCommand} from "../../runtime/SessionCommand.js";
 import {validatePersistedSession} from "../../runtime/validatePersistedSession.js";
 import {validateRetryResult} from "../../runtime/internal/validateRecoveryData.js";
 import {RuntimeCommandError} from "../../runtime/RuntimeCommandError.js";
+import {SessionStateCorruptError} from "../session/FileSessionRepository.js";
 import type {PokieSessionState} from "../session/PokieSessionState.js";
 import type {VersionedSessionState} from "../session/VersionedSessionRepository.js";
 import type {SpinCommandResult} from "../spin/SpinCommandResult.js";
@@ -103,8 +104,8 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
         return this.enqueue(() => Promise.resolve(this.latestRound(sessionId, roundId)));
     }
     public pendingCommands(): Promise<readonly RepositoryCommand[]> {
-        return this.enqueue(() => Promise.resolve(this.database.prepare("SELECT intent FROM external_requests WHERE result IS NULL").all()
-            .map(row => decode<Intent>(row.intent)).filter(intent => !intent.reusable).map(intent => intent.command)));
+        return this.enqueue(() => Promise.resolve(this.database.prepare("SELECT session_id, intent FROM external_requests WHERE result IS NULL").all()
+            .map(row => decodeExternal<Intent>(String(row.session_id), row.intent)).filter(intent => !intent.reusable).map(intent => intent.command)));
     }
     public execute(command: RepositoryCommand, game: PokieGame, prepare: (snapshot: ExternalRoundPreparation) => Promise<ExternalRoundCandidate>, signal?: AbortSignal): Promise<SpinCommandResult> {
         const invalid = validateRepositoryCommand(command) ?? validateSessionCommand(command);
@@ -338,23 +339,23 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
     private saved(sessionId: string, requestId: string): SpinCommandResult | undefined {
         const row = this.row(sessionId, requestId);
         if (!row || row.result === null) return undefined;
-        const result = decode<SpinCommandResult>(row.result);
-        if (!result || result.sessionId !== sessionId) throw new Error("Corrupt retained external response identity.");
+        const result = decodeExternal<SpinCommandResult>(sessionId, row.result);
+        if (!result || result.sessionId !== sessionId) throw new SessionStateCorruptError(sessionId, "Corrupt retained external response identity.");
         if (result.status === "played" && (result.requestId !== requestId || !Number.isSafeInteger(result.version) || result.version! < 2 ||
             !result.state || !result.previousState || result.state.credits !== result.credits || result.state.win !== result.win ||
-            ![result.credits, result.win, result.stake].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))) throw new Error("Corrupt retained external accounting result.");
+            ![result.credits, result.win, result.stake].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))) throw new SessionStateCorruptError(sessionId, "Corrupt retained external accounting result.");
         return result;
     }
     private latestRound(sessionId: string, roundId: string): SpinCommandResult | undefined {
         const row = this.database.prepare("SELECT result FROM external_requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
-        return row?.result ? decode<SpinCommandResult>(row.result) : undefined;
+        return row?.result ? decodeExternal<SpinCommandResult>(sessionId, row.result) : undefined;
     }
     private read(sessionId: string): VersionedSessionState | undefined {
         const row = this.database.prepare("SELECT state, version FROM external_sessions WHERE id=?").get(sessionId);
         if (!row) return undefined;
         const version = Number(row.version);
-        if (!Number.isSafeInteger(version) || version < 1) throw new Error("Corrupt external session revision.");
-        return {state: decode<PokieSessionState>(row.state), version};
+        if (!Number.isSafeInteger(version) || version < 1) throw new SessionStateCorruptError(sessionId, "Corrupt external session revision.");
+        return {state: decodeExternal<PokieSessionState>(sessionId, row.state), version};
     }
     private assertOwner(sessionId: string, requestId: string, owner: string): void {
         const row = this.row(sessionId, requestId);
@@ -413,6 +414,13 @@ function delay(ms: number): Promise<void> {
 }
 function decode<T>(value: unknown): T {
     return JSON.parse(String(value)) as T;
+}
+function decodeExternal<T>(sessionId: string, value: unknown): T {
+    try {
+        return decode<T>(value);
+    } catch (error) {
+        throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+    }
 }
 function encode(value: unknown): string {
     return JSON.stringify(value, function(key, item: unknown) {
