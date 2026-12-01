@@ -31,7 +31,7 @@ setSymbol(index: number, symbolId: string): this
 setSymbols(index: number, symbols: string[]): this
 removeSymbol(index: number): this
 removeAllSymbols(symbolId: string): this
-shuffle(): this // in-place Fisher–Yates, uses Math.random()
+shuffle(rng?: RandomNumberGenerating): this // in-place Fisher–Yates, Math.random() unless rng is supplied
 
 // reading
 getSymbol(index: number): string
@@ -66,8 +66,13 @@ reel.getSymbols(5, 2); // reads across the wrap point, e.g. ["Q", "A"]
  out-of-range index is a silent no-op rather than wrapping or throwing.
 - **`fromSymbolsWeights` throws a raw string** (not an `Error` instance) if the weights don't sum to exactly 100 —
  don't rely on `instanceof Error` in a `catch`.
-- **`shuffle()` always uses `Math.random()`** directly — it is not affected by swapping in a different
- `RandomNumberGenerating` implementation (that injection point only affects spin generation, see below).
+- **`fromNumbersOfSymbols`/`fromSymbolsWeights` cannot distinguish numeric ids from numeric-looking string ids**:
+ JavaScript object keys are always strings, so `new SymbolsSequence<number>().fromNumbersOfSymbols({3: 70})`
+ stores `"3"` unless the consumer normalizes it (as `VariableHeightSymbolsCombinationsGenerator` now does). Use
+ `fromArray`/`fromNumberOfEachSymbol` when exact numeric values matter.
+- **`shuffle()` uses `Math.random()` unless an explicit `RandomNumberGenerating` is passed** — pass a
+ `SeededRandomNumberGenerator` for reproducible strip generation; the seed injected into a spin generator alone
+ does not affect an unseeded shuffle.
 
 ## `SymbolsCombination` — one spin's result grid
 

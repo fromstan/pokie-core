@@ -454,8 +454,9 @@ class CustomLineCalculator implements LineWinCalculating {
  "A", // winning symbol id
  {source: "wild-boost", wildsInLine: 2}, // optional explanation metadata
  [{source: "wild-boost", positions: [[0, 0], [2, 0]], values: [1, 1], combinedMultiplier: 2}],
- );
- },
+ ),
+ };
+ }
 }
 ```
 
