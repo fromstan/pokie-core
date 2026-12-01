@@ -319,13 +319,25 @@ export class SqliteTransactionalRoundStore implements TransactionalRoundStore {
     private result(sessionId: string, requestId: string): SpinCommandResult | undefined {
         const row = this.database.prepare("SELECT result FROM requests WHERE session_id=? AND request_id=?").get(sessionId, requestId);
         if (!row || row.result === null) return undefined;
-        const result = JSON.parse(String(row.result)) as SpinCommandResult;
-        if (result?.status !== "played" || result.sessionId !== sessionId || result.requestId !== requestId || !Number.isSafeInteger(result.version) || !result.state) throw new Error("Corrupt committed SQLite response.");
+        let result: SpinCommandResult;
+        try {
+            result = JSON.parse(String(row.result)) as SpinCommandResult;
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
+        if (result?.status !== "played" || result.sessionId !== sessionId || result.requestId !== requestId || !Number.isSafeInteger(result.version) || !result.state) {
+            throw new SessionStateCorruptError(sessionId, "Corrupt committed SQLite response.");
+        }
         return result;
     }
     private operation(sessionId: string, requestId: string): SpinOperationRecord | undefined {
         const row = this.database.prepare("SELECT record FROM operations WHERE session_id=? AND request_id=?").get(sessionId, requestId);
-        return row === undefined ? undefined : JSON.parse(String(row.record)) as SpinOperationRecord;
+        if (row === undefined) return undefined;
+        try {
+            return JSON.parse(String(row.record)) as SpinOperationRecord;
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
     }
     private enqueue<T>(work: () => Promise<T>): Promise<T> {
         if (this.closing) return Promise.reject(new Error("Transactional round store is closing/closed."));
