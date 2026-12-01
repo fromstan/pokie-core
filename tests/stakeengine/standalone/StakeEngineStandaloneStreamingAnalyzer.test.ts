@@ -119,4 +119,27 @@ describe("StakeEngineStandaloneStreamingAnalyzer", () => {
         expect(malformed.analysis).toBeUndefined();
         expect(malformed.issues.map((issue) => issue.code)).toContain("stakeengine-standalone-index-invalid-json");
     });
+
+    it("reports a missing or JSON-null index without throwing", async () => {
+        writeFixture(root);
+        fs.rmSync(path.join(root, "index.json"));
+        const missing = await new StakeEngineOutcomeSourceReader().analyzeFromDirectory(root);
+        expect(missing.analysis).toBeUndefined();
+        expect(missing.issues.map((issue) => issue.code)).toContain("stakeengine-standalone-index-missing");
+
+        fs.writeFileSync(path.join(root, "index.json"), "null");
+        const nullIndex = await new StakeEngineOutcomeSourceReader().analyzeFromDirectory(root);
+        expect(nullIndex.analysis).toBeUndefined();
+        expect(nullIndex.issues.map((issue) => issue.code)).toContain("stakeengine-standalone-index-malformed");
+    });
+
+    it("reports a non-zstd books file without throwing", async () => {
+        writeFixture(root);
+        fs.writeFileSync(path.join(root, "books_base.jsonl.zst"), "not zstd");
+
+        const result = await new StakeEngineOutcomeSourceReader().analyzeFromDirectory(root);
+
+        expect(result.analysis).toBeUndefined();
+        expect(result.issues.map((issue) => issue.code)).toContain("stakeengine-standalone-books-invalid-zstd");
+    });
 });
