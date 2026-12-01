@@ -94,7 +94,8 @@ function isStoredState(value: unknown): value is PreGeneratedSessionState {
     const state = value as Record<string, unknown>;
     return typeof state.libraryId === "string" && state.libraryId.length > 0 &&
         typeof state.libraryHash === "string" && state.libraryHash.length > 0 &&
-        typeof state.seed === "string" && Number.isSafeInteger(state.roundsPlayed) && (state.roundsPlayed as number) >= 0;
+        typeof state.seed === "string" && Number.isSafeInteger(state.roundsPlayed) && (state.roundsPlayed as number) >= 0 &&
+        (state.credits === undefined || (typeof state.credits === "number" && Number.isFinite(state.credits) && state.credits >= 0));
 }
 
 export class PreGeneratedSpinCommandHandler<T extends string | number = string> implements PreGeneratedSpinCommandHandling<T> {
@@ -243,15 +244,21 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
         let newVersion: number | undefined;
 
         try {
-            const balanceBefore = await this.wallet.getBalance(sessionId);
-            let balanceAfter = await this.wallet.debit(sessionId, debitTransactionId, outcome.record.stake);
+            // A state revision's own credits are the linearization point. Deriving from a live wallet
+            // read would let another in-flight attempt on this session (which will be compensated if it
+            // loses) leak its temporary debit/credit into this result and its cached replay.
+            const balanceBefore = state.credits ?? await this.wallet.getBalance(sessionId);
+            let balanceAfter = balanceBefore;
+            await this.wallet.debit(sessionId, debitTransactionId, outcome.record.stake);
+            balanceAfter -= outcome.record.stake;
             appliedTransactionIds.push(debitTransactionId);
 
             const transactions: PreGeneratedRoundTransaction[] = [
                 {id: debitTransactionId, type: "debit", amount: outcome.record.stake},
             ];
             if (outcome.record.totalWin > 0) {
-                balanceAfter = await this.wallet.credit(sessionId, creditTransactionId, outcome.record.totalWin);
+                await this.wallet.credit(sessionId, creditTransactionId, outcome.record.totalWin);
+                balanceAfter += outcome.record.totalWin;
                 appliedTransactionIds.push(creditTransactionId);
                 transactions.push({id: creditTransactionId, type: "credit", amount: outcome.record.totalWin});
             }
@@ -275,6 +282,7 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
                 libraryHash: state.libraryHash,
                 seed: state.seed,
                 roundsPlayed: round,
+                credits: balanceAfter,
             };
 
             if (isVersionedPreGeneratedSessionRepository(this.sessionRepository) && expectedVersion !== undefined) {

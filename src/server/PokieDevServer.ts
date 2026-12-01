@@ -555,12 +555,6 @@ export class PokieDevServer implements PokieDevServerHandling {
 
         const sessionId = crypto.randomUUID();
         const seed = request.seed ?? crypto.randomUUID();
-        await this.preGeneratedSessionRepository.save(sessionId, {
-            libraryId: this.preGeneratedOutcomeLibrary.libraryId,
-            libraryHash: this.preGeneratedLibraryHash!,
-            seed,
-            roundsPlayed: 0,
-        });
         // Unlike a live session, there's no session-side "default credits" to seed the wallet from —
         // an explicit `initialBalance` in the request body is the only way to start above the wallet's
         // own default (0 for the default InMemoryWallet, or whatever a caller-configured wallet already
@@ -568,8 +562,15 @@ export class PokieDevServer implements PokieDevServerHandling {
         if (request.initialBalance !== undefined) {
             await this.wallet.setBalance(sessionId, request.initialBalance);
         }
-
         const credits = await this.wallet.getBalance(sessionId);
+        await this.preGeneratedSessionRepository.save(sessionId, {
+            libraryId: this.preGeneratedOutcomeLibrary.libraryId,
+            libraryHash: this.preGeneratedLibraryHash!,
+            seed,
+            roundsPlayed: 0,
+            credits,
+        });
+
         const response: PreGeneratedSessionResponse = {sessionId, game: this.preGeneratedGameSummary(), credits};
         this.sendJson(res, 201, response);
     }
