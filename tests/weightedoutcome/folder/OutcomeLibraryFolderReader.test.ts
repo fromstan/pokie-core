@@ -45,6 +45,16 @@ describe("OutcomeLibraryFolderReader", () => {
         await expect(reader.readLibrary(outDir, "../escape")).rejects.toThrow(/Invalid outcome-library mode name/);
     });
 
+    it("refuses a mode index whose outcomesFile escapes the bundle directory", async () => {
+        const indexPath = path.join(outDir, "index_base.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as {outcomesFile: string};
+        index.outcomesFile = "../outside.jsonl";
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+        const reader = new OutcomeLibraryFolderReader();
+
+        await expect(reader.readModeIndex(outDir, "base")).rejects.toThrow(/outcomesFile must be "outcomes_base\.jsonl"/);
+    });
+
     it("iterateModeOutcomes streams every outcome, in canonical id order, without ever holding more than one at a time", async () => {
         const reader = new OutcomeLibraryFolderReader();
         const seen: string[] = [];

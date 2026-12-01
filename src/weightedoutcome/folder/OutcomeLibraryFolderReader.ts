@@ -9,6 +9,14 @@ import {iterateOutcomesJsonl} from "./internal/iterateOutcomesJsonl.js";
 import {findIndexEntryById, readAndVerifyOutcomeAtByteRange} from "./internal/readOutcomeAtByteRange.js";
 import {selectIndexEntryByCumulativeWeight} from "./internal/selectIndexEntryByCumulativeWeight.js";
 import {OutcomeLibraryFolderInvariantError} from "./OutcomeLibraryFolderInvariantError.js";
+
+/** A mode index that parsed as JSON but cannot be trusted for a contained read. */
+export class OutcomeLibraryFolderModeIndexInvalidError extends OutcomeLibraryFolderInvariantError {
+    constructor(message: string) {
+        super(message);
+        this.name = "OutcomeLibraryFolderModeIndexInvalidError";
+    }
+}
 import type {OutcomeLibraryFolderIndex} from "./OutcomeLibraryFolderIndex.js";
 import type {OutcomeLibraryFolderModeIndex} from "./OutcomeLibraryFolderModeIndex.js";
 import type {OutcomeLibraryFolderReading} from "./OutcomeLibraryFolderReading.js";
@@ -38,7 +46,14 @@ export class OutcomeLibraryFolderReader<T extends string | number = string> impl
     public async readModeIndex(libraryDir: string, modeName: string): Promise<OutcomeLibraryFolderModeIndex> {
         if (!(/^[A-Za-z0-9_-]+$/).test(modeName)) throw new OutcomeLibraryFolderInvariantError(`Invalid outcome-library mode name: ${JSON.stringify(modeName)}.`);
         const raw = await fs.promises.readFile(path.join(libraryDir, `index_${modeName}.json`), "utf-8");
-        return JSON.parse(raw) as OutcomeLibraryFolderModeIndex;
+        const parsed: unknown = JSON.parse(raw);
+        const expected = `outcomes_${modeName}.jsonl`;
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || (parsed as {outcomesFile?: unknown}).outcomesFile !== expected) {
+            throw new OutcomeLibraryFolderModeIndexInvalidError(
+                `mode "${modeName}": its mode index's outcomesFile must be "${expected}"; absolute, nested or escaping paths are refused.`,
+            );
+        }
+        return parsed as OutcomeLibraryFolderModeIndex;
     }
 
     public async *iterateModeOutcomes(libraryDir: string, modeName: string): AsyncIterable<WeightedOutcome<T>> {
