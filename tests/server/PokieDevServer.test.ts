@@ -2341,4 +2341,37 @@ describe("PokieDevServer reference-atomic SQLite storage", () => {
             fs.rmSync(directory, {recursive: true, force: true});
         }
     });
+
+    it.each(["null", "{}", "[]"])("returns 409 corrupt-state for a structurally invalid stored session %s", async state => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-server-sqlite-state-"));
+        const database = path.join(directory, "rounds.sqlite");
+        const game = transactionalRoundGame();
+        const store = await SqliteTransactionalRoundStore.open(database);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, transactionalRoundStore: store});
+        try {
+            const address = await server.start();
+            const base = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${base}/sessions`, {seed: 7});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+            await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "before"});
+
+            const raw = new DatabaseSync(database);
+            expect(raw.prepare("UPDATE sessions SET state=? WHERE id=?").run(state, sessionId).changes).toBe(1);
+            raw.close();
+
+            expect(await getJson(`${base}/sessions/${sessionId}`)).toMatchObject({status: 409, body: {code: "corrupt-state"}});
+            expect(await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "after"})).toMatchObject({
+                status: 409,
+                body: {code: "corrupt-state"},
+            });
+
+            const check = new DatabaseSync(database);
+            expect(check.prepare("SELECT state FROM sessions WHERE id=?").get(sessionId)).toEqual({state});
+            check.close();
+        } finally {
+            await server.stop();
+            fs.rmSync(directory, {recursive: true, force: true});
+        }
+    });
 });
