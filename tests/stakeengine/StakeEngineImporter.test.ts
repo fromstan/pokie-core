@@ -228,6 +228,22 @@ describe("StakeEngineImporter", () => {
             expect(result.modes).toEqual([]);
         });
 
+        it.each([
+            ["index.json is missing", "stakeengine-import-index-missing", (directory: string) => fs.rmSync(path.join(directory, "index.json"))],
+            ["index.json is not JSON", "stakeengine-import-index-invalid-json", (directory: string) => fs.writeFileSync(path.join(directory, "index.json"), "{bad")],
+            ["index.json is null", "stakeengine-import-index-malformed", (directory: string) => fs.writeFileSync(path.join(directory, "index.json"), "null")],
+            ["the lookup CSV is missing", "stakeengine-import-csv-missing", (directory: string) => fs.rmSync(path.join(directory, "lookup_base.csv"))],
+            ["the books file is missing", "stakeengine-import-books-missing", (directory: string) => fs.rmSync(path.join(directory, "books_base.jsonl.zst"))],
+        ])("reports %s without throwing or returning a mode", async (_label, code, mutate) => {
+            await exportSingleOutcome(1, 5);
+            mutate(outDir);
+
+            const result = await new StakeEngineImporter().importFromDirectory(outDir);
+
+            expect(result.issues.some((issue) => issue.code === code)).toBe(true);
+            expect(result.modes).toEqual([]);
+        });
+
         it("reports stakeengine-import-csv-books-payout-multiplier-mismatch when the CSV is hand-edited to disagree with books", async () => {
             await exportSingleOutcome(1, 5);
             const csvPath = path.join(outDir, "lookup_base.csv");
