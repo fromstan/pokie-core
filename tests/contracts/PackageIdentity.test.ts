@@ -88,7 +88,7 @@ describe("Package delivery identity", () => {
             default: "./dist/esm/index.js",
         });
         expect(metadata.exports["."].require).toBeUndefined();
-        expect(Object.keys(metadata.exports).sort()).toEqual([".", "./browser", "./client/player", "./wasm"]);
+        expect(Object.keys(metadata.exports).sort()).toEqual([".", "./browser", "./client/player", "./package.json", "./wasm"]);
         for (const subpath of ["./browser", "./wasm", "./client/player"]) {
             expect(Object.keys(metadata.exports[subpath])).toEqual(["import"]);
             expect(metadata.exports[subpath].import.types).toMatch(/\.d\.ts$/);
@@ -282,7 +282,7 @@ describe("Package delivery identity", () => {
     });
 
     it.each([
-        'npx --package @fromstan/pokie-core pokie dev ./game', 'from "@fromstan/pokie-core"',
+        'npx --package @fromstan/pokie-cli pokie dev ./game', 'from "@fromstan/pokie-core"',
         'npx --no-install pokie inspect .', 'npx --no-install\n  pokie dev ./game',
         'pokie.entry .pokie pokie-info.json pokie.state.v2', 'https://github.com/sta-ger/pokie-examples',
     ])("preserves product contracts and explicit scoped launch guidance: %s", text => {

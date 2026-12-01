@@ -26,7 +26,8 @@
                 "types": "./dist/esm/wasm/browser.d.ts",
                 "default": "./dist/esm/wasm/browser.js"
             }
-        }
+        },
+        "./package.json": "./package.json"
     },
     "main": "./dist/esm/index.js",
     "types": "./dist/esm/index.d.ts",
@@ -86,8 +87,7 @@
         "prettier": "^2.8.8",
         "shx": "^0.4.0",
         "ts-jest": "^29.4.15",
-        "typescript": "^5.0.4",
-        "commander": "^14.0.3"
+        "typescript": "^5.0.4"
     },
     "files": [
         "dist/",
