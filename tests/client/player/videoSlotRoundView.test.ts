@@ -1,6 +1,8 @@
 import {
     canonicalWinLabel,
     deriveFeatureCounters,
+    deriveWinHighlights,
+    deriveWinHighlightsFromRoundRecordWins,
     displayLineId,
     formatPaytableMatchCount,
     formatPaytablePays,
@@ -47,5 +49,28 @@ describe("paytable labels", () => {
         expect(formatPaytableMatchCount(1)).toBe("1 symbol");
         expect(formatPaytablePays(3, 8)).toBe("3 symbols → ×8");
         expect(formatPaytablePays(4, 0.5)).toBe("4 symbols → ×0.5");
+    });
+});
+
+describe("malformed win positions", () => {
+    it("drops non-coordinate positions instead of leaving values the renderer cannot iterate", () => {
+        const highlights = deriveWinHighlights({
+            reelsSymbols: [["A"]],
+            winningScatters: {S: {symbolId: "S", symbolsPositions: [-1, null, ["x"], [0, 0]], winAmount: 10}},
+        });
+
+        expect(highlights[0].positions).toEqual([[0, 0]]);
+    });
+
+    it("does the same for generic RoundRecord wins", () => {
+        const highlights = deriveWinHighlightsFromRoundRecordWins([{
+            type: "scatter",
+            id: "s",
+            symbolId: "S",
+            winAmount: 10,
+            winningPositions: [-1, [0, 0]] as unknown as readonly (readonly number[])[],
+        }], 1);
+
+        expect(highlights[0].positions).toEqual([[0, 0]]);
     });
 });
