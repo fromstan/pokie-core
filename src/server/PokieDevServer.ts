@@ -828,8 +828,8 @@ export class PokieDevServer implements PokieDevServerHandling {
             mode?: unknown;
         };
 
-        if (requestId !== undefined && typeof requestId !== "string") {
-            throw new Error('"requestId" must be a string.');
+        if (requestId !== undefined && (typeof requestId !== "string" || requestId.trim().length === 0 || requestId.includes("\0"))) {
+            throw new Error('"requestId" must be a non-empty string without NUL characters.');
         }
 
         if (

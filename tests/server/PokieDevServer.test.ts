@@ -2,6 +2,8 @@ import {createPackageExtractionTestEnvironment} from "../contracts/fixtures/Pack
 import {transactionalRoundGame} from "../contracts/fixtures/TransactionalRoundGame.js";
 import {emitPublicRuntime} from "../contracts/helpers/publicRuntime.js";
 import {
+    buildRoundRecord,
+    buildWeightedOutcomeLibrary,
     BuildableFromSessionState,
     captureInitialPokieSessionState,
     ConvertableToSessionState,
@@ -14,6 +16,7 @@ import {
     InMemorySessionRepository,
     InMemoryIdempotencyRepository, InMemorySpinOperationLog, type SpinCommandResult,
     InMemoryWallet,
+    LegacyWinComponent,
     loadPokieGame as loadFixtureGame,
     releasePokieGame,
     PokieDevServer,
@@ -29,6 +32,7 @@ import {
     SymbolsSequence,
     VersionedSessionRepository,
     VideoSlotWithFreeGamesSession,
+    WinEvaluationResult,
     VideoSlotWithFreeGamesConfig,
     WalletPort,
 } from "@fromstan/pokie-core";
@@ -763,6 +767,45 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
 
         expect(status).toBe(404);
         expect(typeof body.error).toBe("string");
+    });
+});
+
+describe("PokieDevServer pre-generated sessions", () => {
+    it("rejects an empty requestId with 400 instead of surfacing a 500 build failure", async () => {
+        const manifest: PokieGameInfo = {id: "pregen-game", name: "Pre-generated Game", version: "1.0.0"};
+        const game = createFakeGame(manifest);
+        const origin = {game: manifest, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "pregen-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        });
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, preGeneratedOutcomeLibrary: library});
+        const address = await server.start();
+        const url = `http://${address.host}:${address.port}`;
+        try {
+            const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            const empty = await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: ""});
+            expect(empty.status).toBe(400);
+            expect(String(empty.body.error)).toMatch(/requestId.*non-empty/i);
+
+            const played = await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: "valid"});
+            expect(played.status).toBe(200);
+        } finally {
+            await server.stop();
+        }
     });
 });
 
