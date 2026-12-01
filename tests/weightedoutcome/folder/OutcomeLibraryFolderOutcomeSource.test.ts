@@ -5,6 +5,7 @@ import {
     OutcomeLibraryFolderOutcomeSource,
     OutcomeLibraryFolderReader,
     OutcomeLibraryFolderWriter,
+    PreGeneratedOutcomeSourceConflictError,
     SeededWeightedOutcomeRandomSource,
 } from "@fromstan/pokie-core";
 import {buildOutcomeLibraryFolderModeInput} from "./OutcomeLibraryFolderTestFixtures.js";
@@ -36,6 +37,14 @@ describe("OutcomeLibraryFolderOutcomeSource", () => {
 
     it("refuses an unsafe mode name before any filesystem access", () => {
         expect(() => new OutcomeLibraryFolderOutcomeSource(outDir, "../../../escape")).toThrow(/Invalid outcome-library mode name/);
+    });
+
+    it("turns a truncated outcome record into a source conflict, not a raw JSON error", async () => {
+        const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base");
+        fs.truncateSync(path.join(outDir, "outcomes_base.jsonl"), 5);
+
+        await expect(source.drawOutcome(new SeededWeightedOutcomeRandomSource("truncated")))
+            .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
     });
 
     it("reuses a parsed mode index across draws and observes an atomic index replacement", async () => {

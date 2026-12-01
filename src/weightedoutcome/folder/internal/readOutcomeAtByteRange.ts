@@ -77,7 +77,14 @@ export function readAndVerifyOutcomeAtByteRangeFromFileDescriptor<T extends stri
 ): WeightedOutcome<T> {
     const buffer = Buffer.alloc(entry.byteLength);
     fs.readSync(fileDescriptor, buffer, 0, entry.byteLength, entry.byteOffset);
-    const value: unknown = JSON.parse(buffer.toString("utf-8"));
+    let value: unknown;
+    try {
+        value = JSON.parse(buffer.toString("utf-8"));
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": the record at outcome "${entry.id}"'s own recorded byte range is not valid JSON (${error instanceof Error ? error.message : String(error)}); the index and the outcomes file have drifted out of sync.`,
+        );
+    }
 
     if (!isWeightedOutcomeShape(value)) {
         throw new OutcomeLibraryFolderInvariantError(
