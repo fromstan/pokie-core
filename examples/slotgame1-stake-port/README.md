@@ -55,9 +55,10 @@ exercise.
 ## Reproduce
 
 ```bash
-# From the repository root, build the ESM output and CLI (the example imports dist/esm and
-# verify.sh uses dist/cli/pokie.js for the standalone report/diff steps).
-npm run build-cli
+# From the repository root, build the ESM output. The standalone report/diff steps use the
+# separately published `pokie` CLI, so install it once (`npm install -g @fromstan/pokie-cli`)
+# or point POKIE_CLI at a checkout's built binary.
+npm run build
 
 cd examples/slotgame1-stake-port
 
@@ -71,8 +72,8 @@ Individual steps, with configurable sizes:
 node src/engine-selfcheck.mjs
 node src/generate.mjs --base-samples=500000 --buy-samples=200000 --out=out
 node src/compare.mjs --port=out/stake --features=1000000 --out=out/report
-node ../../dist/cli/pokie.js report out/stake --format json > out/pokie-report.json
-node ../../dist/cli/pokie.js diff /path/to/original/library/publish_files out/stake --format json --out out/pokie-diff.json
+pokie report out/stake --format json > out/pokie-report.json
+pokie diff /path/to/original/library/publish_files out/stake --format json --out out/pokie-diff.json
 ```
 
 `compare.mjs` writes `out/report.json` and `out/report.md`. `pokie diff` is the POKIE-native

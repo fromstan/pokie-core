@@ -195,7 +195,7 @@ See [docs/README.md](docs/README.md) for the full reference:
 - [Round records](docs/round-records.md)
 - [Outcome library](docs/weighted-outcome-library.md)
 - [Game packages](docs/game-packages.md)
-- [CLI](docs/cli.md)
+- [CLI](https://github.com/sta-ger/pokie-cli/blob/develop/docs/cli.md)
 - [WASM compatibility](docs/wasm-compatibility-boundary.md)
 - [Provably fair](docs/provably-fair.md)
 - [Supported mechanics](docs/supported-mechanics.md)
@@ -204,7 +204,7 @@ See [docs/README.md](docs/README.md) for the full reference:
 
 See [pokie-examples](https://github.com/sta-ger/pokie-examples) for working games covering ways wins,
 cluster pays, sticky respins, growing grids, value pays, mixed evaluators and verifiable spins. Local
-game-design examples are inline in the [CLI documentation](docs/cli.md).
+game-design examples are inline in the [CLI documentation](https://github.com/sta-ger/pokie-cli/blob/develop/docs/cli.md).
 
 ## License
 
