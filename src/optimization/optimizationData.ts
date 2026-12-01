@@ -1,10 +1,10 @@
-export {pointerParts, at, put, checkPolicyPaths, constraintsHold, assertOnlyTuned, freeGamesAwardPaths, paytablePaths, tunablePaths} from "./optimizationModel.js";
-import {resolvePokieGameDependencyRoots} from "../../gamepackage/resolvePokieGameEntryModule.js";
+export {pointerParts, at, put, checkPolicyPaths, constraintsHold, assertOnlyTuned, freeGamesAwardPaths, paytablePaths, tunablePaths} from "./internal/optimizationModel.js";
+import {resolvePokieGameDependencyRoots} from "../gamepackage/resolvePokieGameEntryModule.js";
 import crypto from "crypto";
-import {stableSlotMathJson} from "../../wasm/math/SharedSlotMath.js";
+import {stableSlotMathJson} from "../wasm/math/SharedSlotMath.js";
 import fs from "fs";
 import path from "path";
-import type {PokieProject} from "../../project/PokieProject.js";
+import type {PokieProject} from "../project/PokieProject.js";
 
 export function digest(value: string | Uint8Array): string {
     return `sha256:${crypto.createHash("sha256").update(value).digest("hex")}`;

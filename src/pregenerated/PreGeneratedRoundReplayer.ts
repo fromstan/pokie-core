@@ -1,4 +1,4 @@
-import {deriveDeterministicSeed} from "./internal/deriveDeterministicSeed.js";
+import {deriveDeterministicSeed} from "./deriveDeterministicSeed.js";
 import type {PreGeneratedRoundReplayDescriptor} from "./PreGeneratedRoundReplayDescriptor.js";
 import type {PreGeneratedRoundReplayOptions} from "./PreGeneratedRoundReplayOptions.js";
 import type {PreGeneratedRoundReplaying} from "./PreGeneratedRoundReplaying.js";

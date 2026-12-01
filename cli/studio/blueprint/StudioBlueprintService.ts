@@ -1,4 +1,4 @@
-import {projectRevision} from "../../../src/optimization/internal/optimizationData.js";
+import {projectRevision} from "../../../src/optimization/optimizationData.js";
 import {AdvancedModelSourceValidator} from "../../../src/validation/AdvancedModelSourceValidator.js";
 import {
     FormatConversionPlanner,

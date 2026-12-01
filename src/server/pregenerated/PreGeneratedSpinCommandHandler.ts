@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import {buildPreGeneratedRoundResult} from "../../pregenerated/buildPreGeneratedRoundResult.js";
-import {deriveDeterministicSeed} from "../../pregenerated/internal/deriveDeterministicSeed.js";
+import {deriveDeterministicSeed} from "../../pregenerated/deriveDeterministicSeed.js";
 import {PreGeneratedOutcomeSelectionValidator} from "../../pregenerated/PreGeneratedOutcomeSelectionValidator.js";
 import type {PreGeneratedOutcomeSelection} from "../../pregenerated/PreGeneratedOutcomeSelection.js";
 import {PreGeneratedOutcomeSourceConflictError} from "../../pregenerated/PreGeneratedOutcomeSourceConflictError.js";

@@ -1,13 +1,13 @@
 import {CertificationPackBuildCancelledError} from "./CertificationPackBuildOptions.js";
 import {DEFAULT_CERTIFICATION_PACK_TEMPLATE, loadCertificationPackTemplate} from "./CertificationPackRenderer.js";
 import {parseCertificationJson} from "./internal/parseCertificationJson.js";
-import {acquireCertificationPack, packHash} from "./internal/acquireCertificationPack.js";
+import {acquireCertificationPack, packHash} from "./acquireCertificationPack.js";
 import fs from "fs";
 import path from "path";
 import {toCanonicalJson} from "../json/toCanonicalJson.js";
 import {SeededWeightedOutcomeRandomSource} from "../pregenerated/SeededWeightedOutcomeRandomSource.js";
 import type {WeightedOutcomeRandomSource} from "../pregenerated/WeightedOutcomeRandomSource.js";
-import {resolveSafeCertificationPackFilePath} from "./internal/resolveSafeCertificationPackFilePath.js";
+import {resolveSafeCertificationPackFilePath} from "./resolveSafeCertificationPackFilePath.js";
 import type {ValidationIssue} from "../validation/ValidationIssue.js";
 import type {OutcomeLibraryFolderIndex} from "../weightedoutcome/folder/OutcomeLibraryFolderIndex.js";
 import type {OutcomeLibraryFolderModeIndex} from "../weightedoutcome/folder/OutcomeLibraryFolderModeIndex.js";

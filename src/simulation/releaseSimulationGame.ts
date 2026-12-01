@@ -1,5 +1,5 @@
-import type {PokieGame} from "../../../gamepackage/PokieGame.js";
-import {releasePokieGame} from "../../../gamepackage/loadPokieGame.js";
+import type {PokieGame} from "../gamepackage/PokieGame.js";
+import {releasePokieGame} from "../gamepackage/loadPokieGame.js";
 
 /** The invocation owns both game resources and the loader lease, including injected/recipe games. */
 export async function releaseSimulationGame(game: PokieGame): Promise<void> {

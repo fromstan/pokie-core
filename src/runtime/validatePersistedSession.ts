@@ -6,7 +6,7 @@ import {SessionRuntime} from "./SessionRuntime.js";
 import {cloneSessionData} from "./internal/cloneSessionData.js";
 import {restoreFeatureState} from "../server/session/restoreFeatureState.js";
 import {validateLogicalRound} from "./LogicalRound.js";
-import {captureCoordinatePublicPayload} from "../server/session/internal/captureCoordinatePublicPayload.js";
+import {captureCoordinatePublicPayload} from "../server/session/captureCoordinatePublicPayload.js";
 import {ScreenProjection} from "../session/videoslot/coordinates/ScreenProjection.js";
 import type {LiveSessionAuthority, LiveSnapshotPolicy} from "./internal/LiveSessionAuthority.js";
 import {RoundRecordValidator} from "../roundrecord/RoundRecordValidator.js";

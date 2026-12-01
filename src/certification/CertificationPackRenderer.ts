@@ -1,5 +1,5 @@
 import fs from "fs";
-import {certificationSourceHash, packHash} from "./internal/acquireCertificationPack.js";
+import {certificationSourceHash, packHash} from "./acquireCertificationPack.js";
 import {parseCertificationJson} from "./internal/parseCertificationJson.js";
 import {isCertificationPackIndexShape, isModeEntryShape} from "./internal/certificationPackBundleShapeGuards.js";
 import {computeCertificationPackContentHash} from "./computeCertificationPackContentHash.js";

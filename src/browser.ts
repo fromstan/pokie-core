@@ -89,7 +89,18 @@ export * from "./runtime/projectLogicalRound.js";
 
 export type {AuditRoundRecording, AuditBoundary, AuditDelivery, AuditDisposition} from "./replay/AuditRoundRecording.js";
 
-export type {GameBlueprint, GameBlueprintMechanics, GameBlueprintLockAndSpin, GameBlueprintJackpot} from "./generated/GameBlueprint.js";
+export * from "./generated/GameBlueprint.js";
+export * from "./generated/GameBlueprintValidator.js";
+export * from "./generated/validateAuthoredMechanics.js";
+export * from "./generated/validateBlueprintReelSequences.js";
+export * from "./json/toCanonicalJson.js";
+export * from "./optimization/validateOptimizationRequest.js";
+export * from "./reporting/describeRtpSanityWarning.js";
+export * from "./reporting/describeSimulationDiagnostics.js";
+export * from "./reporting/payoutHistogramPresentation.js";
+export * from "./session/videoslot/combinations/WeightedSequenceVariant.js";
+export * from "./session/videoslot/combinations/WeightedSymbolsSequence.js";
+export * from "./simulation/FeatureAnalytics.js";
 export * from "./generated/AuthoredMechanicCatalog.js";
 export * from "./net/videoslot/observeVideoSlotFeatures.js";
 

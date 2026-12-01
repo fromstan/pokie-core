@@ -1,4 +1,4 @@
-import {releaseSimulationGame} from "./releaseSimulationGame.js";
+import {releaseSimulationGame} from "../../releaseSimulationGame.js";
 import {SimulationCancelledError} from "../SimulationCancelledError.js";
 import {createOptimizationSimulationGame} from "../../../optimization/internal/createOptimizationSimulationGame.js";
 import {setSimulationModelIdentity} from "../../SessionFeatureAnalyticsObserver.js";

@@ -1,6 +1,6 @@
 import {recordAnalyticsObservation} from "../simulation/recordAnalyticsObservation.js";
 import type {WeightedOutcomeRandomSource} from "../pregenerated/WeightedOutcomeRandomSource.js";
-import {deriveDeterministicSeed} from "../pregenerated/internal/deriveDeterministicSeed.js";
+import {deriveDeterministicSeed} from "../pregenerated/deriveDeterministicSeed.js";
 import {SeededWeightedOutcomeRandomSource} from "../pregenerated/SeededWeightedOutcomeRandomSource.js";
 import type {PreGeneratedRoundReplayDescriptor} from "../pregenerated/PreGeneratedRoundReplayDescriptor.js";
 import {SimulationAccumulator} from "../simulation/SimulationAccumulator.js";

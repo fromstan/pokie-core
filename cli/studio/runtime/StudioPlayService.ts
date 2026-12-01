@@ -55,8 +55,8 @@ import {
     passthroughRuntimePackageResolver,
     RuntimePackageResolving,
 } from "@fromstan/pokie-core";
-import {captureCoordinatePublicPayload} from "../../../src/server/session/internal/captureCoordinatePublicPayload.js";
-import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
+import {captureCoordinatePublicPayload} from "../../../src/server/session/captureCoordinatePublicPayload.js";
+import {deriveDeterministicSeed} from "../../../src/pregenerated/deriveDeterministicSeed.js";
 import crypto from "crypto";
 
 import {StudioRoundRecorder, type StudioRoundOperation, type StudioRoundProvenance} from "./StudioRoundRecorder.js";

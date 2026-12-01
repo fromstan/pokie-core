@@ -1,5 +1,5 @@
 import fs from "fs";
-import {releaseSimulationGame} from "../../src/simulation/parallel/internal/releaseSimulationGame.js";
+import {releaseSimulationGame} from "../../src/simulation/releaseSimulationGame.js";
 import {collectPokieWasmSimulation} from "../../src/wasm/PokieWasmCommands.js";
 import {projectOutcomeSourceSimulationReport} from "../../src/reporting/projectOutcomeSourceSimulationReport.js";
 import {describeSimulationDiagnostics} from "../../src/reporting/describeSimulationDiagnostics.js";

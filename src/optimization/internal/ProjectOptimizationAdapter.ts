@@ -17,7 +17,7 @@ import {writeReelStrips} from "../../generated/writeReelStrips.js";
 import {createPokieGameDependencyOverlay} from "../../gamepackage/resolvePokieGameEntryModule.js";
 import {OptimizationInputError} from "../validateOptimizationRequest.js";
 import {loadPokieGame, loadPokieGameRuntime} from "../../gamepackage/loadPokieGame.js";
-import {releaseSimulationGame} from "../../simulation/parallel/internal/releaseSimulationGame.js";
+import {releaseSimulationGame} from "../../simulation/releaseSimulationGame.js";
 import type {PokieGame} from "../../gamepackage/PokieGame.js";
 import type {PokieProject} from "../../project/PokieProject.js";
 import {readWasmComponentInfo} from "../../project/readWasmComponentInfo.js";
@@ -55,7 +55,7 @@ import type {
     OptimizationWorkProgress,
 } from "../OptimizationPolicy.js";
 import {analyzeWeightedOutcomeWins} from "../../weightedoutcome/WeightedOutcomeWinAnalysis.js";
-import {copyPackage, digest, inventory, jsonHash, paytablePaths, readJson, tunablePaths, writeJson} from "./optimizationData.js";
+import {copyPackage, digest, inventory, jsonHash, paytablePaths, readJson, tunablePaths, writeJson} from "../optimizationData.js";
 import {computeFreeGamesExactRtp} from "../../weightedoutcome/computeFreeGamesExactRtp.js";
 import {ForcedSymbolsCombinationsGenerator} from "../../weightedoutcome/generate/internal/ForcedSymbolsCombinationsGenerator.js";
 import type {WinEvaluationResult} from "../../session/videoslot/winevaluation/WinEvaluationResult.js";

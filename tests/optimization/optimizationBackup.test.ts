@@ -2,7 +2,7 @@ import crypto from "crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {writeOptimizationBackup} from "../../src/optimization/internal/optimizationBackup.js";
+import {writeOptimizationBackup} from "../../src/optimization/optimizationBackup.js";
 
 describe("writeOptimizationBackup", () => {
     it("writes a portable pre-apply snapshot with relative paths and verifiable bytes", () => {

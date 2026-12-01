@@ -2,14 +2,14 @@ import {CertificationPackBuildCancelledError} from "./CertificationPackBuildOpti
 import {certificationPackFileName} from "./CertificationPack.js";
 import {parseCertificationJson} from "./internal/parseCertificationJson.js";
 import {CertificationPackRenderer, validateCertificationPackTemplate} from "./CertificationPackRenderer.js";
-import {packHash} from "./internal/acquireCertificationPack.js";
+import {packHash} from "./acquireCertificationPack.js";
 import {validateCertificationPack} from "./internal/validateCertificationPack.js";
 import fs from "fs";
 import path from "path";
 import {computeRoundRecordHash} from "../roundrecord/computeRoundRecordHash.js";
 import type {RoundRecord} from "../roundrecord/RoundRecord.js";
 import {RoundRecordValidator} from "../roundrecord/RoundRecordValidator.js";
-import {resolveSafeCertificationPackFilePath} from "./internal/resolveSafeCertificationPackFilePath.js";
+import {resolveSafeCertificationPackFilePath} from "./resolveSafeCertificationPackFilePath.js";
 import type {ValidationIssue} from "../validation/ValidationIssue.js";
 import {computeCertificationPackContentHash} from "./computeCertificationPackContentHash.js";
 import {computeCertificationSampleRecordHash} from "./computeCertificationSampleRecordHash.js";

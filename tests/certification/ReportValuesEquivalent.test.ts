@@ -1,4 +1,4 @@
-import {reportValuesEquivalent} from "../../src/certification/internal/acquireCertificationPack.js";
+import {reportValuesEquivalent} from "../../src/certification/acquireCertificationPack.js";
 
 describe("certification report numeric comparison", () => {
     it("accepts the free-games totalWin drift caused by a different binary64 accumulation order", () => {

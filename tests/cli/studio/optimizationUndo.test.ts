@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {digest} from "../../../src/optimization/internal/optimizationData.js";
+import {digest} from "../../../src/optimization/optimizationData.js";
 import type {OptimizationCandidate, OptimizationResult} from "../../../src/optimization/OptimizationPolicy.js";
 import type {ProjectOptimizationService} from "../../../src/optimization/ProjectOptimizationService.js";
 import {optimizationBlueprint, optimizationRequest} from "../../contracts/fixtures/OptimizationFixture.js";

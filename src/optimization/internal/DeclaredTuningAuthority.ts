@@ -1,7 +1,7 @@
 import {computeGameBlueprintHash} from "../../generated/computeGameBlueprintHash.js";
 import type {GameBlueprint} from "../../generated/GameBlueprint.js";
 import type {DeclaredPackageTuningContract} from "../DeclaredTuningContract.js";
-import {inventory, jsonHash, writeJson} from "./optimizationData.js";
+import {inventory, jsonHash, writeJson} from "../optimizationData.js";
 export function refreshPackageTuning(
     root: string,
     contract: DeclaredPackageTuningContract,

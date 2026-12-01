@@ -1,4 +1,4 @@
-import {releaseSimulationGame} from "./internal/releaseSimulationGame.js";
+import {releaseSimulationGame} from "../releaseSimulationGame.js";
 import {createOptimizationSimulationGame} from "../../optimization/internal/createOptimizationSimulationGame.js";
 import {setSimulationModelIdentity} from "../SessionFeatureAnalyticsObserver.js";
 import {loadPokieGame} from "../../gamepackage/loadPokieGame.js";

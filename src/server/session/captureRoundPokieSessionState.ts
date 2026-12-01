@@ -1,4 +1,4 @@
-import {captureCoordinatePublicPayload} from "./internal/captureCoordinatePublicPayload.js";
+import {captureCoordinatePublicPayload} from "./captureCoordinatePublicPayload.js";
 import {cloneSessionData} from "../../runtime/internal/cloneSessionData.js";
 import {buildRoundRecordFromSession} from "../../roundrecord/buildRoundRecordFromSession.js";
 import {RoundRecordBuildError} from "../../roundrecord/RoundRecordBuildError.js";

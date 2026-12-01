@@ -1,5 +1,5 @@
 import {ProjectTargetUnsupportedError} from "../../src/project/ProjectTargetUnsupportedError.js";
-import {jsonHash, projectRevision} from "../../src/optimization/internal/optimizationData.js";
+import {jsonHash, projectRevision} from "../../src/optimization/optimizationData.js";
 import {OptimizationCancelledError} from "../../src/optimization/internal/ProjectOptimizationAdapter.js";
 import {BuildCancelledError} from "../../src/project/BuildOutputOptions.js";
 import fs from "fs";

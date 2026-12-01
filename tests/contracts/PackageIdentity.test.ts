@@ -89,8 +89,8 @@ describe("Package delivery identity", () => {
             default: "./dist/esm/index.js",
         });
         expect(metadata.exports["."].require).toBeUndefined();
-        expect(Object.keys(metadata.exports).sort()).toEqual([".", "./browser", "./client/player", "./studio", "./studio-client", "./wasm"]);
-        for (const subpath of ["./browser", "./wasm", "./client/player", "./studio", "./studio-client"]) {
+        expect(Object.keys(metadata.exports).sort()).toEqual([".", "./browser", "./client/player", "./wasm"]);
+        for (const subpath of ["./browser", "./wasm", "./client/player"]) {
             expect(Object.keys(metadata.exports[subpath])).toEqual(["import"]);
             expect(metadata.exports[subpath].import.types).toMatch(/\.d\.ts$/);
         }
@@ -144,7 +144,7 @@ describe("Package delivery identity", () => {
                 assert.equal(new ESM('native').getRandomInt(0, 100), new CJS('native').getRandomInt(0, 100));
                 assert.equal(new Browser('native').getRandomInt(0, 100), new ESM('native').getRandomInt(0, 100));
                 assert.equal(typeof instantiatePokieWasm, 'function'); assert.ok(Object.keys(player).length);
-                for (const suffix of ['browser', 'wasm', 'client/player', 'studio', 'studio-client']) assert.throws(() => require('${identity}/' + suffix), {code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+                for (const suffix of ['browser', 'wasm', 'client/player']) assert.throws(() => require('${identity}/' + suffix), {code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
                 assert.throws(() => require('pokie'), {code:'MODULE_NOT_FOUND'});
                 for (const file of ['./private-slot/dist/index.js', './generated/dist/index.js']) {
                     const exports = require(file); const game = exports.default ?? exports;
@@ -168,7 +168,7 @@ describe("Package delivery identity", () => {
             `;
             fs.writeFileSync(path.join(directory, "consumer.mjs"), consumer);
             expect(executeNativeConsumer(directory)).toContain("execution PASS");
-            for (const module of [identity, `${identity}/browser`, `${identity}/wasm`, `${identity}/client/player`, `${identity}/studio`, `${identity}/studio-client`]) {
+            for (const module of [identity, `${identity}/browser`, `${identity}/wasm`, `${identity}/client/player`]) {
                 const result = ts.resolveModuleName(module, path.join(directory, "consumer.mts"), {module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext}, ts.sys, undefined, undefined, ts.ModuleKind.ESNext);
                 expect(result.resolvedModule?.resolvedFileName).toMatch(/\.d\.ts$/);
             }
