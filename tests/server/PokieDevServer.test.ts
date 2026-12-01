@@ -27,6 +27,7 @@ import {
     SessionStateRestoring,
     SeededRandomNumberGenerator,
     SpinCommandHandler,
+    SqliteTransactionalRoundStore,
     StakeAmountDetermining,
     SymbolsCombinationsGenerator,
     SymbolsSequence,
@@ -36,6 +37,7 @@ import {
     VideoSlotWithFreeGamesConfig,
     WalletPort,
 } from "@fromstan/pokie-core";
+import {DatabaseSync} from "node:sqlite";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -2304,6 +2306,39 @@ describe("PokieDevServer logical recovery and capability (controller-owned HTTP 
             expect((await getJson(`${base}/sessions/${sessionId}`)).body.logicalRoundDeliverySupported).toBe(true);
         } finally {
             await server.stop();
+        }
+    });
+});
+
+describe("PokieDevServer reference-atomic SQLite storage", () => {
+    it.each(["{not json", "{}"])("returns 409 corrupt-state for a corrupt committed result %s", async result => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-server-sqlite-"));
+        const database = path.join(directory, "rounds.sqlite");
+        const game = transactionalRoundGame();
+        const store = await SqliteTransactionalRoundStore.open(database);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, transactionalRoundStore: store});
+        try {
+            const address = await server.start();
+            const base = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${base}/sessions`, {seed: 7});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+            const played = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "request"});
+            expect(played.status).toBe(200);
+            expect(played.body).toMatchObject({sessionId, credits: expect.any(Number)});
+
+            const raw = new DatabaseSync(database);
+            expect(raw.prepare("UPDATE requests SET result=? WHERE session_id=? AND request_id=?").run(result, sessionId, "request").changes).toBe(1);
+            raw.close();
+
+            expect(await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "request"})).toMatchObject({
+                status: 409,
+                body: {code: "corrupt-state"},
+            });
+            expect((await getJson(`${base}/sessions/${sessionId}`)).status).toBe(200);
+        } finally {
+            await server.stop();
+            fs.rmSync(directory, {recursive: true, force: true});
         }
     });
 });
