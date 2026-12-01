@@ -17,9 +17,9 @@ export class GamePackageInspector implements GamePackageInspecting {
             return {packageRoot, valid: false, error: `"${packageJsonPath}" does not exist.`};
         }
 
-        let packageJson: {name?: string; version?: string; description?: string};
+        let parsed: unknown;
         try {
-            packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
+            parsed = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
         } catch (error) {
             return {
                 packageRoot,
@@ -27,11 +27,22 @@ export class GamePackageInspector implements GamePackageInspecting {
                 error: `"${packageJsonPath}" is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
             };
         }
-
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+            return {
+                packageRoot,
+                valid: false,
+                error: `"${packageJsonPath}" must contain a JSON object.`,
+            };
+        }
+        const packageJson = parsed as {name?: unknown; version?: unknown; description?: unknown};
         return {
             packageRoot,
             valid: true,
-            packageJson: {name: packageJson.name, version: packageJson.version, description: packageJson.description},
+            packageJson: {
+                ...(typeof packageJson.name === "string" ? {name: packageJson.name} : {}),
+                ...(typeof packageJson.version === "string" ? {version: packageJson.version} : {}),
+                ...(typeof packageJson.description === "string" ? {description: packageJson.description} : {}),
+            },
         };
     }
 }
