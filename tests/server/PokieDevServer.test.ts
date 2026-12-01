@@ -797,6 +797,10 @@ describe("PokieDevServer pre-generated sessions", () => {
             expect(malformed.status).toBe(400);
             expect(malformed.body.error).toMatch(/Malformed URL encoding/);
 
+            const negativeBalance = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: -1});
+            expect(negativeBalance.status).toBe(400);
+            expect(negativeBalance.body.error).toMatch(/initialBalance.*>= 0/);
+
             const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
             expect(created.status).toBe(201);
             const sessionId = created.body.sessionId as string;

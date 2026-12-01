@@ -643,8 +643,8 @@ export class PokieDevServer implements PokieDevServerHandling {
         if (seed !== undefined && typeof seed !== "string") {
             throw new Error('"seed" must be a string.');
         }
-        if (initialBalance !== undefined && (typeof initialBalance !== "number" || !Number.isFinite(initialBalance))) {
-            throw new Error('"initialBalance" must be a finite number.');
+        if (initialBalance !== undefined && (typeof initialBalance !== "number" || !Number.isFinite(initialBalance) || initialBalance < 0)) {
+            throw new Error('"initialBalance" must be a finite number >= 0.');
         }
 
         return {seed: seed as string | undefined, initialBalance: initialBalance as number | undefined};
