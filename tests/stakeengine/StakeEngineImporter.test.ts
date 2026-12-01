@@ -7,6 +7,7 @@ import {
     RoundRecordValidator,
     StakeEngineExportModeInput,
     StakeEngineExporter,
+    StakeEngineImportWriter,
     StakeEngineImporter,
     StakeEngineInfo,
     WeightedOutcomeLibrary,
@@ -399,6 +400,29 @@ describe("StakeEngineImporter", () => {
             expect(result.issues.some((issue) => issue.code === "stakeengine-import-filename-reused")).toBe(true);
             expect(result.modes).toEqual([]);
         });
+    });
+
+    it("retains an oversized UInt64 CSV weight as exact source and writes byte-identical files", async () => {
+        const library = buildSingleOutcomeStakeEngineLibrary({libraryId: "uint64-lib", betMode: "base", stake: 1, totalWin: 5});
+        await new StakeEngineExporter("1.3.0").exportToDirectory([{modeName: "base", cost: 1, library}], outDir);
+        const indexPath = path.join(outDir, "index.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as {modes: {weights: string}[]};
+        const csvPath = path.join(outDir, index.modes[0].weights);
+        fs.writeFileSync(csvPath, fs.readFileSync(csvPath, "utf-8").replace(/^(\d+),\d+/m, "$1,9007199254740992"));
+
+        const imported = await new StakeEngineImporter().importFromDirectory(outDir);
+        expect(imported.modes).toEqual([]);
+        expect(imported.exactSource).toBeDefined();
+        expect(imported.issues).toContainEqual(expect.objectContaining({code: "stakeengine-import-exact-payload", severity: "info"}));
+
+        const exactOutDir = path.join(tmpRoot, "exact");
+        await new StakeEngineImportWriter("1.3.0").writeToDirectory(imported, exactOutDir);
+        for (const [name, base64] of Object.entries(imported.exactSource!.files)) {
+            expect(fs.readFileSync(path.join(exactOutDir, name))).toEqual(Buffer.from(base64, "base64"));
+        }
+        const reimported = await new StakeEngineImporter().importFromDirectory(exactOutDir);
+        expect(reimported.exactSource).toBeDefined();
+        expect(reimported.modes).toEqual([]);
     });
 
     it("computes sourceProvenance from the exact bytes read for parsing/building, never re-reading a file afterward", async () => {
