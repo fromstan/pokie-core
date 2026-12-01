@@ -143,6 +143,16 @@ describe("PokieClientServer", () => {
         expect(JSON.parse(body)).toEqual({apiBaseUrl: "http://127.0.0.1:3000"});
     });
 
+    it("treats stop as idempotent and can start again afterwards", async () => {
+        await server.stop();
+        await expect(server.stop()).resolves.toBeUndefined();
+
+        const restarted = await server.start();
+        const response = await fetch(`http://${restarted.host}:${restarted.port}/`);
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe("<html>preview</html>");
+    });
+
     it("GET /config reflects a configured api address", async () => {
         const configuredServer = new PokieClientServer(clientRoot, {
             host: "127.0.0.1",

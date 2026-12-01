@@ -58,11 +58,14 @@ export class PokieClientServer implements PokieClientServerHandling {
 
     public stop(): Promise<void> {
         return new Promise((resolve, reject) => {
-            if (!this.server) {
+            const server = this.server;
+            if (!server) {
+                // Already stopped: stop() is an idempotent lifecycle boundary, not a one-shot call.
                 resolve();
                 return;
             }
-            this.server.close((error) => {
+            this.server = undefined;
+            server.close((error) => {
                 if (error) {
                     reject(error);
                     return;
