@@ -4,13 +4,10 @@ POKIE is an ISC-licensed JavaScript/TypeScript toolkit for video-slot game math:
 evaluation, free games, feature mechanics, RTP simulation, reproducible replay and ready-to-run game
 packages.
 
-The 2.0 source is prepared for publication as `@fromstan/pokie-core`. Until the package is published, install
-a built checkout or a locally produced archive:
+The library is published as `@fromstan/pokie-core`:
 
 ```bash
-npm install /absolute/path/to/pokie-core
-# or
-npm install /absolute/path/to/fromstan-pokie-core-2.0.0.tgz
+npm install @fromstan/pokie-core
 ```
 
 From a checkout, build the library:

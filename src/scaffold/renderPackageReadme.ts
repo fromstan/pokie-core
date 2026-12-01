@@ -40,12 +40,12 @@ source directly, so re-run \`npm run build\` after every source change before re
 
 \`pokie init\`'s own \`npm install\` resolves this package's \`"@fromstan/pokie-core"\` dependency against the exact \`pokie\` installation that scaffolded it (a dev checkout, an \`npm link\`ed target, a pre-release tarball install, or an ordinarily published copy) rather than the registry -- but only for that one install. Once it finishes, \`package.json\` is left with a normal version range (e.g. \`"^2.0.0"\`), never an absolute, machine-specific \`file:\` path, so this file itself is portable: safe to move or copy to another machine or environment.
 
-Running \`npm install\` again afterward -- by hand, after deleting \`node_modules\`, or on another machine you copied this package to -- reads that version range like any other dependency: it succeeds immediately if \`node_modules\` travels along with it (no reinstall needed) or if \`@fromstan/pokie-core\` has since been published at a matching version; otherwise, re-run \`pokie init\` in this directory again (or against a \`pokie\` checkout you have available there) to re-resolve it locally.
+Running \`npm install\` again afterward -- by hand, after deleting \`node_modules\`, or on another machine you copied this package to -- reads that version range like any other dependency: it succeeds immediately if \`node_modules\` travels along with it (no reinstall needed) or resolves \`@fromstan/pokie-core\` from the registry. Re-run \`pokie init\` in this directory if you specifically want to link a local \`pokie\` checkout again.
 
 \`npm ci\` is stricter: it reads only \`package-lock.json\`, and the deliberate local link used during
-\`pokie init\` is not left in that portable lockfile. Until \`@fromstan/pokie-core 2.0.0\` is published, copy
-\`node_modules\`, use a local tarball/path explicitly, or re-run \`pokie init\` on the fresh copy instead
-of a bare \`npm ci\`.
+\`pokie init\` is not left in that portable lockfile. Run \`npm install\` once to resolve
+\`@fromstan/pokie-core\` from the registry and refresh the lockfile, or re-run \`pokie init\` on the fresh
+copy instead of a bare \`npm ci\`.
 
 See [\`pokie\`'s CLI docs](https://github.com/sta-ger/pokie/blob/develop/docs/cli.md) for what each
 command does and every available option.
