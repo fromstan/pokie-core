@@ -68,4 +68,12 @@ describe("PreGeneratedRoundReplayer", () => {
         expect(() => replayer.replay({library, libraryHash, modeName: "", seed: "seed", round: 1})).toThrow(/modeName.*non-empty/);
         expect(() => replayer.replay({library, libraryHash, modeName: "base", seed: "", round: 1})).toThrow(/seed.*non-empty/);
     });
+
+    it("rejects a libraryHash that does not match the supplied library", () => {
+        const library = buildLibrary();
+        const replayer = new PreGeneratedRoundReplayer();
+
+        expect(() => replayer.replay({library, libraryHash: `sha256:${"a".repeat(64)}`, modeName: "base", seed: "seed", round: 1}))
+            .toThrow(/does not match library "replay-test"/);
+    });
 });
