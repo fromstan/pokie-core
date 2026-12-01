@@ -33,4 +33,29 @@ describe("SqliteExternalRoundStore corrupt records", () => {
             fs.rmSync(directory, {recursive: true, force: true});
         }
     });
+
+    it("reports valid JSON rows with the wrong shape as storage corruption", async () => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-external-state-"));
+        const database = path.join(directory, "rounds.sqlite");
+        const wallet = await ControllableDurableWallet.open(path.join(directory, "wallet.sqlite"));
+        try {
+            let store = await SqliteExternalRoundStore.open(database, wallet);
+            await store.close();
+
+            const raw = new DatabaseSync(database);
+            raw.prepare("INSERT INTO external_sessions(id, state, version, pending) VALUES (?, ?, ?, ?)")
+                .run("session", "null", 1, null);
+            raw.prepare("INSERT INTO external_requests(session_id, request_id, envelope, intent, result, owner, expires) VALUES (?, ?, ?, ?, ?, ?, ?)")
+                .run("session", "round", "{}", "{}", JSON.stringify({state: {logicalRound: {id: "round"}}}), null, 0);
+            raw.close();
+
+            store = await SqliteExternalRoundStore.open(database, wallet);
+            await expect(store.readSession("session")).rejects.toBeInstanceOf(SessionStateCorruptError);
+            await expect(store.lookupRound("session", "round")).rejects.toBeInstanceOf(SessionStateCorruptError);
+            await store.close();
+        } finally {
+            wallet.close();
+            fs.rmSync(directory, {recursive: true, force: true});
+        }
+    });
 });

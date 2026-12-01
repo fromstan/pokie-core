@@ -10,6 +10,7 @@ import {validatePersistedSession} from "../../runtime/validatePersistedSession.j
 import {validateRetryResult} from "../../runtime/internal/validateRecoveryData.js";
 import {RuntimeCommandError} from "../../runtime/RuntimeCommandError.js";
 import {SessionStateCorruptError} from "../session/FileSessionRepository.js";
+import {assertValidSessionState} from "../session/internal/validateStoredSessionState.js";
 import type {PokieSessionState} from "../session/PokieSessionState.js";
 import type {VersionedSessionState} from "../session/VersionedSessionRepository.js";
 import type {SpinCommandResult} from "../spin/SpinCommandResult.js";
@@ -340,22 +341,34 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
         const row = this.row(sessionId, requestId);
         if (!row || row.result === null) return undefined;
         const result = decodeExternal<SpinCommandResult>(sessionId, row.result);
+        this.assertResult(sessionId, requestId, result);
+        return result;
+    }
+    private latestRound(sessionId: string, roundId: string): SpinCommandResult | undefined {
+        const row = this.database.prepare("SELECT request_id, result FROM external_requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
+        if (!row?.result) return undefined;
+        const result = decodeExternal<SpinCommandResult>(sessionId, row.result);
+        this.assertResult(sessionId, String(row.request_id), result);
+        return result;
+    }
+    private assertResult(sessionId: string, requestId: string, result: SpinCommandResult): void {
         if (!result || result.sessionId !== sessionId) throw new SessionStateCorruptError(sessionId, "Corrupt retained external response identity.");
         if (result.status === "played" && (result.requestId !== requestId || !Number.isSafeInteger(result.version) || result.version! < 2 ||
             !result.state || !result.previousState || result.state.credits !== result.credits || result.state.win !== result.win ||
             ![result.credits, result.win, result.stake].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))) throw new SessionStateCorruptError(sessionId, "Corrupt retained external accounting result.");
-        return result;
-    }
-    private latestRound(sessionId: string, roundId: string): SpinCommandResult | undefined {
-        const row = this.database.prepare("SELECT result FROM external_requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
-        return row?.result ? decodeExternal<SpinCommandResult>(sessionId, row.result) : undefined;
     }
     private read(sessionId: string): VersionedSessionState | undefined {
         const row = this.database.prepare("SELECT state, version FROM external_sessions WHERE id=?").get(sessionId);
         if (!row) return undefined;
         const version = Number(row.version);
         if (!Number.isSafeInteger(version) || version < 1) throw new SessionStateCorruptError(sessionId, "Corrupt external session revision.");
-        return {state: decodeExternal<PokieSessionState>(sessionId, row.state), version};
+        const state = decodeExternal<PokieSessionState>(sessionId, row.state);
+        try {
+            assertValidSessionState(state);
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
+        return {state, version};
     }
     private assertOwner(sessionId: string, requestId: string, owner: string): void {
         const row = this.row(sessionId, requestId);
