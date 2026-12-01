@@ -504,3 +504,41 @@ describe("StakeEngineExporter", () => {
         expect(fs.readdirSync(externalDir)).toEqual([]);
     });
 });
+
+describe("StakeEngineExporter exact captured source validation", () => {
+    let tmpRoot: string;
+    let outDir: string;
+
+    beforeEach(() => {
+        tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-stakeengine-exact-"));
+        outDir = path.join(tmpRoot, "out");
+    });
+
+    afterEach(() => {
+        fs.rmSync(tmpRoot, {recursive: true, force: true});
+    });
+
+    it("rejects a missing or non-JSON index with a descriptive error and no publication", async () => {
+        const exporter = new StakeEngineExporter<string>("1.3.0");
+
+        await expect(exporter.exportExactSourceToDirectory({files: {}}, outDir))
+            .rejects.toThrow(/index\.json is missing or not valid JSON/);
+        expect(fs.existsSync(outDir)).toBe(false);
+
+        await expect(exporter.exportExactSourceToDirectory({files: {"index.json": Buffer.from("{bad").toString("base64")}}, outDir))
+            .rejects.toThrow(/index\.json is missing or not valid JSON/);
+        expect(fs.existsSync(outDir)).toBe(false);
+    });
+
+    it("rejects a JSON-null index and a non-object mode entry without publishing", async () => {
+        const exporter = new StakeEngineExporter<string>("1.3.0");
+
+        await expect(exporter.exportExactSourceToDirectory({files: {"index.json": Buffer.from("null").toString("base64")}}, outDir))
+            .rejects.toThrow(/must contain a modes array/);
+        expect(fs.existsSync(outDir)).toBe(false);
+
+        await expect(exporter.exportExactSourceToDirectory({files: {"index.json": Buffer.from(JSON.stringify({modes: [null]})).toString("base64")}}, outDir))
+            .rejects.toThrow(/mode at position 0 must be a JSON object/);
+        expect(fs.existsSync(outDir)).toBe(false);
+    });
+});

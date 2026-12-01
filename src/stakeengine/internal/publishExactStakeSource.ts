@@ -19,7 +19,21 @@ export function validateExactStakeSource(source: StakeEngineExactSource): void {
     for (const name of Object.keys(source.files)) {
         if (!(/^[A-Za-z0-9_.-]+$/).test(name) || name === "." || name === "..") throw new Error(`Unsafe Stake payload filename: ${name}`);
     }
-    const index = JSON.parse(Buffer.from(source.files["index.json"] ?? "", "base64").toString("utf8")) as {modes: {name: string; cost: number; events: string; weights: string}[]};
+    let rawIndex: unknown;
+    try {
+        rawIndex = JSON.parse(Buffer.from(source.files["index.json"] ?? "", "base64").toString("utf8"));
+    } catch (error) {
+        throw new Error(`Exact Stake payload index.json is missing or not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (typeof rawIndex !== "object" || rawIndex === null || Array.isArray(rawIndex) || !Array.isArray((rawIndex as {modes?: unknown}).modes)) {
+        throw new Error("Exact Stake payload index.json must contain a modes array.");
+    }
+    const index = rawIndex as {modes: {name: string; cost: number; events: string; weights: string}[]};
+    for (const [position, mode] of index.modes.entries()) {
+        if (typeof mode !== "object" || mode === null || Array.isArray(mode)) {
+            throw new Error(`Exact Stake payload index.json mode at position ${position} must be a JSON object.`);
+        }
+    }
     const file = <T>(name: string, parse: (bytes: Buffer) => T): StakeEngineStandaloneFileResult<T> => {
         if (source.files[name] === undefined) return {status: "missing"};
         try {
