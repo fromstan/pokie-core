@@ -38,6 +38,13 @@ describe("OutcomeLibraryFolderReader", () => {
         expect(index.libraryHash).toBe(manifest.modes[0].libraryHash);
     });
 
+    it("refuses a mode name that could resolve outside the bundle directory", async () => {
+        const reader = new OutcomeLibraryFolderReader();
+
+        await expect(reader.readModeIndex(outDir, "../../../escape")).rejects.toThrow(/Invalid outcome-library mode name/);
+        await expect(reader.readLibrary(outDir, "../escape")).rejects.toThrow(/Invalid outcome-library mode name/);
+    });
+
     it("iterateModeOutcomes streams every outcome, in canonical id order, without ever holding more than one at a time", async () => {
         const reader = new OutcomeLibraryFolderReader();
         const seen: string[] = [];

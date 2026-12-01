@@ -34,6 +34,10 @@ describe("OutcomeLibraryFolderOutcomeSource", () => {
         fs.rmSync(outDir, {recursive: true, force: true});
     });
 
+    it("refuses an unsafe mode name before any filesystem access", () => {
+        expect(() => new OutcomeLibraryFolderOutcomeSource(outDir, "../../../escape")).toThrow(/Invalid outcome-library mode name/);
+    });
+
     it("reuses a parsed mode index across draws and observes an atomic index replacement", async () => {
         const reader = new CountingReader();
         const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base", reader);

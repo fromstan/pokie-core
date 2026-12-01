@@ -34,6 +34,7 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
     private cachedIndex?: CachedModeIndex;
 
     constructor(libraryDir: string, modeName: string, reader: OutcomeLibraryFolderReading<T> = new OutcomeLibraryFolderReader<T>()) {
+        if (!(/^[A-Za-z0-9_-]+$/).test(modeName)) throw new Error(`Invalid outcome-library mode name: ${JSON.stringify(modeName)}.`);
         this.libraryDir = libraryDir;
         this.modeName = modeName;
         this.reader = reader;

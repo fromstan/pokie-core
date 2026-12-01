@@ -36,6 +36,7 @@ export class OutcomeLibraryFolderReader<T extends string | number = string> impl
     }
 
     public async readModeIndex(libraryDir: string, modeName: string): Promise<OutcomeLibraryFolderModeIndex> {
+        if (!(/^[A-Za-z0-9_-]+$/).test(modeName)) throw new OutcomeLibraryFolderInvariantError(`Invalid outcome-library mode name: ${JSON.stringify(modeName)}.`);
         const raw = await fs.promises.readFile(path.join(libraryDir, `index_${modeName}.json`), "utf-8");
         return JSON.parse(raw) as OutcomeLibraryFolderModeIndex;
     }
