@@ -39,12 +39,12 @@ implements SymbolsCombinationDescribing<T> {
     }
 
     public fromMatrix(value: T[][], transposed = false): this {
-        this.combination = JSON.parse(JSON.stringify(transposed ? this.transposeArray(value) : value));
+        this.combination = cloneMatrix(transposed ? this.transposeArray(value) : value);
         return this;
     }
 
     public toMatrix(transposed = false): T[][] {
-        return JSON.parse(JSON.stringify(transposed ? this.transposeArray(this.combination) : this.combination));
+        return cloneMatrix(transposed ? this.transposeArray(this.combination) : this.combination);
     }
 
     private transposeArray(source: T[][]): T[][] {
@@ -61,4 +61,11 @@ implements SymbolsCombinationDescribing<T> {
         }
         return r;
     }
+}
+
+// A plain per-row copy, not JSON: T explicitly permits symbol ids, and JSON.stringify silently turns
+// a real Symbol (or any non-JSON value) into null, which used to corrupt every generated screen
+// before it ever reached win evaluation.
+function cloneMatrix<T>(matrix: readonly (readonly T[])[]): T[][] {
+    return Array.from(matrix, (reel) => Array.from(reel));
 }
