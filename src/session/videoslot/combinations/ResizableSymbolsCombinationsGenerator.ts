@@ -26,6 +26,7 @@ implements SymbolsCombinationsGenerating<T> {
         rng: RandomNumberGenerating = new PseudorandomNumberGenerator(),
     ) {
         this.config = config;
+        this.validateHeights(initialReelsHeights);
         this.reelsHeights = [...initialReelsHeights];
         this.rng = rng;
     }
@@ -53,7 +54,15 @@ implements SymbolsCombinationsGenerating<T> {
     }
 
     public setReelsHeights(reelsHeights: number[]): void {
+        this.validateHeights(reelsHeights);
         this.reelsHeights = [...reelsHeights];
+    }
+
+    private validateHeights(reelsHeights: number[]): void {
+        if (!Array.isArray(reelsHeights) || reelsHeights.length !== this.config.getReelsNumber() ||
+            reelsHeights.some(height => !Number.isSafeInteger(height) || height < 1)) {
+            throw new Error(`Resizable reel heights must be ${this.config.getReelsNumber()} positive safe integers.`);
+        }
     }
 
     private getRandomReelSymbols(reelId: number): {symbols: T[]; position: number} {
