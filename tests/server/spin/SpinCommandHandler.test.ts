@@ -1,4 +1,5 @@
 import {InMemorySpinOperationLog} from "../../../src/server/spin/InMemorySpinOperationLog.js";
+import {SessionStateCorruptError} from "../../../src/server/session/FileSessionRepository.js";
 import {resolveGameSessionIdentity} from "../../../src/runtime/GameSessionIdentity.js";
 import {FRACTIONAL_BET_STAKES, fractionalBetSession} from "../../fixtures/math/FractionalBetFixture.js";
 import {validatePlaySpinRequest} from "../../testUtils/validatePlaySpinRequest.js";
@@ -416,6 +417,40 @@ describe("SpinCommandHandler", () => {
         expect(result).toMatchObject({status: "played", sessionId: "session-1", win: 0, credits: 995});
         await expect(wallet.getBalance("session-1")).resolves.toBe(995);
         await expect(sessionRepository.load("session-1")).resolves.toMatchObject({bet: 5, win: 0});
+    });
+
+    it("reports a corrupt operation record as corrupt-state for execute()", async () => {
+        const sessionRepository = new InMemorySessionRepository();
+        const wallet = new InMemoryWallet();
+        const operationLog: SpinOperationLog = {
+            load: () => Promise.reject(new SessionStateCorruptError("session-1", "bad operation record")),
+            record: () => Promise.resolve(),
+            delete: () => Promise.resolve(),
+            listIncomplete: () => Promise.resolve([]),
+        };
+        const handler = new SpinCommandHandler(createFakeGame(), sessionRepository, wallet, undefined, operationLog);
+        await createSpinnableSession(sessionRepository, wallet, "session-1", 1000);
+
+        await expect(handler.execute({kind: "spin", sessionId: "session-1", requestId: "request"})).resolves.toMatchObject({
+            status: "corrupt-state",
+            sessionId: "session-1",
+        });
+        await expect(wallet.getBalance("session-1")).resolves.toBe(1000);
+    });
+
+    it("reports a corrupt cached result as corrupt-state for execute()", async () => {
+        const sessionRepository = new InMemorySessionRepository();
+        const wallet = new InMemoryWallet();
+        const idempotency = new InMemoryIdempotencyRepository<SpinCommandResult>();
+        jest.spyOn(idempotency, "load").mockRejectedValue(new SessionStateCorruptError("session-1", "bad cached result"));
+        const handler = new SpinCommandHandler(createFakeGame(), sessionRepository, wallet, idempotency);
+        await createSpinnableSession(sessionRepository, wallet, "session-1", 1000);
+
+        await expect(handler.execute({kind: "spin", sessionId: "session-1", requestId: "request"})).resolves.toMatchObject({
+            status: "corrupt-state",
+            sessionId: "session-1",
+        });
+        await expect(wallet.getBalance("session-1")).resolves.toBe(1000);
     });
 
     it("includes previousState (the state right before this spin) on a played result", async () => {
