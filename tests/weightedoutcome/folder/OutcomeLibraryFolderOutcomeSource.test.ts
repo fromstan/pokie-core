@@ -47,6 +47,22 @@ describe("OutcomeLibraryFolderOutcomeSource", () => {
             .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
     });
 
+    it("turns a missing outcomes file into a source conflict", async () => {
+        const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base");
+        fs.rmSync(path.join(outDir, "outcomes_base.jsonl"));
+
+        await expect(source.drawOutcome(new SeededWeightedOutcomeRandomSource("missing")))
+            .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
+    });
+
+    it("turns a corrupt mode index into a source conflict", async () => {
+        const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base");
+        fs.writeFileSync(path.join(outDir, "index_base.json"), "{bad");
+
+        await expect(source.drawOutcome(new SeededWeightedOutcomeRandomSource("index")))
+            .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
+    });
+
     it("reuses a parsed mode index across draws and observes an atomic index replacement", async () => {
         const reader = new CountingReader();
         const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base", reader);

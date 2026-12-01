@@ -57,7 +57,14 @@ export function readAndVerifyOutcomeAtByteRange<T extends string | number = stri
     outcomesFilePath: string,
     entry: OutcomeLibraryFolderIndexEntry,
 ): WeightedOutcome<T> {
-    const fd = fs.openSync(outcomesFilePath, "r");
+    let fd: number;
+    try {
+        fd = fs.openSync(outcomesFilePath, "r");
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": outcome "${entry.id}"'s outcomes file could not be opened (${error instanceof Error ? error.message : String(error)}) — the bundle has changed since its index was read.`,
+        );
+    }
     try {
         return readAndVerifyOutcomeAtByteRangeFromFileDescriptor<T>(modeName, fd, entry);
     } finally {
@@ -76,7 +83,13 @@ export function readAndVerifyOutcomeAtByteRangeFromFileDescriptor<T extends stri
     entry: OutcomeLibraryFolderIndexEntry,
 ): WeightedOutcome<T> {
     const buffer = Buffer.alloc(entry.byteLength);
-    fs.readSync(fileDescriptor, buffer, 0, entry.byteLength, entry.byteOffset);
+    try {
+        fs.readSync(fileDescriptor, buffer, 0, entry.byteLength, entry.byteOffset);
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": outcome "${entry.id}"'s byte range could not be read (${error instanceof Error ? error.message : String(error)}).`,
+        );
+    }
     let value: unknown;
     try {
         value = JSON.parse(buffer.toString("utf-8"));

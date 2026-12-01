@@ -71,13 +71,28 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
     // cheap check, and the per-outcome recordHash verification above still catches a changed record.
     private async readModeIndexCached(): Promise<import("./OutcomeLibraryFolderModeIndex.js").OutcomeLibraryFolderModeIndex> {
         const indexPath = path.join(this.libraryDir, `index_${this.modeName}.json`);
-        const stat = await fs.promises.stat(indexPath, {bigint: true});
+        let stat;
+        try {
+            stat = await fs.promises.stat(indexPath, {bigint: true});
+        } catch (error) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}": its index could not be read (${error instanceof Error ? error.message : String(error)}); the bundle has changed since this session began.`,
+            );
+        }
         const cached = this.cachedIndex;
         if (cached !== undefined && cached.device === stat.dev && cached.inode === stat.ino &&
             cached.size === stat.size && cached.mtimeNs === stat.mtimeNs) {
             return cached.index;
         }
-        const index = await this.reader.readModeIndex(this.libraryDir, this.modeName);
+        let index;
+        try {
+            index = await this.reader.readModeIndex(this.libraryDir, this.modeName);
+        } catch (error) {
+            if (error instanceof PreGeneratedOutcomeSourceConflictError) throw error;
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}": its index is invalid (${error instanceof Error ? error.message : String(error)}); the bundle has changed since this session began.`,
+            );
+        }
         this.cachedIndex = {device: stat.dev, inode: stat.ino, size: stat.size, mtimeNs: stat.mtimeNs, index};
         return index;
     }
