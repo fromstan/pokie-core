@@ -63,8 +63,8 @@ import {StudioAdvancedValidationWorker} from "./validation/StudioAdvancedValidat
 import {compareMathDefinitions} from "../../src/diff/MathDefinitionSourceReader.js";
 import type {MathDefinitionDiff} from "../../src/diff/MathDefinitionDiff.js";
 
-import {deriveDeterministicSeed} from "../../src/pregenerated/internal/deriveDeterministicSeed.js";
-import {projectRevision} from "../../src/optimization/internal/optimizationData.js";
+import {deriveDeterministicSeed} from "../../src/pregenerated/deriveDeterministicSeed.js";
+import {projectRevision} from "../../src/optimization/optimizationData.js";
 import crypto from "crypto";
 import fs from "fs";
 import http, {IncomingMessage, ServerResponse} from "http";

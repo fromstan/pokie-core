@@ -26,7 +26,7 @@ import type {PreGeneratedSessionRepository} from "./pregenerated/PreGeneratedSes
 import type {PreGeneratedSessionResponse} from "./pregenerated/PreGeneratedSessionResponse.js";
 import {PreGeneratedSpinCommandHandler} from "./pregenerated/PreGeneratedSpinCommandHandler.js";
 import type {PreGeneratedSpinCommandHandling} from "./pregenerated/PreGeneratedSpinCommandHandling.js";
-import {captureCoordinatePublicPayload} from "./session/internal/captureCoordinatePublicPayload.js";
+import {captureCoordinatePublicPayload} from "./session/captureCoordinatePublicPayload.js";
 import {captureInitialPokieSessionState} from "./session/captureInitialPokieSessionState.js";
 import {InMemorySessionRepository} from "./session/InMemorySessionRepository.js";
 import {isVersionedSessionRepository} from "./session/isVersionedSessionRepository.js";

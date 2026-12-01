@@ -78,7 +78,7 @@ it("preserves the installed host closure for unchanged external games", async ()
     try {
         fs.mkdirSync(runtimeTemporaryRoot);
         emit("gamepackage/loadPokieGame.ts");
-        emit("optimization/internal/optimizationData.ts");
+        emit("optimization/optimizationData.ts");
         fs.mkdirSync(path.join(runtimeTree, "gamepackage", "internal"), {recursive: true});
         fs.copyFileSync(path.resolve("src/gamepackage/internal/runtimeLocation.mjs"), path.join(runtimeTree, "gamepackage", "internal", "runtimeLocation.mjs"));
         const manifest = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8"));
@@ -125,9 +125,9 @@ it("preserves the installed host closure for unchanged external games", async ()
         fs.writeFileSync(path.join(runtimeTree, "index.js"), `import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 const require = createRequire(import.meta.url);
-export * from './gamepackage/loadPokieGame.js';
-export * from './gamepackage/resolvePokieGameEntryModule.js';
-export * from './optimization/internal/optimizationData.js';
+export * from "./gamepackage/loadPokieGame.js";
+export * from "./gamepackage/resolvePokieGameEntryModule.js";
+export * from "./optimization/optimizationData.js";
 const {Workbook} = require('@xlvane/exceljs'), {Command} = require('commander'), behavior = require('host-behavior');
 export const hostProbe = () => [typeof new Workbook().addWorksheet, typeof new Command().parse, behavior];
 export const hostPaths = () => [fileURLToPath(import.meta.url), require.resolve('@xlvane/exceljs'), require.resolve('commander'), require.resolve('host-behavior')];`);

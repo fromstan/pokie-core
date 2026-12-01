@@ -26,18 +26,6 @@
                 "types": "./dist/esm/wasm/browser.d.ts",
                 "default": "./dist/esm/wasm/browser.js"
             }
-        },
-        "./studio": {
-            "import": {
-                "types": "./dist/esm/studio.d.ts",
-                "default": "./dist/esm/studio.js"
-            }
-        },
-        "./studio-client": {
-            "import": {
-                "types": "./dist/esm/studio-client.d.ts",
-                "default": "./dist/esm/studio-client.js"
-            }
         }
     },
     "main": "./dist/esm/index.js",

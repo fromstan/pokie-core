@@ -1,5 +1,5 @@
-import {projectRevision} from "../../../src/optimization/internal/optimizationData.js";
-import {releaseSimulationGame} from "../../../src/simulation/parallel/internal/releaseSimulationGame.js";
+import {projectRevision} from "../../../src/optimization/optimizationData.js";
+import {releaseSimulationGame} from "../../../src/simulation/releaseSimulationGame.js";
 import {collectPokieWasmSimulation} from "../../../src/wasm/PokieWasmCommands.js";
 import {recordAnalyticsObservation} from "../../../src/simulation/recordAnalyticsObservation.js";
 import {
@@ -34,7 +34,7 @@ import {
     RuntimePackageResolving,
 } from "@fromstan/pokie-core";
 import crypto from "crypto";
-import {deriveDeterministicSeed} from "../../../src/pregenerated/internal/deriveDeterministicSeed.js";
+import {deriveDeterministicSeed} from "../../../src/pregenerated/deriveDeterministicSeed.js";
 import {canonicalStudioProjectIdentity} from "../jobs/canonicalStudioProjectIdentity.js";
 
 import {InMemoryStudioSimulationRepository} from "./InMemoryStudioSimulationRepository.js";

@@ -1,5 +1,5 @@
-import {ScreenProjection} from "../../../session/videoslot/coordinates/ScreenProjection.js";
-import type {PokieSessionState} from "../PokieSessionState.js";
+import {ScreenProjection} from "../../session/videoslot/coordinates/ScreenProjection.js";
+import type {PokieSessionState} from "./PokieSessionState.js";
 
 /** Built-in and custom serializers must agree with the declared viewport before publication. */
 export function captureCoordinatePublicPayload(state: PokieSessionState, payload: object): Record<string, unknown> {

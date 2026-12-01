@@ -1,4 +1,4 @@
-import {captureCoordinatePublicPayload} from "./internal/captureCoordinatePublicPayload.js";
+import {captureCoordinatePublicPayload} from "./captureCoordinatePublicPayload.js";
 import {cloneSessionData} from "../../runtime/internal/cloneSessionData.js";
 import type {PokieGame} from "../../gamepackage/PokieGame.js";
 import {resolveGameSessionIdentity} from "../../runtime/GameSessionIdentity.js";

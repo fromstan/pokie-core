@@ -2,7 +2,7 @@ import {parseCertificationJson} from "./parseCertificationJson.js";
 import {CERTIFICATION_PREPARATION_NOTICE, CERTIFICATION_METRIC_SEMANTICS, type CertificationPack} from "../CertificationPack.js";
 import type {CertificationPackIndex} from "../CertificationPackIndex.js";
 import {validateAuditRoundRecording} from "../../replay/AuditRoundReplay.js";
-import {validatePackReport, packHash} from "./acquireCertificationPack.js";
+import {validatePackReport, packHash} from "../acquireCertificationPack.js";
 import {sha256OfBytes} from "./sha256OfBytes.js";
 
 function closed(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {

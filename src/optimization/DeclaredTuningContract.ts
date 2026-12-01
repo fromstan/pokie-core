@@ -6,7 +6,7 @@ import {readWasmComponentInfo} from "../project/readWasmComponentInfo.js";
 import {ProjectTargetResolver} from "../project/ProjectTargetResolver.js";
 import type {GameBlueprint} from "../generated/GameBlueprint.js";
 import type {PokieWasmComponentInfo} from "../project/wasm/PokieWasmComponentInfo.js";
-import {digest, inventory, paytablePaths, readJson} from "./internal/optimizationData.js";
+import {digest, inventory, paytablePaths, readJson} from "./optimizationData.js";
 
 /** Package authors explicitly opt in; a descriptor or executable capability alone is insufficient. */
 export type DeclaredPackageTuningContract = {

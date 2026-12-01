@@ -1,6 +1,6 @@
 import path from "path";
-import {certificationSourceHash, packHash} from "../../../src/certification/internal/acquireCertificationPack.js";
-import {resolveSafeCertificationPackFilePath} from "../../../src/certification/internal/resolveSafeCertificationPackFilePath.js";
+import {certificationSourceHash, packHash} from "../../../src/certification/acquireCertificationPack.js";
+import {resolveSafeCertificationPackFilePath} from "../../../src/certification/resolveSafeCertificationPackFilePath.js";
 import {
     CERTIFICATION_PREPARATION_NOTICE,
     CertificationPackVerifier,

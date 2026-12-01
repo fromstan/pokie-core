@@ -11,9 +11,9 @@ import {
     OptimizationInputError,
     validateOptimizationRequest,
 } from "../../../src/optimization/validateOptimizationRequest.js";
-import {digest, jsonHash, projectRevision} from "../../../src/optimization/internal/optimizationData.js";
-import {applyAuthoredFiles} from "../../../src/optimization/internal/applyAuthoredFiles.js";
-import {writeOptimizationBackup, type OptimizationBackup} from "../../../src/optimization/internal/optimizationBackup.js";
+import {digest, jsonHash, projectRevision} from "../../../src/optimization/optimizationData.js";
+import {applyAuthoredFiles} from "../../../src/optimization/applyAuthoredFiles.js";
+import {writeOptimizationBackup, type OptimizationBackup} from "../../../src/optimization/optimizationBackup.js";
 import {ProjectTargetResolver} from "../../../src/project/ProjectTargetResolver.js";
 import {randomUUID} from "crypto";
 import fs from "fs";

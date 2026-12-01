@@ -1,5 +1,5 @@
 import {preflightConstraints, targetsMatch} from "./internal/optimizationPreflight.js";
-import {applyAuthoredFiles} from "./internal/applyAuthoredFiles.js";
+import {applyAuthoredFiles} from "./applyAuthoredFiles.js";
 import {MathDefinitionSourceReader} from "../diff/MathDefinitionSourceReader.js";
 import {MathDefinitionDiffer} from "../diff/MathDefinitionDiffer.js";
 import {loadPokieGameRuntime} from "../gamepackage/loadPokieGame.js";
@@ -52,7 +52,7 @@ import {
     projectRevision,
     put,
     sourceInventory,
-} from "./internal/optimizationData.js";
+} from "./optimizationData.js";
 
 function hasAuthoredFeatures(model: unknown): boolean {
     const mechanics = (model as {mechanics?: Record<string, unknown>} | undefined)?.mechanics;

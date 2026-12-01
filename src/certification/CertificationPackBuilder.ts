@@ -1,6 +1,6 @@
-import {resolveSafeCertificationPackFilePath} from "./internal/resolveSafeCertificationPackFilePath.js";
+import {resolveSafeCertificationPackFilePath} from "./resolveSafeCertificationPackFilePath.js";
 import {parseCertificationJson} from "./internal/parseCertificationJson.js";
-import {acquireCertificationPack, certificationSourceHash, packHash} from "./internal/acquireCertificationPack.js";
+import {acquireCertificationPack, certificationSourceHash, packHash} from "./acquireCertificationPack.js";
 import {CertificationPackRenderer, DEFAULT_CERTIFICATION_PACK_TEMPLATE, validateCertificationPackTemplate} from "./CertificationPackRenderer.js";
 import {certificationPackFileName, validateCertificationPackInputs, validateCertificationPackOutput, type CertificationPackTemplate, type CertificationPackFormat, type CertificationPack} from "./CertificationPack.js";
 import crypto from "crypto";

@@ -12,8 +12,6 @@ const excludedFiles = new Set([
     "client/player/index.ts",
     "client/player/renderPlayer.ts",
     "client/player/videoSlotRoundView.ts",
-    "studio-client.ts",
-    "studio.ts",
 ]);
 
 function scanDirectory(directory) {

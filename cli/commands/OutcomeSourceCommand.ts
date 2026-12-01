@@ -19,7 +19,7 @@ import {
     UnsupportedProjectOperationError,
 } from "@fromstan/pokie-core";
 import fs from "fs";
-import {deriveDeterministicSeed} from "../../src/pregenerated/internal/deriveDeterministicSeed.js";
+import {deriveDeterministicSeed} from "../../src/pregenerated/deriveDeterministicSeed.js";
 import {CliCommandHandling} from "../CliCommandHandling.js";
 
 import {resolveDeclaredOutcomeLibraryMode} from "./internal/assertDeclaredOutcomeLibraryMode.js";

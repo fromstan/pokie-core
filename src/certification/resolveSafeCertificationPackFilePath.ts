@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {resolveSafeStakeEngineFilePath} from "../../stakeengine/internal/resolveSafeStakeEngineFilePath.js";
+import {resolveSafeStakeEngineFilePath} from "../stakeengine/internal/resolveSafeStakeEngineFilePath.js";
 
 /** Closed basename inventory plus physical containment. A symlink is never an evidence attachment. */
 export function resolveSafeCertificationPackFilePath(directory: string, file: string): string | undefined {
