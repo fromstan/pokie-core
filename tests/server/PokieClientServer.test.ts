@@ -58,6 +58,25 @@ describe("PokieClientServer", () => {
         expect(status).toBe(404);
     });
 
+    it("returns 500 instead of crashing when an existing asset cannot be read", async () => {
+        const spy = jest.spyOn(fs, "readFileSync").mockImplementation(() => {
+            const error = new Error("permission denied") as NodeJS.ErrnoException;
+            error.code = "EACCES";
+            throw error;
+        });
+        try {
+            const {status, body} = await get(`${baseUrl}/index.html`);
+            expect(status).toBe(500);
+            expect(JSON.parse(body)).toEqual({error: "Could not read static file: index.html."});
+
+            // The server itself is still alive and able to answer a request that does not read a file.
+            const config = await get(`${baseUrl}/config`);
+            expect(config.status).toBe(200);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
     it("answers a malformed percent escape with 400 and keeps serving the player UI", async () => {
         const response = await fetch(`${baseUrl}/%E0%A4%A`);
 

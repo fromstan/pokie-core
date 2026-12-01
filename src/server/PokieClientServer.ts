@@ -123,9 +123,24 @@ export class PokieClientServer implements PokieClientServerHandling {
     }
 
     private sendFile(res: ServerResponse, filePath: string): void {
+        let contents: Buffer;
+        try {
+            contents = fs.readFileSync(filePath);
+        } catch (error) {
+            // The file existed during resolveStaticFilePath(), but a rebuild/deletion/permission
+            // change can still make the actual read fail. An uncaught throw here would take down the
+            // whole player server for every session, so report an HTTP failure instead.
+            const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
+            this.sendJson(res, missing ? 404 : 500, {
+                error: missing
+                    ? `Not found: ${path.basename(filePath)}`
+                    : `Could not read static file: ${path.basename(filePath)}.`,
+            });
+            return;
+        }
         const contentType = CONTENT_TYPES[path.extname(filePath)] ?? "application/octet-stream";
         res.writeHead(200, {"Content-Type": contentType});
-        res.end(fs.readFileSync(filePath));
+        res.end(contents);
     }
 
     private sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
