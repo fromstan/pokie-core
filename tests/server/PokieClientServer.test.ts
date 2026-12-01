@@ -1,5 +1,6 @@
 import {PokieClientServer} from "@fromstan/pokie-core";
 import fs from "fs";
+import http from "http";
 import os from "os";
 import path from "path";
 
@@ -94,6 +95,26 @@ describe("PokieClientServer", () => {
 
         expect(response.status).toBe(400);
         expect(await response.json()).toEqual({error: "Malformed URL encoding in request path."});
+        const after = await get(`${baseUrl}/`);
+        expect(after.status).toBe(200);
+        expect(after.body).toBe("<html>preview</html>");
+    });
+
+    it("answers an unparseable request target with 400 and keeps serving the player UI", async () => {
+        const response = await new Promise<{status: number; body: string}>((resolve, reject) => {
+            const request = http.request(new URL(baseUrl), {path: "http://[", method: "GET"}, res => {
+                let body = "";
+                res.on("data", chunk => {
+                    body += chunk;
+                });
+                res.on("end", () => resolve({status: res.statusCode ?? 0, body}));
+            });
+            request.on("error", reject);
+            request.end();
+        });
+
+        expect(response.status).toBe(400);
+        expect(JSON.parse(response.body)).toEqual({error: "Malformed request URL."});
         const after = await get(`${baseUrl}/`);
         expect(after.status).toBe(200);
         expect(after.body).toBe("<html>preview</html>");

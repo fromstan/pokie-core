@@ -73,7 +73,15 @@ export class PokieClientServer implements PokieClientServerHandling {
     }
 
     private handleRequest(req: IncomingMessage, res: ServerResponse): void {
-        const url = new URL(req.url ?? "/", "http://localhost");
+        let url: URL;
+        try {
+            url = new URL(req.url ?? "/", "http://localhost");
+        } catch {
+            // An absolute-form request target such as "http://[" is caller input. An uncaught
+            // TypeError here would terminate the whole player server for every session.
+            this.sendJson(res, 400, {error: "Malformed request URL."});
+            return;
+        }
 
         if (req.method === "GET" && url.pathname === "/config") {
             this.sendJson(res, 200, {apiBaseUrl: `http://${this.apiAddress.host}:${this.apiAddress.port}`});
