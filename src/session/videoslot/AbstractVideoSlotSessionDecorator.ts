@@ -1,4 +1,5 @@
 import type {StakeAmountDetermining} from "../StakeAmountDetermining.js";
+import type {LastStakeAmountDetermining} from "../LastStakeAmountDetermining.js";
 import {getSessionCompositionError, resolveSessionStateSchema, type SessionStateSchema} from "../SessionStateRestoring.js";
 import type {ReelSequenceSelection, ReelSequenceStatistics} from "./combinations/WeightedSequenceVariant.js";
 import type {ScreenGeometry} from "./coordinates/ScreenGeometry.js";
@@ -19,9 +20,10 @@ import type {WinningScatterDescribing} from "./WinningScatterDescribing.js";
 // change a handful of its methods (e.g. VideoSlotWithFreeGamesSession overriding play()).
 // It also composes synchronous rollback boundaries; persistence certification remains separate.
 export abstract class AbstractVideoSlotSessionDecorator<T extends string | number | symbol = string>
-implements VideoSlotSessionHandling<T> {
+implements VideoSlotSessionHandling<T>, LastStakeAmountDetermining {
     protected stepResultValid = true;
     protected readonly baseSession: VideoSlotSessionHandling<T>;
+    private lastPlayedStakeAmount: number | undefined;
 
     constructor(baseSession: VideoSlotSessionHandling<T>) {
         this.baseSession = baseSession;
@@ -60,6 +62,17 @@ implements VideoSlotSessionHandling<T> {
 
     public hasPendingLogicalRound(): boolean {
         return (this.baseSession as {hasPendingLogicalRound?: () => boolean}).hasPendingLogicalRound?.() ?? false;
+    }
+
+    // What the round that just finished was actually charged. Before this decorator has played a
+    // round it defers to whatever the wrapped session reports, so an outer decorator never invents
+    // a stake the inner one would not have charged.
+    public getLastStakeAmount(): number {
+        if (this.lastPlayedStakeAmount !== undefined) return this.lastPlayedStakeAmount;
+        const base = this.baseSession as Partial<LastStakeAmountDetermining>;
+        if (typeof base.getLastStakeAmount === "function") return base.getLastStakeAmount();
+        const self = this as Partial<StakeAmountDetermining>;
+        return typeof self.getStakeAmount === "function" ? self.getStakeAmount() : this.getBet();
     }
 
     public getConfiguredScreenGeometry(): ScreenGeometry | undefined {
@@ -210,9 +223,12 @@ implements VideoSlotSessionHandling<T> {
             this.stepResultValid = true;
             const credits = this.getCreditsAmount();
             const payoutProvider = (this as VideoSlotSessionHandling<T>).getPayoutAmount;
-            const stake = payoutProvider ? (this as Partial<StakeAmountDetermining>).getStakeAmount?.() ?? this.getBet() : 0;
+            const stakeDetermining = (this as Partial<StakeAmountDetermining>).getStakeAmount;
+            const chargedStake = typeof stakeDetermining === "function" ? Reflect.apply(stakeDetermining, this, []) : this.getBet();
+            const stake = payoutProvider ? chargedStake : 0;
             if (action() === false) this.stepResultValid = resultValid;
             else {
+                this.lastPlayedStakeAmount = chargedStake;
                 const payout: number | undefined = payoutProvider ? Reflect.apply(payoutProvider, this, []) : undefined;
                 // Only an explicit, composition-aware payout contract may canonicalize credits.
                 // Undefined leaves successful extension accounting exactly as executed.

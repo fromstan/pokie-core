@@ -96,8 +96,10 @@ function buildRoundRecordFromSession<T = string>(
 Every number in a `RoundRecord` is read straight off state the win evaluation pipeline (or the session) already
 computed — `totalWin`/`wins` come from `WinEvaluationResult.getTotalWin()`/`getWinComponents()`, `stake` (when not
 given explicitly) comes from the same `determineStakeAmount` this library already uses for wallet debiting (see
-[Game Session & Configuration](game-session.md) and `StakeAmountDetermining`). Nothing here re-derives a win or a
-charge amount independently.
+[Game Session & Configuration](game-session.md) and `StakeAmountDetermining`). A session that implements
+`LastStakeAmountDetermining` reports the stake the round that just finished was actually charged, so a paid spin
+that triggers free games records its paid bet instead of the `0` the free spins that follow will charge. Nothing
+here re-derives a win or a charge amount independently.
 
 Both builders fail fast with a **`RoundRecordBuildError`** (`getCode()`/`message`) — before any `RoundRecord`
 is ever returned — on: an empty `steps` list, an invalid `roundId`/`betMode`/`stake`/`schemaVersion`, an invalid
