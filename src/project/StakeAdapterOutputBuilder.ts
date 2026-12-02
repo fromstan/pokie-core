@@ -172,6 +172,24 @@ export class StakeAdapterOutputBuilder implements BuildOutputBuilder {
         return Promise.all(
             manifest.modes.map(async (entry) => {
                 const library = await reader.readLibrary(sourcePath, entry.modeName);
+                const firstOutcome = library.outcomes[0];
+                if (firstOutcome === undefined) throw new Error(`mode "${entry.modeName}": the source bundle has no outcomes.`);
+                if (firstOutcome.record.stake !== entry.stake) {
+                    throw new Error(
+                        `mode "${entry.modeName}": index.json declares stake ${entry.stake}, but its outcomes carry stake ${firstOutcome.record.stake}.`,
+                    );
+                }
+                if (firstOutcome.record.origin.game.id !== manifest.game.id || firstOutcome.record.origin.game.version !== manifest.game.version) {
+                    throw new Error(
+                        `mode "${entry.modeName}": index.json declares game ${manifest.game.id}@${manifest.game.version}, but its outcomes carry ` +
+                        `${firstOutcome.record.origin.game.id}@${firstOutcome.record.origin.game.version}.`,
+                    );
+                }
+                if (entry.generator !== undefined && (entry.generator.game.id !== firstOutcome.record.origin.game.id ||
+                    entry.generator.game.version !== firstOutcome.record.origin.game.version ||
+                    (entry.generator.configHash !== undefined && entry.generator.configHash !== firstOutcome.record.origin.configHash))) {
+                    throw new Error(`mode "${entry.modeName}": its generator provenance contradicts the outcomes' origin.`);
+                }
                 return {
                     modeName: entry.modeName,
                     cost: entry.stake,

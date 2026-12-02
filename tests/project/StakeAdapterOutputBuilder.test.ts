@@ -111,6 +111,40 @@ describe("StakeAdapterOutputBuilder", () => {
         fs.rmSync(stakeDir, {recursive: true, force: true});
     });
 
+    it.each([
+        ["stake", (index: {modes: {stake: number}[]}) => {
+            index.modes[0].stake = 999;
+        }],
+        ["game", (index: {game: {id: string}}) => {
+            index.game.id = "forged-game";
+        }],
+        ["generator", (index: {modes: {generator?: unknown}[]}) => {
+            index.modes[0].generator = {
+                algorithm: "forged", strategy: "exact", totalOutcomeSpaceSize: 1, sampledRawCount: 1,
+                pokieVersion: "1.0.0", game: {id: "forged-game", name: "Forged", version: "9.9.9"},
+                maxExactOutcomeSpaceSize: 1, generatedAt: new Date(0).toISOString(),
+            };
+        }],
+    ])("refuses a forged Outcome Library %s before exporting", async (_label, mutate) => {
+        const outcomeDir = `${sourceDir}-forged-${_label}`;
+        const stakeDir = `${destinationDir}-forged-${_label}`;
+        await new OutcomeLibraryFolderWriter("1.3.0").writeToDirectory([buildOutcomeLibraryFolderModeInput("base", "base-lib")], outcomeDir);
+        const indexPath = path.join(outcomeDir, "index.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as Record<string, unknown>;
+        mutate(index as never);
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+        try {
+            await expect(new StakeAdapterOutputBuilder("1.3.0").build(
+                {type: "outcomeLibrary", rootPath: outcomeDir, capabilities: PROJECT_TYPE_CAPABILITIES.outcomeLibrary, provenance: "forged"},
+                stakeDir,
+            )).rejects.toThrow(/stake|game|generator/);
+            expect(fs.existsSync(stakeDir)).toBe(false);
+        } finally {
+            fs.rmSync(outcomeDir, {recursive: true, force: true});
+            fs.rmSync(stakeDir, {recursive: true, force: true});
+        }
+    });
+
     it("throws BuildConflictError rather than overwriting an existing, non-empty destination", async () => {
         fs.mkdirSync(destinationDir);
         fs.writeFileSync(path.join(destinationDir, "unrelated.txt"), "not ours");
