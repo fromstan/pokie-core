@@ -823,6 +823,9 @@ export class PokieDevServer implements PokieDevServerHandling {
         if (typeof seed !== "string" && typeof seed !== "number") {
             throw new Error('"seed" must be a string or number.');
         }
+        if (typeof seed === "number" && !Number.isFinite(seed)) {
+            throw new Error('"seed" must be a finite number.');
+        }
         return {seed};
     }
 

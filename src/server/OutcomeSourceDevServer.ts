@@ -473,6 +473,9 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
         if (seed !== undefined && typeof seed !== "string" && typeof seed !== "number") {
             throw new Error('"seed" must be a string or number.');
         }
+        if (typeof seed === "number" && !Number.isFinite(seed)) {
+            throw new Error('"seed" must be a finite number.');
+        }
         if (typeof seed === "string" && seed.trim().length === 0) {
             throw new Error('"seed" must be a non-empty string when given. Omit it to create a server-seeded session.');
         }
@@ -487,7 +490,10 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
         if (parsed === undefined) {
             return {};
         }
-        const {requestId, bet, mode} = parsed;
+        const {requestId, bet, mode, expectedSessionVersion} = parsed;
+        if (expectedSessionVersion !== undefined) {
+            throw new Error('"expectedSessionVersion" is not supported for outcome-source sessions; omit it.');
+        }
         if (requestId !== undefined && (typeof requestId !== "string" || requestId.trim().length === 0 || requestId.includes("\0"))) {
             throw new Error('"requestId" must be a non-empty string without NUL characters.');
         }

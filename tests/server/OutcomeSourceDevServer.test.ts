@@ -95,6 +95,18 @@ describe("OutcomeSourceDevServer", () => {
                 expect(spin.status).toBe(400);
                 expect(spin.body.error).toMatch(/JSON object/);
             }
+            const nonFiniteSeed = await fetch(`${base}/sessions`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: '{"seed":1e309}',
+            });
+            expect(nonFiniteSeed.status).toBe(400);
+            expect(await nonFiniteSeed.json()).toEqual({error: '"seed" must be a finite number.'});
+
+            const versioned = await postJson(`${base}/sessions/${sessionId}/spin`, {expectedSessionVersion: 1});
+            expect(versioned.status).toBe(400);
+            expect(versioned.body.error).toMatch(/expectedSessionVersion.*not supported/);
+
             const unchanged = await fetch(`${base}/sessions/${sessionId}`);
             expect(unchanged.status).toBe(200);
             expect((await unchanged.json() as {credits: number}).credits).toBe(played.body.credits);

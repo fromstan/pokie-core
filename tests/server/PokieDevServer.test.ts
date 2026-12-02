@@ -663,6 +663,18 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
         expect(game.createdWith).toEqual({seed: "demo-seed"});
     });
 
+    it("rejects a non-finite numeric seed instead of creating an unusable session", async () => {
+        const response = await fetch(`${baseUrl}/sessions`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: '{"seed":1e309}',
+        });
+
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({error: '"seed" must be a finite number.'});
+        expect(game.createdWith).toBeUndefined();
+    });
+
     it.each([[], null, "seed", 1, true])("rejects a non-object POST /sessions body (%p) without creating a session", async (body) => {
         const response = await postJson(`${baseUrl}/sessions`, body);
 
