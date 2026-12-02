@@ -27,14 +27,15 @@ export type OnlineWeightedOutcomeLibraryAnalysisOptions = {
 // Recomputes exactly the same statistics WeightedOutcomeLibraryAnalyzer.analyze() would, over a mode's already-
 // written outcomes file, without ever holding more than one outcome in memory (see iterateOutcomesJsonl) or
 // building an array of them — "totalWeight" must already be known (from the same streaming write pass that
-// produced this file — see streamModeOutcomesToTempFile) since every weighted term here is normalized
-// (weight / totalWeight) *before* being multiplied by anything else, exactly like the in-memory analyzer's own
-// weightedAverage — this is what keeps every intermediate term bounded and overflow-safe rather than summing
-// raw weight*value products (see WeightedOutcomeLibraryAnalyzer's own doc comment for the full rationale); it's
-// needs two deterministic accumulation passes (rtp/hitFrequency/maxWin first, then variance/maxWinProbability,
-// which each depend on a value only known after the first pass). Native publication replays a compact staged
-// numeric representation for those passes; deep validation creates its own compact spool only after
-// independently checking each JSONL record, while direct callers scan JSONL.
+// produced this file — see streamModeOutcomesToTempFile). Weighted averages normalize each term
+// (weight / totalWeight) *before* multiplying, exactly like the in-memory analyzer's own weightedAverage; this
+// keeps every intermediate term bounded and overflow-safe rather than summing raw weight*value products (see
+// WeightedOutcomeLibraryAnalyzer's own doc comment for the full rationale). Probability frequencies instead sum
+// qualifying raw weights first and divide once, so they stay inside [0,1]. It needs two deterministic
+// accumulation passes (rtp/hitFrequency/maxWin first, then variance/maxWinProbability, which each depend on a
+// value only known after the first pass). Native publication replays a compact staged numeric representation for
+// those passes; deep validation creates its own compact spool only after independently checking each JSONL
+// record, while direct callers scan JSONL.
 //
 // A dedicated cross-check test asserts this produces bit-identical results to WeightedOutcomeLibraryAnalyzer.analyze()
 // for the same outcomes, so the two can never silently diverge.
@@ -44,7 +45,7 @@ export async function computeOnlineWeightedOutcomeLibraryAnalysis(
     options?: OnlineWeightedOutcomeLibraryAnalysisOptions,
 ): Promise<WeightedOutcomeLibraryAnalysis> {
     let rtpSum = 0;
-    let hitFrequencySum = 0;
+    let hitWeight = 0;
     let maxWin = 0;
     const weightByMultiplier = new Map<number, number>();
 
@@ -52,31 +53,31 @@ export async function computeOnlineWeightedOutcomeLibraryAnalysis(
         const normalizedWeight = outcome.weight / totalWeight;
 
         rtpSum += normalizedWeight * outcome.payoutMultiplier;
-        hitFrequencySum += normalizedWeight * (outcome.totalWin > 0 ? 1 : 0);
+        if (outcome.totalWin > 0) hitWeight += outcome.weight;
         maxWin = Math.max(maxWin, outcome.totalWin);
-        weightByMultiplier.set(outcome.payoutMultiplier, (weightByMultiplier.get(outcome.payoutMultiplier) ?? 0) + normalizedWeight);
+        weightByMultiplier.set(outcome.payoutMultiplier, (weightByMultiplier.get(outcome.payoutMultiplier) ?? 0) + outcome.weight);
     }
 
     const rtp = rtpSum;
-    const hitFrequency = hitFrequencySum;
-    const zeroWinFrequency = 1 - hitFrequency;
+    const hitFrequency = Math.max(0, Math.min(1, hitWeight / totalWeight));
+    const zeroWinFrequency = Math.max(0, Math.min(1, 1 - hitFrequency));
 
     let varianceSum = 0;
-    let maxWinProbabilitySum = 0;
+    let maxWinWeight = 0;
     for await (const outcome of iterateAnalysisRecords(outcomesFilePath, options, 2)) {
         const normalizedWeight = outcome.weight / totalWeight;
 
         varianceSum += normalizedWeight * (outcome.payoutMultiplier - rtp) ** 2;
-        maxWinProbabilitySum += normalizedWeight * (outcome.totalWin === maxWin ? 1 : 0);
+        if (outcome.totalWin === maxWin) maxWinWeight += outcome.weight;
     }
 
     const variance = varianceSum;
     const standardDeviation = Math.sqrt(variance);
-    const maxWinProbability = maxWinProbabilitySum;
+    const maxWinProbability = Math.max(0, Math.min(1, maxWinWeight / totalWeight));
 
     const payoutDistribution: WeightedOutcomePayoutBucket[] = Array.from(weightByMultiplier.entries())
         .sort(([a], [b]) => a - b)
-        .map(([payoutMultiplier, probability]) => ({payoutMultiplier, probability}));
+        .map(([payoutMultiplier, weight]) => ({payoutMultiplier, probability: Math.max(0, Math.min(1, weight / totalWeight))}));
 
     return deepFreeze({
         totalWeight,

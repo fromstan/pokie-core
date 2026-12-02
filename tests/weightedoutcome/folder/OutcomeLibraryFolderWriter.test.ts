@@ -12,9 +12,14 @@ import {
     OutcomeLibraryFolderWriter,
     WeightedOutcomeLibraryAnalyzer,
     WeightedOutcomeInput,
+    WinningValue,
+    ValueWinComponent,
+    WinEvaluationResult,
+    buildRoundRecord,
+    buildWeightedOutcomeLibrary,
     capturePublishDirectoryOwnership,
 } from "@fromstan/pokie-core";
-import {buildOutcomeLibraryFolderModeInput, buildOutcomeLibraryFolderTestLibrary} from "./OutcomeLibraryFolderTestFixtures.js";
+import {buildOutcomeLibraryFolderModeInput, buildOutcomeLibraryFolderTestLibrary, outcomeLibraryBundleTestProvenance} from "./OutcomeLibraryFolderTestFixtures.js";
 
 function siblingLeftovers(outDir: string): string[] {
     const parentDir = path.dirname(outDir);
@@ -114,6 +119,37 @@ describe("OutcomeLibraryFolderWriter", () => {
             expect(parsedLine.weight).toBe(entry.weight);
             expect(entry.recordHash).toBe(`sha256:${crypto.createHash("sha256").update(lineBuffer).digest("hex")}`);
         }
+    });
+
+    it("keeps written analysis probabilities inside [0,1] for many equal winning outcomes", async () => {
+        const outcomes = Array.from({length: 1000}, (_, index) => ({
+            id: `win-${String(index).padStart(4, "0")}`,
+            weight: 1,
+            record: buildRoundRecord({
+                roundId: `round-${index}`,
+                origin: outcomeLibraryBundleTestProvenance,
+                betMode: "base",
+                stake: 1,
+                steps: [{
+                    screen: [["A"]],
+                    winEvaluationResult: new WinEvaluationResult({valueWins: [new ValueWinComponent(new WinningValue("A", [[0, 0]], 2))]}),
+                }],
+            }),
+        }));
+        const library = buildWeightedOutcomeLibrary({libraryId: "equal-wins", outcomes});
+
+        const result = await new OutcomeLibraryFolderWriter("1.3.0").writeToDirectory(
+            [{modeName: "base", libraryId: "equal-wins", outcomes: library.outcomes}],
+            outDir,
+        );
+
+        expect(result.issues).toEqual([]);
+        const manifest = JSON.parse(fs.readFileSync(path.join(outDir, "index.json"), "utf-8")) as OutcomeLibraryFolderIndex;
+        expect(manifest.modes[0].analysis).toEqual(new WeightedOutcomeLibraryAnalyzer().analyze(library));
+        expect(manifest.modes[0].analysis.hitFrequency).toBe(1);
+        expect(manifest.modes[0].analysis.zeroWinFrequency).toBe(0);
+        expect(manifest.modes[0].analysis.maxWinProbability).toBe(1);
+        expect(manifest.modes[0].analysis.payoutDistribution).toEqual([{payoutMultiplier: 2, probability: 1}]);
     });
 
     it("optionally sorts in-memory outcome arrays into canonical id order before writing", async () => {

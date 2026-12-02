@@ -82,6 +82,24 @@ describe("WeightedOutcomeLibraryAnalyzer", () => {
         expect(analysis.rtp).toBeCloseTo(1.5, 10);
     });
 
+    it("keeps frequency probabilities inside [0,1] for many equal-weight winning outcomes", () => {
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "lib-many-wins",
+            outcomes: Array.from({length: 1000}, (_, index) => ({
+                id: `win-${String(index).padStart(4, "0")}`,
+                weight: 1,
+                record: artifactWithTotalWin(`round-${index}`, 2),
+            })),
+        });
+
+        const analysis = new WeightedOutcomeLibraryAnalyzer().analyze(library);
+
+        expect(analysis.hitFrequency).toBe(1);
+        expect(analysis.zeroWinFrequency).toBe(0);
+        expect(analysis.maxWinProbability).toBe(1);
+        expect(analysis.payoutDistribution).toEqual([{payoutMultiplier: 2, probability: 1}]);
+    });
+
     it("reports zero variance/standardDeviation and full hit frequency for a library with a single constant outcome", () => {
         const library = buildWeightedOutcomeLibrary({
             libraryId: "lib-3",
