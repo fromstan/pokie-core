@@ -55,6 +55,20 @@ describe("OutcomeLibraryFolderReader", () => {
         await expect(reader.readModeIndex(outDir, "base")).rejects.toThrow(/outcomesFile must be "outcomes_base\.jsonl"/);
     });
 
+    it("refuses a symlinked outcomes file even when its basename is canonical", async () => {
+        const outcomesPath = path.join(outDir, "outcomes_base.jsonl");
+        const outside = path.join(path.dirname(outDir), `outside-${process.pid}-${Date.now()}.jsonl`);
+        fs.copyFileSync(outcomesPath, outside);
+        fs.rmSync(outcomesPath);
+        fs.symlinkSync(outside, outcomesPath);
+        try {
+            await expect(new OutcomeLibraryFolderReader().readModeIndex(outDir, "base"))
+                .rejects.toThrow(/regular file, not a symlink/);
+        } finally {
+            fs.rmSync(outside, {force: true});
+        }
+    });
+
     it("iterateModeOutcomes streams every outcome, in canonical id order, without ever holding more than one at a time", async () => {
         const reader = new OutcomeLibraryFolderReader();
         const seen: string[] = [];

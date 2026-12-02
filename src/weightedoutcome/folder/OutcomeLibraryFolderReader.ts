@@ -45,14 +45,17 @@ export class OutcomeLibraryFolderReader<T extends string | number = string> impl
 
     public async readModeIndex(libraryDir: string, modeName: string): Promise<OutcomeLibraryFolderModeIndex> {
         if (!(/^[A-Za-z0-9_-]+$/).test(modeName)) throw new OutcomeLibraryFolderInvariantError(`Invalid outcome-library mode name: ${JSON.stringify(modeName)}.`);
-        const raw = await fs.promises.readFile(path.join(libraryDir, `index_${modeName}.json`), "utf-8");
+        const indexPath = path.join(libraryDir, `index_${modeName}.json`);
+        await this.assertContainedRegularFile(libraryDir, indexPath, `mode "${modeName}"'s index`);
+        const raw = await fs.promises.readFile(indexPath, "utf-8");
         const parsed: unknown = JSON.parse(raw);
-        const expected = `outcomes_${modeName}.jsonl`;
-        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || (parsed as {outcomesFile?: unknown}).outcomesFile !== expected) {
+        const outcomesFile = `outcomes_${modeName}.jsonl`;
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || (parsed as {outcomesFile?: unknown}).outcomesFile !== outcomesFile) {
             throw new OutcomeLibraryFolderModeIndexInvalidError(
-                `mode "${modeName}": its mode index's outcomesFile must be "${expected}"; absolute, nested or escaping paths are refused.`,
+                `mode "${modeName}": its mode index's outcomesFile must be "${outcomesFile}"; absolute, nested or escaping paths are refused.`,
             );
         }
+        await this.assertContainedRegularFile(libraryDir, path.join(libraryDir, outcomesFile), `mode "${modeName}"'s outcomes file`);
         return parsed as OutcomeLibraryFolderModeIndex;
     }
 
@@ -129,5 +132,18 @@ export class OutcomeLibraryFolderReader<T extends string | number = string> impl
             outcomes.push(outcome);
         }
         return buildWeightedOutcomeLibrary<T>({libraryId: index.libraryId, outcomes, schemaVersion: index.librarySchemaVersion});
+    }
+
+    // Execution paths must fail closed on a symlinked attachment: a regular filename can still be a
+    // link to a file outside the bundle, which the lexical outcomesFile check alone cannot see.
+    private async assertContainedRegularFile(libraryDir: string, filePath: string, description: string): Promise<void> {
+        const [realDir, stat] = await Promise.all([fs.promises.realpath(libraryDir), fs.promises.lstat(filePath)]);
+        if (stat.isSymbolicLink() || !stat.isFile()) {
+            throw new OutcomeLibraryFolderModeIndexInvalidError(`${description} must be a regular file, not a symlink.`);
+        }
+        const realFile = await fs.promises.realpath(filePath);
+        if (path.dirname(realFile) !== realDir) {
+            throw new OutcomeLibraryFolderModeIndexInvalidError(`${description} resolves outside the outcome-library bundle.`);
+        }
     }
 }

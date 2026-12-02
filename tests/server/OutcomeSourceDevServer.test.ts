@@ -87,6 +87,18 @@ describe("OutcomeSourceDevServer", () => {
             expect(played.status).toBe(200);
             expect(played.body.sessionId).toBe(sessionId);
 
+            for (const body of [null, [], 123, "x", true]) {
+                const create = await postJson(`${base}/sessions`, body);
+                expect(create.status).toBe(400);
+                expect(create.body.error).toMatch(/JSON object/);
+                const spin = await postJson(`${base}/sessions/${sessionId}/spin`, body);
+                expect(spin.status).toBe(400);
+                expect(spin.body.error).toMatch(/JSON object/);
+            }
+            const unchanged = await fetch(`${base}/sessions/${sessionId}`);
+            expect(unchanged.status).toBe(200);
+            expect((await unchanged.json() as {credits: number}).credits).toBe(played.body.credits);
+
             const malformedTarget = await requestRawTarget(base, "http://[");
             expect(malformedTarget.status).toBe(400);
             expect(JSON.parse(malformedTarget.body)).toEqual({error: "Malformed request URL."});

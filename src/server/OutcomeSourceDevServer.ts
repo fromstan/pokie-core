@@ -447,11 +447,11 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readSeed(req: IncomingMessage): Promise<string | undefined> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return undefined;
         }
-        const {seed} = parsed as {seed?: unknown};
+        const {seed} = parsed;
         if (seed === undefined) {
             return undefined;
         }
@@ -465,11 +465,11 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readCreateSessionRequest(req: IncomingMessage): Promise<{seed?: string | number; initialBalance?: number}> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return {};
         }
-        const {seed, initialBalance} = parsed as {seed?: unknown; initialBalance?: unknown};
+        const {seed, initialBalance} = parsed;
         if (seed !== undefined && typeof seed !== "string" && typeof seed !== "number") {
             throw new Error('"seed" must be a string or number.');
         }
@@ -483,11 +483,11 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readSpinRequest(req: IncomingMessage): Promise<SpinRequest> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return {};
         }
-        const {requestId, bet, mode} = parsed as {requestId?: unknown; bet?: unknown; mode?: unknown};
+        const {requestId, bet, mode} = parsed;
         if (requestId !== undefined && (typeof requestId !== "string" || requestId.trim().length === 0 || requestId.includes("\0"))) {
             throw new Error('"requestId" must be a non-empty string without NUL characters.');
         }
@@ -498,6 +498,14 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
             throw new Error('"mode" must be a string.');
         }
         return {requestId: requestId as string | undefined, bet: bet as number | undefined, mode: mode as string | undefined};
+    }
+
+    private requireJsonObject(parsed: unknown): Record<string, unknown> | undefined {
+        if (parsed === undefined) return undefined;
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+            throw new Error("Request body must be a JSON object.");
+        }
+        return parsed as Record<string, unknown>;
     }
 
     private async readJsonBody(req: IncomingMessage): Promise<unknown | undefined> {
