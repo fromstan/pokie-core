@@ -72,6 +72,12 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
         if (manifest.mode === undefined) throw new PreGeneratedOutcomeSourceConflictError(
             `mode "${this.modeName}" is no longer present in the bundle manifest.`,
         );
+        if (manifest.mode.libraryId !== index.libraryId || manifest.mode.libraryHash !== index.libraryHash ||
+            manifest.mode.outcomeCount !== index.outcomeCount || manifest.mode.totalWeight !== index.totalWeight) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}"'s own index identity/counts disagree with the bundle manifest.`,
+            );
+        }
         const origin = outcome.record.origin;
         if (origin.game.id !== manifest.game.id || origin.game.version !== manifest.game.version) {
             throw new PreGeneratedOutcomeSourceConflictError(

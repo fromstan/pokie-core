@@ -88,6 +88,24 @@ describe("OutcomeLibraryFolderOutcomeSource", () => {
             .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
     });
 
+    it.each([
+        ["libraryHash", (index: {libraryHash: string}) => {
+            index.libraryHash = `sha256:${"0".repeat(64)}`;
+        }],
+        ["libraryId", (index: {libraryId: string}) => {
+            index.libraryId = "forged-lib";
+        }],
+    ])("refuses a mode index whose %s disagrees with the manifest", async (_label, mutate) => {
+        const indexPath = path.join(outDir, "index_base.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as Record<string, unknown>;
+        mutate(index as never);
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+        const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base");
+
+        await expect(source.drawOutcome(new SeededWeightedOutcomeRandomSource("forged")))
+            .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
+    });
+
     it("reuses a parsed mode index across draws and observes an atomic index replacement", async () => {
         const reader = new CountingReader();
         const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base", reader);
