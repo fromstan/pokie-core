@@ -277,7 +277,7 @@ describe("FairnessRoundProofVerifier", () => {
         expect(issues.map((issue) => issue.code)).toContain("fairness-verify-selection-mismatch");
     });
 
-    it("detects an outcome id no longer present in the live bundle's mode index", async () => {
+    it("rejects a mode index whose entry set no longer covers the outcomes file", async () => {
         const indexPath = path.join(libraryDir, "index_base.json");
         const originalIndex = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
         // The entry with the largest byteOffset (last on disk): removing only this one leaves every remaining
@@ -309,7 +309,7 @@ describe("FairnessRoundProofVerifier", () => {
 
         const issues = await verifier.verify(targetProof, {commitment: targetCommitment, sourceLibraryDir: libraryDir});
 
-        expect(issues.map((issue) => issue.code)).toContain("fairness-verify-outcome-missing");
+        expect(issues.map((issue) => issue.code)).toContain("fairness-verify-mode-index-invalid");
     });
 
     it("detects the mode index changing between the first read and the post-draw re-verification (drift within one draw)", async () => {
