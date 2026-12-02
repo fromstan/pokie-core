@@ -57,7 +57,14 @@ export function readAndVerifyOutcomeAtByteRange<T extends string | number = stri
     outcomesFilePath: string,
     entry: OutcomeLibraryFolderIndexEntry,
 ): WeightedOutcome<T> {
-    const fd = fs.openSync(outcomesFilePath, "r");
+    let fd: number;
+    try {
+        fd = fs.openSync(outcomesFilePath, "r");
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": outcome "${entry.id}"'s outcomes file could not be opened (${error instanceof Error ? error.message : String(error)}) — the bundle has changed since its index was read.`,
+        );
+    }
     try {
         return readAndVerifyOutcomeAtByteRangeFromFileDescriptor<T>(modeName, fd, entry);
     } finally {
@@ -76,8 +83,21 @@ export function readAndVerifyOutcomeAtByteRangeFromFileDescriptor<T extends stri
     entry: OutcomeLibraryFolderIndexEntry,
 ): WeightedOutcome<T> {
     const buffer = Buffer.alloc(entry.byteLength);
-    fs.readSync(fileDescriptor, buffer, 0, entry.byteLength, entry.byteOffset);
-    const value: unknown = JSON.parse(buffer.toString("utf-8"));
+    try {
+        fs.readSync(fileDescriptor, buffer, 0, entry.byteLength, entry.byteOffset);
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": outcome "${entry.id}"'s byte range could not be read (${error instanceof Error ? error.message : String(error)}).`,
+        );
+    }
+    let value: unknown;
+    try {
+        value = JSON.parse(buffer.toString("utf-8"));
+    } catch (error) {
+        throw new OutcomeLibraryFolderInvariantError(
+            `mode "${modeName}": the record at outcome "${entry.id}"'s own recorded byte range is not valid JSON (${error instanceof Error ? error.message : String(error)}); the index and the outcomes file have drifted out of sync.`,
+        );
+    }
 
     if (!isWeightedOutcomeShape(value)) {
         throw new OutcomeLibraryFolderInvariantError(

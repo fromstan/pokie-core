@@ -15,4 +15,10 @@ export type PreGeneratedSessionState = {
     readonly libraryHash: string;
     readonly seed: string;
     readonly roundsPlayed: number;
+    // Wallet balance after the last settled round, captured on every new state. Optional on legacy
+    // records (and caller-supplied states predating this field): the handler then falls back to the
+    // wallet, which cannot linearize an attempt racing another handler on the same session. With the
+    // field present, a winner records the balance its own version implies, so a losing concurrent
+    // attempt's temporary debit/credit can never leak into the published result or cache.
+    readonly credits?: number;
 };

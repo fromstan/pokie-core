@@ -33,6 +33,14 @@ import {WalletInsufficientFundsError} from "./wallet/WalletInsufficientFundsErro
 const DEFAULT_HOST = "127.0.0.1";
 const DEFAULT_PORT = 3000;
 const DEFAULT_INITIAL_BALANCE = 1000;
+const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
+
+class RequestBodyTooLargeError extends Error {
+    constructor() {
+        super(`Request body exceeds the ${MAX_REQUEST_BODY_BYTES}-byte limit.`);
+        this.name = "RequestBodyTooLargeError";
+    }
+}
 
 type SampleFn = (project: PokieProject, modeName: string, randomSource: WeightedOutcomeRandomSource) => Promise<OutcomeSourceSampleResult>;
 type GameSummary = {id: string; name: string; version: string};
@@ -52,6 +60,7 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     private readonly modeName: string;
     private readonly host: string;
     private readonly port: number;
+    private readonly shutdownTimeoutMs: number;
     private readonly sample: SampleFn;
     private readonly reader = new OutcomeLibraryFolderReader();
     private readonly sessionRepository: PreGeneratedSessionRepository;
@@ -76,6 +85,8 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
         this.modeName = modeName;
         this.host = options.host ?? DEFAULT_HOST;
         this.port = options.port ?? DEFAULT_PORT;
+        this.shutdownTimeoutMs = options.shutdownTimeoutMs ?? 5000;
+        if (!Number.isFinite(this.shutdownTimeoutMs) || this.shutdownTimeoutMs < 0) throw new Error("shutdownTimeoutMs must be a finite number >= 0.");
         this.sample = sample;
         this.sessionRepository = options.preGeneratedSessionRepository ?? new InMemoryPreGeneratedSessionRepository();
         this.roundRecorder = options.preGeneratedRoundRecorder ?? new InMemoryPreGeneratedRoundRecorder();
@@ -117,11 +128,20 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
 
     public stop(): Promise<void> {
         return new Promise((resolve, reject) => {
-            if (!this.server) {
+            const server = this.server;
+            if (!server) {
                 resolve();
                 return;
             }
-            this.server.close((error) => {
+            this.server = undefined;
+            let settled = false;
+            const forceTimer = setTimeout(() => {
+                if (!settled) server.closeAllConnections();
+            }, this.shutdownTimeoutMs);
+            forceTimer.unref();
+            server.close((error) => {
+                settled = true;
+                clearTimeout(forceTimer);
                 if (error) {
                     reject(error);
                     return;
@@ -133,10 +153,18 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
 
     private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
         const method = req.method ?? "GET";
-        const url = new URL(req.url ?? "/", "http://localhost");
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+        let url: URL;
+        try {
+            url = new URL(req.url ?? "/", "http://localhost");
+        } catch {
+            this.sendJson(res, 400, {error: "Malformed request URL."});
+            return;
+        }
+
         if (method === "OPTIONS") {
             res.writeHead(204);
             res.end();
@@ -164,12 +192,19 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
             return;
         }
 
-        const sessionId = this.matchSessionRoute(url.pathname);
+        let sessionId: string | undefined;
+        let spinSessionId: string | undefined;
+        try {
+            sessionId = this.matchSessionRoute(url.pathname);
+            spinSessionId = this.matchSpinRoute(url.pathname);
+        } catch {
+            this.sendJson(res, 400, {error: "Malformed URL encoding in request path."});
+            return;
+        }
         if (method === "GET" && sessionId !== undefined) {
             await this.handleGetSession(sessionId, res, this.isInternalDataRequested(url));
             return;
         }
-        const spinSessionId = this.matchSpinRoute(url.pathname);
         if (method === "POST" && spinSessionId !== undefined) {
             await this.handleSpin(spinSessionId, req, res, this.isInternalDataRequested(url));
             return;
@@ -183,7 +218,7 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
         try {
             seed = await this.readSeed(req);
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -226,7 +261,7 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
         try {
             request = await this.readCreateSessionRequest(req);
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -273,7 +308,7 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
                 throw new Error(`"mode" must be "${this.modeName}" for this outcome-library server.`);
             }
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -412,11 +447,11 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readSeed(req: IncomingMessage): Promise<string | undefined> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return undefined;
         }
-        const {seed} = parsed as {seed?: unknown};
+        const {seed} = parsed;
         if (seed === undefined) {
             return undefined;
         }
@@ -430,13 +465,16 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readCreateSessionRequest(req: IncomingMessage): Promise<{seed?: string | number; initialBalance?: number}> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return {};
         }
-        const {seed, initialBalance} = parsed as {seed?: unknown; initialBalance?: unknown};
+        const {seed, initialBalance} = parsed;
         if (seed !== undefined && typeof seed !== "string" && typeof seed !== "number") {
             throw new Error('"seed" must be a string or number.');
+        }
+        if (typeof seed === "number" && !Number.isFinite(seed)) {
+            throw new Error('"seed" must be a finite number.');
         }
         if (typeof seed === "string" && seed.trim().length === 0) {
             throw new Error('"seed" must be a non-empty string when given. Omit it to create a server-seeded session.');
@@ -448,13 +486,16 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     }
 
     private async readSpinRequest(req: IncomingMessage): Promise<SpinRequest> {
-        const parsed = await this.readJsonBody(req);
-        if (parsed === undefined || parsed === null || typeof parsed !== "object") {
+        const parsed = this.requireJsonObject(await this.readJsonBody(req));
+        if (parsed === undefined) {
             return {};
         }
-        const {requestId, bet, mode} = parsed as {requestId?: unknown; bet?: unknown; mode?: unknown};
-        if (requestId !== undefined && typeof requestId !== "string") {
-            throw new Error('"requestId" must be a string.');
+        const {requestId, bet, mode, expectedSessionVersion} = parsed;
+        if (expectedSessionVersion !== undefined) {
+            throw new Error('"expectedSessionVersion" is not supported for outcome-source sessions; omit it.');
+        }
+        if (requestId !== undefined && (typeof requestId !== "string" || requestId.trim().length === 0 || requestId.includes("\0"))) {
+            throw new Error('"requestId" must be a non-empty string without NUL characters.');
         }
         if (bet !== undefined && typeof bet !== "number") {
             throw new Error('"bet" must be a number.');
@@ -463,6 +504,14 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
             throw new Error('"mode" must be a string.');
         }
         return {requestId: requestId as string | undefined, bet: bet as number | undefined, mode: mode as string | undefined};
+    }
+
+    private requireJsonObject(parsed: unknown): Record<string, unknown> | undefined {
+        if (parsed === undefined) return undefined;
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+            throw new Error("Request body must be a JSON object.");
+        }
+        return parsed as Record<string, unknown>;
     }
 
     private async readJsonBody(req: IncomingMessage): Promise<unknown | undefined> {
@@ -480,9 +529,44 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
     private readBody(req: IncomingMessage): Promise<string> {
         return new Promise((resolve, reject) => {
             const chunks: Buffer[] = [];
-            req.on("data", (chunk: Buffer) => chunks.push(chunk));
-            req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
-            req.on("error", reject);
+            let size = 0;
+            let settled = false;
+            const cleanup = (): void => {
+                req.off("data", onData);
+                req.off("end", onEnd);
+                req.off("error", onError);
+                req.off("aborted", onAborted);
+            };
+            const finish = (settle: () => void): void => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                settle();
+            };
+            const onData = (chunk: Buffer): void => {
+                size += chunk.length;
+                if (size > MAX_REQUEST_BODY_BYTES) {
+                    req.resume();
+                    finish(() => reject(new RequestBodyTooLargeError()));
+                    return;
+                }
+                chunks.push(chunk);
+            };
+            const onEnd = (): void => finish(() => resolve(Buffer.concat(chunks).toString("utf-8")));
+            const onError = (error: Error): void => finish(() => reject(error));
+            const onAborted = (): void => finish(() => reject(new Error("Client disconnected while sending the request body.")));
+            req.on("data", onData);
+            req.once("end", onEnd);
+            req.once("error", onError);
+            req.once("aborted", onAborted);
+        });
+    }
+
+    private sendBodyError(res: ServerResponse, error: unknown): void {
+        const tooLarge = error instanceof RequestBodyTooLargeError;
+        this.sendJson(res, tooLarge ? 413 : 400, {
+            ...(tooLarge ? {code: "payload-too-large"} : {}),
+            error: error instanceof Error ? error.message : String(error),
         });
     }
 

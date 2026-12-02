@@ -636,6 +636,15 @@ describe("GamePackageGenerator", () => {
         expect(fs.readdirSync(cwd)).toEqual([]);
     });
 
+    it("rejects a manifest.id containing control characters without a raw path TypeError", () => {
+        const generator = new GamePackageGenerator("1.3.0");
+
+        expect(() =>
+            generator.generate(buildBlueprint({info: {id: "bad\u0000id", name: "Escape", version: "0.1.0"}}), cwd),
+        ).toThrow(/not a valid directory name/);
+        expect(fs.readdirSync(cwd)).toEqual([]);
+    });
+
     describe("missing-or-empty destination only -- no rebuild/merge recognition", () => {
         function readBuiltFiles(projectRoot: string): Record<string, string> {
             const contents: Record<string, string> = {};

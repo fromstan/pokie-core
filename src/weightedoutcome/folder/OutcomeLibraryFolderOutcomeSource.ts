@@ -32,8 +32,17 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
     private readonly modeName: string;
     private readonly reader: OutcomeLibraryFolderReading<T>;
     private cachedIndex?: CachedModeIndex;
+    private cachedManifest?: {
+        readonly device: bigint;
+        readonly inode: bigint;
+        readonly size: bigint;
+        readonly mtimeNs: bigint;
+        readonly mode: import("./OutcomeLibraryFolderIndex.js").OutcomeLibraryFolderIndexModeEntry | undefined;
+        readonly game: import("./OutcomeLibraryFolderIndex.js").OutcomeLibraryFolderIndex["game"];
+    };
 
     constructor(libraryDir: string, modeName: string, reader: OutcomeLibraryFolderReading<T> = new OutcomeLibraryFolderReader<T>()) {
+        if (!(/^[A-Za-z0-9_-]+$/).test(modeName)) throw new Error(`Invalid outcome-library mode name: ${JSON.stringify(modeName)}.`);
         this.libraryDir = libraryDir;
         this.modeName = modeName;
         this.reader = reader;
@@ -59,7 +68,65 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
             throw error;
         }
 
+        const manifest = await this.readManifest();
+        if (manifest.mode === undefined) throw new PreGeneratedOutcomeSourceConflictError(
+            `mode "${this.modeName}" is no longer present in the bundle manifest.`,
+        );
+        if (manifest.mode.libraryId !== index.libraryId || manifest.mode.libraryHash !== index.libraryHash ||
+            manifest.mode.outcomeCount !== index.outcomeCount || manifest.mode.totalWeight !== index.totalWeight) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}"'s own index identity/counts disagree with the bundle manifest.`,
+            );
+        }
+        const origin = outcome.record.origin;
+        if (origin.game.id !== manifest.game.id || origin.game.version !== manifest.game.version) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}" draws outcomes for game ${origin.game.id}@${origin.game.version}, but its bundle manifest declares ` +
+                `${manifest.game.id}@${manifest.game.version}.`,
+            );
+        }
+        if (outcome.record.stake !== manifest.mode.stake) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}" draws outcomes with stake ${outcome.record.stake}, but its bundle manifest declares ${manifest.mode.stake}.`,
+            );
+        }
+        if (manifest.mode.generator !== undefined && (manifest.mode.generator.game.id !== origin.game.id ||
+            manifest.mode.generator.game.version !== origin.game.version ||
+            (manifest.mode.generator.configHash !== undefined && manifest.mode.generator.configHash !== origin.configHash))) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}" has generator provenance that contradicts its outcomes' origin.`,
+            );
+        }
         return {libraryId: index.libraryId, libraryHash: index.libraryHash, totalWeight: index.totalWeight, outcome};
+    }
+
+    private async readManifest(): Promise<{mode: import("./OutcomeLibraryFolderIndex.js").OutcomeLibraryFolderIndexModeEntry | undefined;
+        game: import("./OutcomeLibraryFolderIndex.js").OutcomeLibraryFolderIndex["game"]}> {
+        const indexPath = path.join(this.libraryDir, "index.json");
+        let stat;
+        try {
+            stat = await fs.promises.stat(indexPath, {bigint: true});
+        } catch (error) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `the bundle manifest could not be read (${error instanceof Error ? error.message : String(error)}).`,
+            );
+        }
+        const cached = this.cachedManifest;
+        if (cached !== undefined && cached.device === stat.dev && cached.inode === stat.ino &&
+            cached.size === stat.size && cached.mtimeNs === stat.mtimeNs) {
+            return cached;
+        }
+        let manifest;
+        try {
+            manifest = await this.reader.readIndex(this.libraryDir);
+        } catch (error) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `the bundle manifest is invalid (${error instanceof Error ? error.message : String(error)}).`,
+            );
+        }
+        const mode = manifest.modes.find(entry => entry.modeName === this.modeName);
+        this.cachedManifest = {device: stat.dev, inode: stat.ino, size: stat.size, mtimeNs: stat.mtimeNs, mode, game: manifest.game};
+        return this.cachedManifest;
     }
 
     // A batch simulation draws thousands of outcomes from the same immutable bundle. Re-reading and
@@ -70,13 +137,28 @@ export class OutcomeLibraryFolderOutcomeSource<T extends string | number = strin
     // cheap check, and the per-outcome recordHash verification above still catches a changed record.
     private async readModeIndexCached(): Promise<import("./OutcomeLibraryFolderModeIndex.js").OutcomeLibraryFolderModeIndex> {
         const indexPath = path.join(this.libraryDir, `index_${this.modeName}.json`);
-        const stat = await fs.promises.stat(indexPath, {bigint: true});
+        let stat;
+        try {
+            stat = await fs.promises.stat(indexPath, {bigint: true});
+        } catch (error) {
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}": its index could not be read (${error instanceof Error ? error.message : String(error)}); the bundle has changed since this session began.`,
+            );
+        }
         const cached = this.cachedIndex;
         if (cached !== undefined && cached.device === stat.dev && cached.inode === stat.ino &&
             cached.size === stat.size && cached.mtimeNs === stat.mtimeNs) {
             return cached.index;
         }
-        const index = await this.reader.readModeIndex(this.libraryDir, this.modeName);
+        let index;
+        try {
+            index = await this.reader.readModeIndex(this.libraryDir, this.modeName);
+        } catch (error) {
+            if (error instanceof PreGeneratedOutcomeSourceConflictError) throw error;
+            throw new PreGeneratedOutcomeSourceConflictError(
+                `mode "${this.modeName}": its index is invalid (${error instanceof Error ? error.message : String(error)}); the bundle has changed since this session began.`,
+            );
+        }
         this.cachedIndex = {device: stat.dev, inode: stat.ino, size: stat.size, mtimeNs: stat.mtimeNs, index};
         return index;
     }

@@ -162,7 +162,14 @@ function asNumberArray(value: unknown): number[] {
 }
 
 function asPositions(value: unknown): number[][] {
-    return Array.isArray(value) ? (value as number[][]) : [];
+    if (!Array.isArray(value)) return [];
+    return value.flatMap((position) => {
+        if (!Array.isArray(position) || position.length !== 2 ||
+            !position.every((index) => typeof index === "number" && Number.isSafeInteger(index) && index >= 0)) {
+            return [];
+        }
+        return [[position[0], position[1]]];
+    });
 }
 
 function derivePositionalHighlights(kind: string, record: unknown): WinHighlight[] {
@@ -266,7 +273,7 @@ export function deriveWinHighlightsFromRoundRecordWins(
     return wins.map((win) => {
         const definition = resolveRoundRecordLineDefinition(win, reelCount);
         const kind = canonicalWinKind(win.type);
-        const positions = win.winningPositions.map((position) => [...position]);
+        const positions = asPositions(win.winningPositions);
         return {
             id: `${kind}:${win.id}`,
             kind,

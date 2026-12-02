@@ -38,6 +38,84 @@ describe("OutcomeLibraryFolderReader", () => {
         expect(index.libraryHash).toBe(manifest.modes[0].libraryHash);
     });
 
+    it("refuses a mode name that could resolve outside the bundle directory", async () => {
+        const reader = new OutcomeLibraryFolderReader();
+
+        await expect(reader.readModeIndex(outDir, "../../../escape")).rejects.toThrow(/Invalid outcome-library mode name/);
+        await expect(reader.readLibrary(outDir, "../escape")).rejects.toThrow(/Invalid outcome-library mode name/);
+    });
+
+    it("refuses a mode index whose outcomesFile escapes the bundle directory", async () => {
+        const indexPath = path.join(outDir, "index_base.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as {outcomesFile: string};
+        index.outcomesFile = "../outside.jsonl";
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+        const reader = new OutcomeLibraryFolderReader();
+
+        await expect(reader.readModeIndex(outDir, "base")).rejects.toThrow(/outcomesFile must be "outcomes_base\.jsonl"/);
+    });
+
+    it.each([
+        ["unsupported schemaVersion", (index: Record<string, unknown>) => {
+            index.schemaVersion = 999;
+        }],
+        ["unsupported librarySchemaVersion", (index: Record<string, unknown>) => {
+            index.librarySchemaVersion = 999;
+        }],
+        ["modeName mismatch", (index: Record<string, unknown>) => {
+            index.modeName = "other";
+        }],
+        ["empty libraryId", (index: Record<string, unknown>) => {
+            index.libraryId = "";
+        }],
+        ["invalid libraryHash", (index: Record<string, unknown>) => {
+            index.libraryHash = "sha256:not-a-hash";
+        }],
+        ["outcomeCount mismatch", (index: Record<string, unknown>) => {
+            index.outcomeCount = (index.outcomeCount as number) + 1;
+        }],
+        ["totalWeight mismatch", (index: Record<string, unknown>) => {
+            index.totalWeight = (index.totalWeight as number) + 1;
+        }],
+        ["zero-length entry", (index: Record<string, unknown>) => {
+            (index.entries as Record<string, unknown>[])[0].byteLength = 0;
+        }],
+        ["negative entry offset", (index: Record<string, unknown>) => {
+            (index.entries as Record<string, unknown>[])[0].byteOffset = -1;
+        }],
+        ["overlapping entries", (index: Record<string, unknown>) => {
+            (index.entries as Record<string, unknown>[])[1].byteOffset = (index.entries as Record<string, unknown>[])[0].byteOffset;
+        }],
+        ["entries past the outcomes file", (index: Record<string, unknown>) => {
+            (index.entries as Record<string, unknown>[])[0].byteOffset = Number.MAX_SAFE_INTEGER;
+        }],
+        ["unsorted entries", (index: Record<string, unknown>) => {
+            index.entries = [...(index.entries as unknown[])].reverse();
+        }],
+    ])("refuses an invalid mode index: %s", async (_label, mutate) => {
+        const indexPath = path.join(outDir, "index_base.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as Record<string, unknown>;
+        mutate(index);
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+
+        await expect(new OutcomeLibraryFolderReader().readModeIndex(outDir, "base"))
+            .rejects.toThrow(/mode "base"/);
+    });
+
+    it("refuses a symlinked outcomes file even when its basename is canonical", async () => {
+        const outcomesPath = path.join(outDir, "outcomes_base.jsonl");
+        const outside = path.join(path.dirname(outDir), `outside-${process.pid}-${Date.now()}.jsonl`);
+        fs.copyFileSync(outcomesPath, outside);
+        fs.rmSync(outcomesPath);
+        fs.symlinkSync(outside, outcomesPath);
+        try {
+            await expect(new OutcomeLibraryFolderReader().readModeIndex(outDir, "base"))
+                .rejects.toThrow(/regular file, not a symlink/);
+        } finally {
+            fs.rmSync(outside, {force: true});
+        }
+    });
+
     it("iterateModeOutcomes streams every outcome, in canonical id order, without ever holding more than one at a time", async () => {
         const reader = new OutcomeLibraryFolderReader();
         const seen: string[] = [];

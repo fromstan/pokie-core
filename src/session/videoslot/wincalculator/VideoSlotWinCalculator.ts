@@ -1,4 +1,5 @@
 import {SharedSlotMath, stableSlotMathJson} from "../../../wasm/math/SharedSlotMath.js";
+import {setRecordValue} from "../../../internal/recordValues.js";
 import {assertConfiguredSharedSlotMathStructure, assertSharedSlotMathConfig, resolveConfiguredSharedSlotMath, resolveImmutableSharedSlotMathForBet} from "./internal/resolveConfiguredSharedSlotMath.js";
 import {SharedSlotMathWinEvaluator} from "./SharedSlotMathWinEvaluator.js";
 import type {ScreenModifiers} from "../modifiers/ScreenModifiers.js";
@@ -152,54 +153,43 @@ export class VideoSlotWinCalculator<T extends string | number | symbol = string>
     }
 
     public getWinningLines(): Record<string, WinningLineDescribing<T>> {
-        return this.getWinEvaluationResult()
-            .getLineWins()
-            .reduce(
-                (acc, component) => ({
-                    ...acc,
-                    [component.getWinningLine().getLineId()]: this.toWinningLine(component),
-                }),
-                {} as Record<string, WinningLineDescribing<T>>,
-            );
+        const winningLines = {} as Record<string, WinningLineDescribing<T>>;
+        for (const component of this.getWinEvaluationResult().getLineWins()) {
+            setRecordValue(winningLines, component.getWinningLine().getLineId(), this.toWinningLine(component));
+        }
+        return winningLines;
     }
 
     public getWinningScatters(): Record<T, WinningScatterDescribing<T>> {
-        return this.getWinEvaluationResult()
-            .getScatterWins()
-            .reduce((acc, component) => {
-                acc[component.getWinningScatter().getSymbolId()] = this.toWinningScatter(component);
-                return acc;
-            }, {} as Record<T, WinningScatterDescribing<T>>);
+        const winningScatters = {} as Record<T, WinningScatterDescribing<T>>;
+        for (const component of this.getWinEvaluationResult().getScatterWins()) {
+            setRecordValue(winningScatters, component.getWinningScatter().getSymbolId(), this.toWinningScatter(component));
+        }
+        return winningScatters;
     }
 
     public getWinningClusters(): Record<string, WinningClusterDescribing<T>> {
-        return this.getWinEvaluationResult()
-            .getClusterWins()
-            .reduce(
-                (acc, component) => ({
-                    ...acc,
-                    [component.getId()]: this.toWinningCluster(component),
-                }),
-                {} as Record<string, WinningClusterDescribing<T>>,
-            );
+        const winningClusters = {} as Record<string, WinningClusterDescribing<T>>;
+        for (const component of this.getWinEvaluationResult().getClusterWins()) {
+            setRecordValue(winningClusters, component.getId(), this.toWinningCluster(component));
+        }
+        return winningClusters;
     }
 
     public getWinningValues(): Record<T, WinningValueDescribing<T>> {
-        return this.getWinEvaluationResult()
-            .getValueWins()
-            .reduce((acc, component) => {
-                acc[component.getWinningValue().getSymbolId()] = this.toWinningValue(component);
-                return acc;
-            }, {} as Record<T, WinningValueDescribing<T>>);
+        const winningValues = {} as Record<T, WinningValueDescribing<T>>;
+        for (const component of this.getWinEvaluationResult().getValueWins()) {
+            setRecordValue(winningValues, component.getWinningValue().getSymbolId(), this.toWinningValue(component));
+        }
+        return winningValues;
     }
 
     public getWinningWays(): Record<T, WinningWayDescribing<T>> {
-        return this.getWinEvaluationResult()
-            .getWaysWins()
-            .reduce((acc, component) => {
-                acc[component.getWinningWay().getSymbolId()] = this.toWinningWay(component);
-                return acc;
-            }, {} as Record<T, WinningWayDescribing<T>>);
+        const winningWays = {} as Record<T, WinningWayDescribing<T>>;
+        for (const component of this.getWinEvaluationResult().getWaysWins()) {
+            setRecordValue(winningWays, component.getWinningWay().getSymbolId(), this.toWinningWay(component));
+        }
+        return winningWays;
     }
 
     public getWinAmount(): number {

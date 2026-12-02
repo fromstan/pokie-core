@@ -54,7 +54,7 @@ export function prepareBlueprintForParSheetExport(
     validator: GameBlueprintValidating = new GameBlueprintValidator(),
 ): ParSheetBlueprintPreparation {
     const validationIssues = validator.validate(blueprint);
-    if (typeof blueprint === "object" && blueprint !== null && "screenGeometry" in blueprint) {
+    if (typeof blueprint === "object" && blueprint !== null && (blueprint as {screenGeometry?: unknown}).screenGeometry !== undefined) {
         return {
             blueprint: undefined,
             issues: [

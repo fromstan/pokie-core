@@ -89,6 +89,15 @@ import type {PreGeneratedSpinCommandResult} from "./PreGeneratedSpinCommandResul
 // attempt applied is individually reversed, and an already-saved session state is restored to what it
 // was before this attempt — see SpinCommandHandler's class doc comment for the same process-crash and
 // compensation-failure caveats, which apply here identically.
+function isStoredState(value: unknown): value is PreGeneratedSessionState {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+    const state = value as Record<string, unknown>;
+    return typeof state.libraryId === "string" && state.libraryId.length > 0 &&
+        typeof state.libraryHash === "string" && state.libraryHash.length > 0 &&
+        typeof state.seed === "string" && Number.isSafeInteger(state.roundsPlayed) && (state.roundsPlayed as number) >= 0 &&
+        (state.credits === undefined || (typeof state.credits === "number" && Number.isFinite(state.credits) && state.credits >= 0));
+}
+
 export class PreGeneratedSpinCommandHandler<T extends string | number = string> implements PreGeneratedSpinCommandHandling<T> {
     private readonly outcomeSource: PreGeneratedOutcomeSourcing<T>;
     private readonly wallet: TransactionalWalletPort;
@@ -130,8 +139,15 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
 
     private async handleSerialized(sessionId: string, requestId: string | undefined): Promise<PreGeneratedSpinCommandResult<T>> {
         const {state, version} = await this.loadState(sessionId);
-        if (!state) {
+        if (state === undefined) {
             return {status: "not-found", sessionId};
+        }
+        if (!isStoredState(state)) {
+            return {
+                status: "conflict",
+                sessionId,
+                reason: `Session "${sessionId}" has invalid persisted pre-generated state; refusing to draw or charge until the stored row is repaired.`,
+            };
         }
 
         // The draw always happens first — deterministic, no wallet/session side effects — so every check below
@@ -142,6 +158,13 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
         // there's nothing to compensate — unlike the storage-level version conflict below, which can only be
         // discovered after settlement has already run.
         const round = state.roundsPlayed + 1;
+        if (!Number.isSafeInteger(round)) {
+            return {
+                status: "conflict",
+                sessionId,
+                reason: `Session "${sessionId}" cannot advance past round ${state.roundsPlayed}: the next round index is not representable as a safe integer.`,
+            };
+        }
         const randomSource = new SeededWeightedOutcomeRandomSource(deriveDeterministicSeed(state.seed, round));
 
         let selection: PreGeneratedOutcomeSelection<T>;
@@ -218,17 +241,24 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
         const creditTransactionId = `${roundId}:${attemptId}:credit`;
         const appliedTransactionIds: string[] = [];
         let sessionStateSaved = false;
+        let newVersion: number | undefined;
 
         try {
-            const balanceBefore = await this.wallet.getBalance(sessionId);
-            let balanceAfter = await this.wallet.debit(sessionId, debitTransactionId, outcome.record.stake);
+            // A state revision's own credits are the linearization point. Deriving from a live wallet
+            // read would let another in-flight attempt on this session (which will be compensated if it
+            // loses) leak its temporary debit/credit into this result and its cached replay.
+            const balanceBefore = state.credits ?? await this.wallet.getBalance(sessionId);
+            let balanceAfter = balanceBefore;
+            await this.wallet.debit(sessionId, debitTransactionId, outcome.record.stake);
+            balanceAfter -= outcome.record.stake;
             appliedTransactionIds.push(debitTransactionId);
 
             const transactions: PreGeneratedRoundTransaction[] = [
                 {id: debitTransactionId, type: "debit", amount: outcome.record.stake},
             ];
             if (outcome.record.totalWin > 0) {
-                balanceAfter = await this.wallet.credit(sessionId, creditTransactionId, outcome.record.totalWin);
+                await this.wallet.credit(sessionId, creditTransactionId, outcome.record.totalWin);
+                balanceAfter += outcome.record.totalWin;
                 appliedTransactionIds.push(creditTransactionId);
                 transactions.push({id: creditTransactionId, type: "credit", amount: outcome.record.totalWin});
             }
@@ -252,9 +282,9 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
                 libraryHash: state.libraryHash,
                 seed: state.seed,
                 roundsPlayed: round,
+                credits: balanceAfter,
             };
 
-            let newVersion: number | undefined;
             if (isVersionedPreGeneratedSessionRepository(this.sessionRepository) && expectedVersion !== undefined) {
                 newVersion = await this.sessionRepository.saveVersioned(sessionId, newState, expectedVersion);
             } else {
@@ -272,7 +302,7 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
             return commandResult;
         } catch (error) {
             if (sessionStateSaved) {
-                await this.restoreSessionState(sessionId, state);
+                await this.restoreSessionState(sessionId, state, newVersion);
             }
             await this.reverseApplied(sessionId, appliedTransactionIds);
             if (error instanceof PreGeneratedSessionVersionConflictError) {
@@ -285,9 +315,15 @@ export class PreGeneratedSpinCommandHandler<T extends string | number = string> 
     // Best-effort compensating write, undoing this attempt's own sessionRepository.save() when a later
     // step (persisting the idempotency result) fails — see the class doc comment for the risk
     // discussion this shares with SpinCommandHandler's own restoreSessionState().
-    private async restoreSessionState(sessionId: string, state: PreGeneratedSessionState): Promise<void> {
+    private async restoreSessionState(sessionId: string, state: PreGeneratedSessionState, committedVersion: number | undefined): Promise<void> {
         try {
-            await this.sessionRepository.save(sessionId, state);
+            if (committedVersion !== undefined && isVersionedPreGeneratedSessionRepository(this.sessionRepository)) {
+                // Restore only our own just-committed revision. A plain save here could clobber a
+                // concurrent handler's newer state after this attempt's idempotency write failed.
+                await this.sessionRepository.saveVersioned(sessionId, state, committedVersion);
+            } else {
+                await this.sessionRepository.save(sessionId, state);
+            }
         } catch {
             // The error that triggered this restore is what the caller of handle() sees; a failure to
             // restore shouldn't replace or hide it.

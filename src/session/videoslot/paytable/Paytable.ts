@@ -49,7 +49,9 @@ export class Paytable<T extends string | number | symbol = string> implements Pa
             if (availableSymbols) {
                 for (const symbolId of availableSymbols) {
                     if (!wildSymbols?.some((wildSymbolId) => symbolId === wildSymbolId)) {
-                        paytableMap[bet][symbolId] = {};
+                        // defineProperty, not a plain assignment: a symbol literally named "__proto__"
+                        // would otherwise rewrite the map's prototype instead of becoming an own row.
+                        defineEnumerable(paytableMap[bet], symbolId, {});
                         if (autoFillPayouts && reelsNumber !== undefined) {
                             for (let k = 3; k <= reelsNumber; k++) {
                                 paytableMap[bet][symbolId][k] = (k - 2) * bet;
@@ -85,12 +87,12 @@ export class Paytable<T extends string | number | symbol = string> implements Pa
     }
 
     public toMap(): Record<number, Record<T, Record<number, number>>> {
-        return JSON.parse(JSON.stringify(this.paytableMap));
+        return clonePaytableMap(this.paytableMap);
     }
 
     public getAvailableSymbolsForBet(bet: number): T[] {
         const symbols = this.paytableMap[bet];
-        return symbols === undefined ? [] : Object.keys(symbols) as T[];
+        return symbols === undefined ? [] : enumerableKeys(symbols) as T[];
     }
 
     public setPayoutForSymbol(symbolId: T, times: number, betMultiplier: number, bet?: number) {
@@ -102,8 +104,8 @@ export class Paytable<T extends string | number | symbol = string> implements Pa
                 if (!this.paytableMap[numericBet]) {
                     this.paytableMap[numericBet] = {} as Record<T, Record<number, number>>;
                 }
-                if (!this.paytableMap[numericBet][symbolId]) {
-                    this.paytableMap[numericBet][symbolId] = {};
+                if (!Object.hasOwn(this.paytableMap[numericBet], symbolId)) {
+                    defineEnumerable(this.paytableMap[numericBet], symbolId, {});
                 }
                 this.paytableMap[numericBet][symbolId][times] = betMultiplier * numericBet;
             });
@@ -111,7 +113,40 @@ export class Paytable<T extends string | number | symbol = string> implements Pa
     }
 
     public fromMap(map: Record<number, Record<T, Record<number, number>>>): this {
-        this.paytableMap = JSON.parse(JSON.stringify(map));
+        this.paytableMap = clonePaytableMap(map);
         return this;
     }
+}
+
+function enumerableKeys(value: object): PropertyKey[] {
+    return Reflect.ownKeys(value).filter((key) => Reflect.getOwnPropertyDescriptor(value, key)?.enumerable === true);
+}
+
+function defineEnumerable(target: object, key: PropertyKey, value: unknown): void {
+    Reflect.defineProperty(target, key, {value, enumerable: true, configurable: true, writable: true});
+}
+
+// Paytable's own maps are plain data, not necessarily JSON: T may be a real Symbol, and JSON would
+// silently drop symbol-keyed rows (or turn symbol values into null). Copy every enumerable own key,
+// including symbols, while leaving the caller's nested objects isolated.
+function clonePaytableMap<T extends string | number | symbol>(
+    map: Record<number, Record<T, Record<number, number>>>,
+): Record<number, Record<T, Record<number, number>>> {
+    const copy = {} as Record<number, Record<T, Record<number, number>>>;
+    for (const betKey of enumerableKeys(map)) {
+        const betSymbols = map[betKey as unknown as number];
+        if (betSymbols === null || typeof betSymbols !== "object") continue;
+        const symbolsCopy = {} as Record<T, Record<number, number>>;
+        for (const symbolKey of enumerableKeys(betSymbols)) {
+            const counts = betSymbols[symbolKey as unknown as T];
+            if (counts === null || typeof counts !== "object") continue;
+            const countsCopy = {} as Record<number, number>;
+            for (const countKey of enumerableKeys(counts)) {
+                countsCopy[countKey as unknown as number] = counts[countKey as unknown as number];
+            }
+            Reflect.defineProperty(symbolsCopy, symbolKey, {value: countsCopy, enumerable: true, configurable: true, writable: true});
+        }
+        defineEnumerable(copy, betKey, symbolsCopy);
+    }
+    return copy;
 }

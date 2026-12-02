@@ -9,6 +9,7 @@ import type {
     VideoSlotInitialNetworkData,
     VideoSlotRoundNetworkData,
     WinningClusterNetworkData,
+    WinningLineNetworkData,
     WinningScatterNetworkData,
     WinningValueNetworkData,
     WinningWayNetworkData,
@@ -20,7 +21,7 @@ import type {WinningClusterDescribing} from "../../session/videoslot/WinningClus
 import type {WinningValueDescribing} from "../../session/videoslot/WinningValueDescribing.js";
 import type {WinningWayDescribing} from "../../session/videoslot/WinningWayDescribing.js";
 import {WinEvaluationResult} from "../../session/videoslot/winevaluation/WinEvaluationResult.js";
-import {recordValues} from "../../internal/recordValues.js";
+import {recordValues, setRecordValue} from "../../internal/recordValues.js";
 
 export class VideoSlotSessionSerializer<T extends string | number | symbol = string>
 implements VideoSlotSessionSerializing<T> {
@@ -83,81 +84,72 @@ implements VideoSlotSessionSerializing<T> {
             winEvaluationResult: serializeWinEvaluationResult(winEvaluationResult),
         };
         if (Object.keys(winningLines).length > 0) {
-            r.winningLines = Object.values(winningLines).reduce((acc, line) => {
-                return {
-                    ...acc,
-                    [line.getLineId()]: {
-                        definition: line.getDefinition(),
-                        pattern: line.getPattern(),
-                        symbolId: line.getSymbolId(),
-                        lineId: line.getLineId(),
-                        symbolsPositions: line.getSymbolsPositions(),
-                        wildSymbolsPositions: line.getWildSymbolsPositions(),
-                        winAmount: line.getWinAmount(),
-                    },
-                };
-            }, {});
+            const lines: Record<string, WinningLineNetworkData<T>> = {};
+            for (const line of Object.values(winningLines)) {
+                setRecordValue(lines, line.getLineId(), {
+                    definition: line.getDefinition(),
+                    pattern: line.getPattern(),
+                    symbolId: line.getSymbolId(),
+                    lineId: line.getLineId(),
+                    symbolsPositions: line.getSymbolsPositions(),
+                    wildSymbolsPositions: line.getWildSymbolsPositions(),
+                    winAmount: line.getWinAmount(),
+                });
+            }
+            r.winningLines = lines;
         }
         if (Object.keys(winningScatters).length > 0) {
-            r.winningScatters = recordValues(winningScatters).reduce(
-                (acc, scatter) => ({
-                    ...acc,
-                    [scatter.getSymbolId()]: {
-                        symbolId: scatter.getSymbolId(),
-                        symbolsPositions: scatter.getSymbolsPositions(),
-                        winAmount: scatter.getWinAmount(),
-                    },
-                }),
-                {} as Record<T, WinningScatterNetworkData<T>>,
-            );
+            const scatters = {} as Record<T, WinningScatterNetworkData<T>>;
+            for (const scatter of recordValues(winningScatters)) {
+                setRecordValue(scatters, scatter.getSymbolId(), {
+                    symbolId: scatter.getSymbolId(),
+                    symbolsPositions: scatter.getSymbolsPositions(),
+                    winAmount: scatter.getWinAmount(),
+                });
+            }
+            r.winningScatters = scatters;
         }
         // getWinningClusters is optional on VideoSlotSessionHandling (cluster-pay is an opt-in
         // extension, see VideoSlotWinDetermining), so existing sessions that never implement it
         // still serialize unchanged.
         if (Object.keys(winningClusters).length > 0) {
-            r.winningClusters = Object.entries(winningClusters).reduce(
-                (acc, [clusterId, cluster]) => ({
-                    ...acc,
-                    [clusterId]: {
-                        symbolId: cluster.getSymbolId(),
-                        symbolsPositions: cluster.getSymbolsPositions(),
-                        winAmount: cluster.getWinAmount(),
-                    },
-                }),
-                {} as Record<string, WinningClusterNetworkData<T>>,
-            );
+            const clusters: Record<string, WinningClusterNetworkData<T>> = {};
+            for (const [clusterId, cluster] of Object.entries(winningClusters)) {
+                setRecordValue(clusters, clusterId, {
+                    symbolId: cluster.getSymbolId(),
+                    symbolsPositions: cluster.getSymbolsPositions(),
+                    winAmount: cluster.getWinAmount(),
+                });
+            }
+            r.winningClusters = clusters;
         }
         // getWinningValues is optional on VideoSlotSessionHandling for the same reason as
         // getWinningClusters — value-pay is an opt-in extension (see VideoSlotWinDetermining).
         if (Object.keys(winningValues).length > 0) {
-            r.winningValues = recordValues(winningValues).reduce(
-                (acc, value) => ({
-                    ...acc,
-                    [value.getSymbolId()]: {
-                        symbolId: value.getSymbolId(),
-                        symbolsPositions: value.getSymbolsPositions(),
-                        winAmount: value.getWinAmount(),
-                    },
-                }),
-                {} as Record<T, WinningValueNetworkData<T>>,
-            );
+            const values = {} as Record<T, WinningValueNetworkData<T>>;
+            for (const value of recordValues(winningValues)) {
+                setRecordValue(values, value.getSymbolId(), {
+                    symbolId: value.getSymbolId(),
+                    symbolsPositions: value.getSymbolsPositions(),
+                    winAmount: value.getWinAmount(),
+                });
+            }
+            r.winningValues = values;
         }
         // getWinningWays is optional on VideoSlotSessionHandling for the same reason as
         // getWinningClusters/getWinningValues — ways-pay is an opt-in extension (see
         // VideoSlotWinDetermining).
         if (Object.keys(winningWays).length > 0) {
-            r.winningWays = recordValues(winningWays).reduce(
-                (acc, way) => ({
-                    ...acc,
-                    [way.getSymbolId()]: {
-                        symbolId: way.getSymbolId(),
-                        symbolsPositions: way.getSymbolsPositions(),
-                        waysCount: way.getWaysCount(),
-                        winAmount: way.getWinAmount(),
-                    },
-                }),
-                {} as Record<T, WinningWayNetworkData<T>>,
-            );
+            const ways = {} as Record<T, WinningWayNetworkData<T>>;
+            for (const way of recordValues(winningWays)) {
+                setRecordValue(ways, way.getSymbolId(), {
+                    symbolId: way.getSymbolId(),
+                    symbolsPositions: way.getSymbolsPositions(),
+                    waysCount: way.getWaysCount(),
+                    winAmount: way.getWinAmount(),
+                });
+            }
+            r.winningWays = ways;
         }
         if (supportsBetModeSelecting(session)) {
             r.betModeId = session.getBetModeId();

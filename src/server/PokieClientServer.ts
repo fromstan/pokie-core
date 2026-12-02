@@ -58,11 +58,14 @@ export class PokieClientServer implements PokieClientServerHandling {
 
     public stop(): Promise<void> {
         return new Promise((resolve, reject) => {
-            if (!this.server) {
+            const server = this.server;
+            if (!server) {
+                // Already stopped: stop() is an idempotent lifecycle boundary, not a one-shot call.
                 resolve();
                 return;
             }
-            this.server.close((error) => {
+            this.server = undefined;
+            server.close((error) => {
                 if (error) {
                     reject(error);
                     return;
@@ -73,7 +76,15 @@ export class PokieClientServer implements PokieClientServerHandling {
     }
 
     private handleRequest(req: IncomingMessage, res: ServerResponse): void {
-        const url = new URL(req.url ?? "/", "http://localhost");
+        let url: URL;
+        try {
+            url = new URL(req.url ?? "/", "http://localhost");
+        } catch {
+            // An absolute-form request target such as "http://[" is caller input. An uncaught
+            // TypeError here would terminate the whole player server for every session.
+            this.sendJson(res, 400, {error: "Malformed request URL."});
+            return;
+        }
 
         if (req.method === "GET" && url.pathname === "/config") {
             this.sendJson(res, 200, {apiBaseUrl: `http://${this.apiAddress.host}:${this.apiAddress.port}`});
@@ -116,16 +127,43 @@ export class PokieClientServer implements PokieClientServerHandling {
         if (resolved !== this.clientRoot && !resolved.startsWith(rootWithSep)) {
             return undefined;
         }
-        if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+        // The lexical containment check above is not enough once symlinks are involved: a link
+        // inside clientRoot could point at any file on the machine. Resolve both sides physically and
+        // reject anything whose real target leaves the real clientRoot.
+        try {
+            const realRoot = fs.realpathSync(this.clientRoot);
+            const realResolved = fs.realpathSync(resolved);
+            if (realResolved !== realRoot && !realResolved.startsWith(realRoot + path.sep)) {
+                return undefined;
+            }
+            if (!fs.statSync(realResolved).isFile()) {
+                return undefined;
+            }
+            return realResolved;
+        } catch {
             return undefined;
         }
-        return resolved;
     }
 
     private sendFile(res: ServerResponse, filePath: string): void {
+        let contents: Buffer;
+        try {
+            contents = fs.readFileSync(filePath);
+        } catch (error) {
+            // The file existed during resolveStaticFilePath(), but a rebuild/deletion/permission
+            // change can still make the actual read fail. An uncaught throw here would take down the
+            // whole player server for every session, so report an HTTP failure instead.
+            const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
+            this.sendJson(res, missing ? 404 : 500, {
+                error: missing
+                    ? `Not found: ${path.basename(filePath)}`
+                    : `Could not read static file: ${path.basename(filePath)}.`,
+            });
+            return;
+        }
         const contentType = CONTENT_TYPES[path.extname(filePath)] ?? "application/octet-stream";
         res.writeHead(200, {"Content-Type": contentType});
-        res.end(fs.readFileSync(filePath));
+        res.end(contents);
     }
 
     private sendJson(res: ServerResponse, statusCode: number, body: unknown): void {

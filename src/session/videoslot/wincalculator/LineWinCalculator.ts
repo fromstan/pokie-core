@@ -1,4 +1,5 @@
 import {projectEvaluationSymbols, validateEvaluationPaylines} from "../coordinates/projectSymbolsCombination.js";
+import {setRecordValue} from "../../../internal/recordValues.js";
 import type {LineWinCalculating} from "./LineWinCalculating.js";
 import type {SymbolsCombinationDescribing} from "../combinations/SymbolsCombinationDescribing.js";
 import {SymbolsCombinationsAnalyzer} from "../combinations/SymbolsCombinationsAnalyzer.js";
@@ -37,7 +38,7 @@ export class LineWinCalculator<T extends string | number | symbol = string> impl
                 !this.config.getScatterSymbols().some((scatter) => scatter === line.getSymbolId()) &&
                 line.getWinAmount() > 0
             ) {
-                winningLines[line.getLineId()] = line;
+                setRecordValue(winningLines, line.getLineId(), line);
             }
         });
         return winningLines;

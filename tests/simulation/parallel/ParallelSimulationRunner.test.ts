@@ -254,6 +254,17 @@ describe("ParallelSimulationRunner (workers=1, in-process)", () => {
         await expect(makeRunner(2.5).run()).rejects.toThrow(/workers.*integer between 1 and/i);
         await expect(makeRunner(10_000).run()).rejects.toThrow(/workers.*integer between 1 and/i);
     });
+
+    test("rejects fractional, negative, and non-finite round counts instead of playing ceil(rounds)", async () => {
+        const game = createFakeGame();
+        const makeRunner = (rounds: number) =>
+            new ParallelSimulationRunner("/fake/root", rounds, {loadGame: () => Promise.resolve(game)});
+
+        await expect(makeRunner(1.5).run()).rejects.toThrow(/rounds.*non-negative safe integer/i);
+        await expect(makeRunner(-1).run()).rejects.toThrow(/rounds.*non-negative safe integer/i);
+        await expect(makeRunner(Number.NaN).run()).rejects.toThrow(/rounds.*non-negative safe integer/i);
+        await expect(makeRunner(Number.POSITIVE_INFINITY).run()).rejects.toThrow(/rounds.*non-negative safe integer/i);
+    });
 });
 
 // workers>1 tests below all inject a fake SimulationWorkerCoordinator (via createWorkerCoordinator) to

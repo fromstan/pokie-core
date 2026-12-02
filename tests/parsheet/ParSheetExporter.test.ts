@@ -387,6 +387,12 @@ describe("ParSheetExporter", () => {
         expect(fs.existsSync(filePath)).toBe(false);
     });
 
+    it("treats an explicitly undefined screenGeometry as absent", async () => {
+        const issues = await new ParSheetExporter("1").exportToFile({...blueprint, screenGeometry: undefined}, filePath);
+        expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
+        expect(fs.existsSync(filePath)).toBe(true);
+    });
+
     it.each(["cancel", "write failure"])(
         "drains real workbook serialization and removes owned staging on %s",
         async (kind) => {

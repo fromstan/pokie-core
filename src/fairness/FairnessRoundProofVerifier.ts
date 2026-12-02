@@ -2,7 +2,7 @@ import type {WeightedOutcomeRandomSource} from "../pregenerated/WeightedOutcomeR
 import {WeightedOutcomeSelectionError} from "../pregenerated/WeightedOutcomeSelectionError.js";
 import type {ValidationIssue} from "../validation/ValidationIssue.js";
 import {OutcomeLibraryFolderInvariantError} from "../weightedoutcome/folder/OutcomeLibraryFolderInvariantError.js";
-import {OutcomeLibraryFolderReader} from "../weightedoutcome/folder/OutcomeLibraryFolderReader.js";
+import {OutcomeLibraryFolderModeIndexInvalidError, OutcomeLibraryFolderReader} from "../weightedoutcome/folder/OutcomeLibraryFolderReader.js";
 import type {OutcomeLibraryFolderReading} from "../weightedoutcome/folder/OutcomeLibraryFolderReading.js";
 import {computeFairnessCommitmentHash} from "./computeFairnessCommitmentHash.js";
 import type {FairnessCommitment} from "./FairnessCommitment.js";
@@ -233,6 +233,8 @@ export class FairnessRoundProofVerifier implements FairnessRoundProofVerifying {
             if (error instanceof FairnessBundleDriftError) {
                 issues.push({code: "fairness-verify-bundle-drift", severity: "error", message: error.message});
             } else if (error instanceof FairnessModeIndexInvalidError) {
+                issues.push({code: "fairness-verify-mode-index-invalid", severity: "error", message: error.message});
+            } else if (error instanceof OutcomeLibraryFolderModeIndexInvalidError) {
                 issues.push({code: "fairness-verify-mode-index-invalid", severity: "error", message: error.message});
             } else if (error instanceof OutcomeLibraryFolderInvariantError || error instanceof WeightedOutcomeSelectionError) {
                 issues.push({

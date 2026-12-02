@@ -1,3 +1,4 @@
+import {computeWeightedOutcomeLibraryHash} from "../weightedoutcome/computeWeightedOutcomeLibraryHash.js";
 import {deriveDeterministicSeed} from "./deriveDeterministicSeed.js";
 import type {PreGeneratedRoundReplayDescriptor} from "./PreGeneratedRoundReplayDescriptor.js";
 import type {PreGeneratedRoundReplayOptions} from "./PreGeneratedRoundReplayOptions.js";
@@ -27,6 +28,13 @@ export class PreGeneratedRoundReplayer implements PreGeneratedRoundReplaying {
         }
         if (typeof libraryHash !== "string" || libraryHash.trim().length === 0) {
             throw new Error("libraryHash must be a non-empty string; open the original outcome-library bundle before exact replay.");
+        }
+        const actualHash = computeWeightedOutcomeLibraryHash(library);
+        if (libraryHash !== actualHash) {
+            throw new Error(
+                `libraryHash "${libraryHash}" does not match library "${library.libraryId}"'s actual hash "${actualHash}"; ` +
+                    "restore the original outcome-library bundle before exact replay.",
+            );
         }
         if (!Number.isInteger(round) || round < 1) {
             throw new Error(`round must be a positive integer, got ${round}.`);

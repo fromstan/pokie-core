@@ -382,8 +382,11 @@ export class SpinCommandHandler implements SpinCommandHandling, RepositoryComman
     }
 
     private failureResult(error: unknown, sessionId: string): SpinCommandResult {
-        return {...((error instanceof RuntimeCommandError && error.retryDisposition) ? {retryDisposition: error.retryDisposition} : {}), status: error instanceof RuntimeCommandError ? error.code : "execution-error",
-            sessionId, reason: error instanceof Error ? error.message : String(error)};
+        let status: SpinCommandResult["status"] = "execution-error";
+        if (error instanceof SessionStateCorruptError) status = "corrupt-state";
+        else if (error instanceof RuntimeCommandError) status = error.code;
+        return {...((error instanceof RuntimeCommandError && error.retryDisposition) ? {retryDisposition: error.retryDisposition} : {}),
+            status, sessionId, reason: error instanceof Error ? error.message : String(error)};
     }
 
     private trackDelivery(work: Promise<SpinCommandResult>): Promise<SpinCommandResult> {
@@ -610,9 +613,7 @@ export class SpinCommandHandler implements SpinCommandHandling, RepositoryComman
             // Independent saved-stage state/result writes share the existing operation log.
             // Finish publication before letting a successor move beyond the revision that
             // proves a settled transition was saved; otherwise that proof would be lost.
-            const incomplete = await this.operationLog.listIncomplete().catch(error => {
-                throw new RuntimeCommandError("storage-error", error);
-            });
+            const incomplete = await this.operationLog.listIncomplete().catch(error => this.storageFailure(error));
             for (const record of incomplete) {
                 if (record.sessionId !== sessionId || record.requestId === requestId || record.capturedResult?.deliveryOnly !== true) continue;
                 const recovered = await this.reconcilePendingAttempt(sessionId, record.requestId);
@@ -784,7 +785,7 @@ export class SpinCommandHandler implements SpinCommandHandling, RepositoryComman
         try {
             return cloneSessionData(await this.idempotencyRepository.load(sessionId, requestId));
         } catch (error) {
-            throw new RuntimeCommandError("storage-error", error);
+            return this.storageFailure(error);
         }
     }
 
@@ -792,8 +793,14 @@ export class SpinCommandHandler implements SpinCommandHandling, RepositoryComman
         try {
             return cloneSessionData(await this.operationLog.load(sessionId, requestId));
         } catch (error) {
-            throw new RuntimeCommandError("storage-error", error);
+            return this.storageFailure(error);
         }
+    }
+
+    /** Corrupt persisted rows already have a typed classification; everything else is operational. */
+    private storageFailure(error: unknown): never {
+        if (error instanceof SessionStateCorruptError) throw error;
+        throw new RuntimeCommandError("storage-error", error);
     }
 
     private validatePendingState(record: SpinOperationRecord, sessionId: string, requestId: string): ReturnType<typeof validatePersistedSession> {

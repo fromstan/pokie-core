@@ -190,6 +190,27 @@ describe("ParSheetImporter", () => {
         );
     });
 
+    it("rejects a formula cell with no cached result instead of silently dropping its value", async () => {
+        const workbook = new ExcelJS.Workbook();
+        const sheets = {...validSheets, AvailableBets: [["Bet"], [1], [2]]};
+        for (const [name, rows] of Object.entries(sheets)) {
+            const worksheet = workbook.addWorksheet(name);
+            rows.forEach((row) => worksheet.addRow(row as ExcelJS.CellValue[]));
+        }
+        workbook.getWorksheet("AvailableBets")!.getCell("A2").value = {formula: "1+1"};
+        await workbook.xlsx.writeFile(filePath);
+
+        const {issues} = await new ParSheetImporter().importFromFile(filePath);
+
+        expect(issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({
+                code: "parsheet-formula-cell-unresolved",
+                severity: "error",
+                details: {sheet: "AvailableBets", count: 1, cells: ["A2"]},
+            }),
+        ]));
+    });
+
     it("warns when there is no Meta sheet", async () => {
         await writeWorkbook(validSheets);
         const importer = new ParSheetImporter();

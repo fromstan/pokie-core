@@ -126,6 +126,7 @@ export class ParallelSimulationRunner {
     // a synchronous try/catch just around the call to run() itself.
     public run(): Promise<ParallelSimulationResult> {
         try {
+            this.validateRounds(this.rounds);
             const workers = this.validateWorkers(this.options.workers ?? 1);
             this.validateConvergence(this.options.convergence);
             if (this.options.signal?.aborted) {
@@ -371,6 +372,12 @@ export class ParallelSimulationRunner {
         }
         if (convergence.stableChecks !== undefined && (!Number.isInteger(convergence.stableChecks) || convergence.stableChecks <= 0)) {
             throw new Error(`"convergence.stableChecks" must be a positive integer, got ${convergence.stableChecks}.`);
+        }
+    }
+
+    private validateRounds(rounds: number): void {
+        if (!Number.isSafeInteger(rounds) || rounds < 0) {
+            throw new Error(`"rounds" must be a non-negative safe integer, got ${String(rounds)}.`);
         }
     }
 

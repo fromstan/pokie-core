@@ -66,4 +66,50 @@ describe("StakeEngineBundleStreamingExporter", () => {
         expect(books.map((book) => book.id)).toEqual([0, 1, 2]);
         expect(books.map((book) => book.payoutMultiplier)).toEqual([0, 200, 500]);
     });
+
+    it("reports an empty source mode instead of succeeding with no output", async () => {
+        const emptyReader = {
+            readModeIndex() {
+                return Promise.resolve({
+                    schemaVersion: 2, modeName: "base", libraryId: "empty", librarySchemaVersion: 2,
+                    libraryHash: `sha256:${"0".repeat(64)}`, outcomeCount: 0, totalWeight: 0,
+                    outcomesFile: "outcomes_base.jsonl", entries: [],
+                });
+            },
+            async *iterateModeOutcomes() {
+                yield* [];
+            },
+        } as never;
+        const result = await new StakeEngineBundleStreamingExporter<string>("1.3.0", undefined, emptyReader).exportToDirectory(
+            [{modeName: "base", cost: 1, libraryDir, libraryModeName: "base"}],
+            outDir,
+        );
+
+        expect(result.issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "stakeengine-mode-empty"}),
+        ]));
+        expect(result.files).toEqual([]);
+        expect(fs.existsSync(outDir)).toBe(false);
+    });
+
+    it("refuses a source index that points its outcomes outside the bundle and publishes nothing", async () => {
+        const library = buildStakeEngineTestLibrary({libraryId: "stream-base", betMode: "base", stake: 1});
+        await new OutcomeLibraryFolderWriter("1.3.0").writeToDirectory(
+            [{modeName: "base", libraryId: "stream-base", outcomes: library.outcomes}],
+            libraryDir,
+        );
+        const outsideDir = path.join(tmpRoot, "outside");
+        fs.mkdirSync(outsideDir);
+        fs.renameSync(path.join(libraryDir, "outcomes_base.jsonl"), path.join(outsideDir, "outcomes_base.jsonl"));
+        const indexPath = path.join(libraryDir, "index_base.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as {outcomesFile: string};
+        index.outcomesFile = "../outside/outcomes_base.jsonl";
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+
+        await expect(new StakeEngineBundleStreamingExporter<string>("1.3.0").exportToDirectory(
+            [{modeName: "base", cost: 1, libraryDir, libraryModeName: "base"}],
+            outDir,
+        )).rejects.toThrow(/outcomesFile must be "outcomes_base\.jsonl"/);
+        expect(fs.existsSync(outDir)).toBe(false);
+    });
 });

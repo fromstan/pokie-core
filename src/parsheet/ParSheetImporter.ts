@@ -400,11 +400,13 @@ function recordManifestDefaults(rows: SheetGrid, facts: ConversionFact[], sheetN
 function sheetToGrid(worksheet: ExcelJS.Worksheet, sheetName: string, issues: ValidationIssue[], facts: ConversionFact[]): SheetGrid {
     const grid: SheetGrid = [];
     let formulaCellCount = 0;
+    const unresolvedFormulas: string[] = [];
     worksheet.eachRow({includeEmpty: true}, (row) => {
         const cells: unknown[] = [];
         row.eachCell({includeEmpty: true}, (cell) => {
             if (isFormulaCellValue(cell.value)) {
                 formulaCellCount++;
+                if (cell.value.result === undefined || cell.value.result === null) unresolvedFormulas.push(cell.address);
             }
             cells.push(cellValueToPrimitive(cell.value));
         });
@@ -421,6 +423,17 @@ function sheetToGrid(worksheet: ExcelJS.Worksheet, sheetName: string, issues: Va
         message: `Sheet "${sheetName}" has data in column ${index + 1} without a header; that data is ignored.`,
         details: {sheet: sheetName, column: index + 1},
     });
+    if (unresolvedFormulas.length > 0) {
+        issues.push({
+            code: "parsheet-formula-cell-unresolved",
+            severity: "error",
+            message:
+                `Sheet "${sheetName}" has ${unresolvedFormulas.length} formula cell(s) with no cached result ` +
+                `(${unresolvedFormulas.join(", ")}). "pokie par import" cannot materialize an unevaluated formula; ` +
+                "recalculate the workbook and save it with cached results before importing.",
+            details: {sheet: sheetName, count: unresolvedFormulas.length, cells: unresolvedFormulas},
+        });
+    }
     if (formulaCellCount > 0) {
         facts.push({
             kind: "formulaMaterialized",

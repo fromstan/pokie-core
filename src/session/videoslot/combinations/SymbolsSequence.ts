@@ -137,17 +137,17 @@ export class SymbolsSequence<T extends string | number | symbol = string> implem
     }
 
     public fromSymbolsWeights(symbolsWeights: Record<T, number>, sequenceLength = 50): this {
-        const weightsSum = Object.values<number>(symbolsWeights).reduce((sum, val) => sum + val, 0);
+        const keys = enumerableKeys(symbolsWeights);
+        const weightsSum = keys.reduce<number>((sum, key) => sum + symbolsWeights[key as unknown as T], 0);
         if (weightsSum !== 100) {
             throw "Wrong weights data. Expected sum of values is 100, but actual is " + weightsSum;
         }
         const symbols: T[] = [];
-        // Record keys always come back as strings from `for...in`/`Object.keys`, even when T is
-        // numeric — the underlying object property lookup below still works because JS coerces
-        // numeric-looking keys transparently, so casting the key back to T here is safe.
-        for (const symbolId in symbolsWeights) {
-            if (symbolsWeights[symbolId] !== undefined) {
-                const symbolCount = Math.round((symbolsWeights[symbolId] / 100) * sequenceLength);
+        // Reflect.ownKeys, not for...in/Object.keys: a real Symbol key is a valid T here and must not
+        // be silently skipped. Numeric-looking string keys still work through normal property lookup.
+        for (const symbolId of keys) {
+            if (symbolsWeights[symbolId as unknown as T] !== undefined) {
+                const symbolCount = Math.round((symbolsWeights[symbolId as unknown as T] / 100) * sequenceLength);
                 symbols.push(...Array<T>(symbolCount).fill(symbolId as unknown as T));
             }
         }
@@ -157,9 +157,9 @@ export class SymbolsSequence<T extends string | number | symbol = string> implem
 
     public fromNumbersOfSymbols(symbolsNumbers: Record<T, number>): this {
         const symbols: T[] = [];
-        for (const symbolId in symbolsNumbers) {
-            if (symbolsNumbers[symbolId] !== undefined) {
-                symbols.push(...Array<T>(symbolsNumbers[symbolId]).fill(symbolId as unknown as T));
+        for (const symbolId of enumerableKeys(symbolsNumbers)) {
+            if (symbolsNumbers[symbolId as unknown as T] !== undefined) {
+                symbols.push(...Array<T>(symbolsNumbers[symbolId as unknown as T]).fill(symbolId as unknown as T));
             }
         }
         this.sequence = symbols;
@@ -195,4 +195,8 @@ export class SymbolsSequence<T extends string | number | symbol = string> implem
             return this.sequence.length - 1 - (Math.abs(index + 1) % this.sequence.length);
         }
     }
+}
+
+function enumerableKeys(value: object): PropertyKey[] {
+    return Reflect.ownKeys(value).filter((key) => Reflect.getOwnPropertyDescriptor(value, key)?.enumerable === true);
 }

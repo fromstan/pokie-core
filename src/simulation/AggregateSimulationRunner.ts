@@ -69,6 +69,9 @@ export class AggregateSimulationRunner {
     ) {
         this.session = session;
         this.observationRequest = observationRequest;
+        if (rounds !== Number.POSITIVE_INFINITY && (!Number.isSafeInteger(rounds) || rounds < 0)) {
+            throw new Error(`"rounds" must be a non-negative safe integer or Infinity, got ${String(rounds)}.`);
+        }
         this.rounds = rounds;
         this.playStrategy = playStrategy;
         this.roundCategoryDeterminer = roundCategoryDeterminer === undefined ? createDefaultRoundCategoryDeterminer() : roundCategoryDeterminer;

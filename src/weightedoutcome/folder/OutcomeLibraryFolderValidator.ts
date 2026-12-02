@@ -20,6 +20,34 @@ const MODE_NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
 // recordHash addition, each index entry's own per-record hash too.
 const SHA256_HASH_PATTERN = /^sha256:[0-9a-f]{64}$/;
 
+
+function isFiniteUnitInterval(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+function isWeightedOutcomeLibraryAnalysis(value: unknown): boolean {
+    if (!isRecord(value)) return false;
+    if (!isPositiveSafeInteger((value as {totalWeight?: unknown}).totalWeight)) return false;
+    for (const field of ["rtp", "hitFrequency", "zeroWinFrequency", "variance", "standardDeviation", "maxWin", "maxWinProbability"] as const) {
+        const metric = (value as Record<string, unknown>)[field];
+        if (typeof metric !== "number" || !Number.isFinite(metric) || metric < 0) return false;
+    }
+    if (!isFiniteUnitInterval((value as {hitFrequency?: unknown}).hitFrequency) ||
+        !isFiniteUnitInterval((value as {zeroWinFrequency?: unknown}).zeroWinFrequency) ||
+        !isFiniteUnitInterval((value as {maxWinProbability?: unknown}).maxWinProbability)) return false;
+    const distribution = (value as {payoutDistribution?: unknown}).payoutDistribution;
+    if (!Array.isArray(distribution) || distribution.length === 0) return false;
+    return distribution.every((bucket) => isRecord(bucket) &&
+        typeof (bucket as {payoutMultiplier?: unknown}).payoutMultiplier === "number" &&
+        Number.isFinite((bucket as {payoutMultiplier: number}).payoutMultiplier) &&
+        (bucket as {payoutMultiplier: number}).payoutMultiplier >= 0 &&
+        isFiniteUnitInterval((bucket as {probability?: unknown}).probability));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function isNonEmptyString(value: unknown): value is string {
     return typeof value === "string" && value.trim().length > 0;
 }
@@ -209,8 +237,8 @@ export class OutcomeLibraryFolderValidator<T extends string | number = string> i
             if (!isPositiveSafeInteger(entry.totalWeight)) {
                 fieldInvalid("totalWeight", "must be a positive safe integer");
             }
-            if (typeof entry.analysis !== "object" || entry.analysis === null) {
-                fieldInvalid("analysis", "must be an object");
+            if (!isWeightedOutcomeLibraryAnalysis(entry.analysis)) {
+                fieldInvalid("analysis", "must be a complete finite analysis object");
             }
 
             if (!this.validateModeFilename("index.json", modeName, "indexFile", `index_${modeName}.json`, entry.indexFile, issues)) {
@@ -907,6 +935,22 @@ export class OutcomeLibraryFolderValidator<T extends string | number = string> i
                             `"${String(current.pokieVersion)}") that does not match index.json's own game (id "${manifest.game.id}", version ` +
                             `"${manifest.game.version}") / configHash ("${String(manifest.configHash)}") / recordPokieVersion ` +
                             `("${String(manifest.recordPokieVersion)}").`,
+                            details: {modeName},
+                        });
+                        sawError = true;
+                        continue;
+                    }
+                    const generator = modeEntry.generator;
+                    if (generator !== undefined && (generator.game.id !== current.gameId || generator.game.version !== current.gameVersion ||
+                        (generator.configHash !== undefined && generator.configHash !== current.configHash))) {
+                        issues.push({
+                            code: "outcome-library-folder-generator-mismatch",
+                            severity: "error",
+                            message:
+                                `mode "${modeName}": the stored generator identity (game "${generator.game.id}" ` +
+                                `v${generator.game.version}${generator.configHash === undefined ? "" : `, configHash "${generator.configHash}"`}) ` +
+                                `does not match the outcomes' own origin (game "${String(current.gameId)}" v${String(current.gameVersion)}` +
+                                `${current.configHash === undefined ? "" : `, configHash "${String(current.configHash)}"`}).`,
                             details: {modeName},
                         });
                         sawError = true;

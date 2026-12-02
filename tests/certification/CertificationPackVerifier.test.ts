@@ -51,4 +51,40 @@ describe("CertificationPackVerifier template authority", () => {
             expect.objectContaining({severity: "error", code: "certification-pack-authority-mismatch", message: expect.stringContaining("differs from the default template")}),
         ]));
     });
+
+    it("reports a missing index.json as a structural error instead of throwing", async () => {
+        fs.rmSync(path.join(certDir, "index.json"));
+        const issues = await new CertificationPackVerifier().verify(certDir, {sourceLibraryDir: libraryDir});
+        expect(issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "certification-pack-bundle-manifest-missing"}),
+        ]));
+    });
+
+    it("reports a missing samples attachment", async () => {
+        fs.rmSync(path.join(certDir, "samples_base.jsonl"));
+        const issues = await new CertificationPackVerifier().verify(certDir, {sourceLibraryDir: libraryDir});
+        expect(issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "certification-pack-bundle-samples-file-missing"}),
+        ]));
+    });
+
+    it("refuses a samplesFile path escaping the pack", async () => {
+        const indexFile = path.join(certDir, "index.json");
+        const index = JSON.parse(fs.readFileSync(indexFile, "utf-8")) as {modes: {samplesFile: string}[]};
+        index.modes[0].samplesFile = "../outside.jsonl";
+        fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
+        fs.writeFileSync(path.join(tmpRoot, "outside.jsonl"), fs.readFileSync(path.join(certDir, "samples_base.jsonl")));
+        const issues = await new CertificationPackVerifier().verify(certDir, {sourceLibraryDir: libraryDir});
+        expect(issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "certification-pack-verify-path-unsafe"}),
+        ]));
+    });
+
+    it("detects a tampered rendered pack file", async () => {
+        fs.appendFileSync(path.join(certDir, "pack.pdf"), "\n");
+        const issues = await new CertificationPackVerifier().verify(certDir, {sourceLibraryDir: libraryDir});
+        expect(issues).toEqual(expect.arrayContaining([
+            expect.objectContaining({severity: "error", code: "certification-pack-invalid"}),
+        ]));
+    });
 });

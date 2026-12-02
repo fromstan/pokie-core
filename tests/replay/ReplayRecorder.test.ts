@@ -1,7 +1,7 @@
 import {generatedMechanicsGame, replayModesBlueprint} from "../contracts/fixtures/ExistingMechanicsGame.js";
 import {transactionalRoundGame} from "../contracts/fixtures/TransactionalRoundGame.js";
 import {createOverscanGame} from "../contracts/fixtures/OverscanGame.js";
-import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, POKIE_VERSION, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie-core";
+import {GameSessionHandling, loadPokieGame, PokieGame, PokieGameContext, PokieGameInfo, POKIE_VERSION, ReplayRecorder, ReplayDescriptor, SessionRuntime, AuditRoundReplay, AuditReplayError, ConvertableToSessionState, captureAuditBoundary, computeAuditRoundHash, SessionCommand, validateAuditReplayDescriptor} from "@fromstan/pokie-core";
 import path from "path";
 import {createPackageExtractionTestEnvironment} from "../contracts/fixtures/PackageExtractionFixture.js";
 
@@ -263,6 +263,18 @@ describe("direct audit operation identity and retention", () => {
         expect(new SessionRuntime(session).getRetainedDeliveryCount()).toBe(0);
         expect(new SessionRuntime(session).execute({kind: "spin"})).toMatchObject({status: "blocked"});
         expect(new AuditRoundReplay().replay(game, JSON.parse(JSON.stringify(second.audit))).verification).toBe("verified");
+    });
+
+    it("rejects a rehashed recording whose restored before-boundary was changed", () => {
+        const recorder = new ReplayRecorder(),
+            session = game.createSession(),
+            descriptor = recorder.recordAudit(game, session, [{kind: "spin"}], disposition);
+        const audit = JSON.parse(JSON.stringify(descriptor.audit));
+        audit.deliveries[0].before.state.extra = "tamper";
+        const {hash: _hash, ...body} = audit;
+        audit.hash = computeAuditRoundHash(body);
+
+        expect(() => new AuditRoundReplay().replay(game, audit)).toThrow(AuditReplayError);
     });
 
     it("preserves historical digest/context and rejects command, context, disposition and model substitutions before execution", () => {

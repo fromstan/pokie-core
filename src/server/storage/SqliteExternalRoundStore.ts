@@ -9,6 +9,8 @@ import {validateSessionCommand} from "../../runtime/SessionCommand.js";
 import {validatePersistedSession} from "../../runtime/validatePersistedSession.js";
 import {validateRetryResult} from "../../runtime/internal/validateRecoveryData.js";
 import {RuntimeCommandError} from "../../runtime/RuntimeCommandError.js";
+import {SessionStateCorruptError} from "../session/FileSessionRepository.js";
+import {assertValidSessionState, isRecord} from "../session/internal/validateStoredSessionState.js";
 import type {PokieSessionState} from "../session/PokieSessionState.js";
 import type {VersionedSessionState} from "../session/VersionedSessionRepository.js";
 import type {SpinCommandResult} from "../spin/SpinCommandResult.js";
@@ -103,8 +105,8 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
         return this.enqueue(() => Promise.resolve(this.latestRound(sessionId, roundId)));
     }
     public pendingCommands(): Promise<readonly RepositoryCommand[]> {
-        return this.enqueue(() => Promise.resolve(this.database.prepare("SELECT intent FROM external_requests WHERE result IS NULL").all()
-            .map(row => decode<Intent>(row.intent)).filter(intent => !intent.reusable).map(intent => intent.command)));
+        return this.enqueue(() => Promise.resolve(this.database.prepare("SELECT session_id, intent FROM external_requests WHERE result IS NULL").all()
+            .map(row => this.decodeIntent(String(row.session_id), row.intent)).filter(intent => !intent.reusable).map(intent => intent.command)));
     }
     public execute(command: RepositoryCommand, game: PokieGame, prepare: (snapshot: ExternalRoundPreparation) => Promise<ExternalRoundCandidate>, signal?: AbortSignal): Promise<SpinCommandResult> {
         const invalid = validateRepositoryCommand(command) ?? validateSessionCommand(command);
@@ -144,59 +146,68 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
             let outcome: SpinCommandResult | undefined;
             let busy = false;
             let skipped = false;
-            await this.write(() => {
-                const existing = this.row(sessionId, requestId);
-                if (existing && existing.envelope !== envelope) {
-                    outcome = {status: "identity-conflict", sessionId, reason: "Restore the original command identity and payload; do not mint a new charge key."};
-                    return;
-                }
-                if (existing?.result !== null && existing?.result !== undefined) {
-                    outcome = this.saved(sessionId, requestId)!;
-                    const rejected = outcome.status === "played" ? validateRetryResult(outcome, game, sessionId, requestId) : undefined;
-                    if (rejected) outcome = {...rejected, sessionId};
-                    return;
-                }
-                // A discovery list can precede another owner's pre-effect release. Recovery must
-                // never create or reactivate an identity the caller is now allowed to discard.
-                if (recoveryOnly && (!existing || decode<Intent>(existing.intent).reusable)) {
-                    skipped = true;
-                    return;
-                }
-                const session = this.read(sessionId);
-                if (!session) {
-                    outcome = {status: "not-found", sessionId};
-                    return;
-                }
-                const invalid = validatePersistedSession(session.state, game, undefined, sessionId);
-                if (invalid) {
-                    outcome = {...invalid, sessionId};
-                    return;
-                }
-                if (session.state.executionState !== "durably-restorable") {
-                    outcome = {status: "restoration-unsupported", sessionId, reason: "External rounds require complete executable state."};
-                    return;
-                }
-                const pending = this.database.prepare("SELECT pending FROM external_sessions WHERE id=?").get(sessionId)!.pending;
-                if (pending !== null && pending !== requestId) {
-                    const pendingOwner = this.row(sessionId, String(pending));
-                    if (pendingOwner?.owner !== null && pendingOwner?.owner !== undefined && Number(pendingOwner.expires) > Date.now()) busy = true;
-                    else outcome = unresolved("Another round owns this session; recover its original identity before advancing.");
-                    return;
-                }
-                if (existing && existing.owner !== null && Number(existing.expires) > Date.now()) {
-                    busy = true;
-                    return;
-                }
-                if ((!existing || decode<Intent>(existing.intent).reusable) && command.expectedVersion !== undefined && command.expectedVersion !== session.version) {
-                    outcome = {status: "conflict", sessionId, reason: "Session revision does not match expectedVersion."};
-                    return;
-                }
-                intent = existing ? decode<Intent>(existing.intent) : {command, snapshot: session, debitId: `${sessionId}:${randomUUID()}:debit`, payoutId: `${sessionId}:${randomUUID()}:credit`, phase: "prepare"};
-                if (intent.reusable) intent = {...intent, snapshot: session, balance: undefined, reusable: undefined};
-                this.database.prepare("INSERT INTO external_requests VALUES (?, ?, ?, ?, NULL, ?, ?) ON CONFLICT(session_id, request_id) DO UPDATE SET intent=excluded.intent, owner=excluded.owner, expires=excluded.expires")
-                    .run(sessionId, requestId, envelope, encode(intent), owner, Date.now() + this.timeoutMs * 8 + this.recoveryWaitMs);
-                this.database.prepare("UPDATE external_sessions SET pending=? WHERE id=?").run(requestId, sessionId);
-            });
+            try {
+                await this.write(() => {
+                    const existing = this.row(sessionId, requestId);
+                    if (existing && existing.envelope !== envelope) {
+                        outcome = {status: "identity-conflict", sessionId, reason: "Restore the original command identity and payload; do not mint a new charge key."};
+                        return;
+                    }
+                    if (existing?.result !== null && existing?.result !== undefined) {
+                        outcome = this.saved(sessionId, requestId)!;
+                        const rejected = outcome.status === "played" ? validateRetryResult(outcome, game, sessionId, requestId) : undefined;
+                        if (rejected) outcome = {...rejected, sessionId};
+                        return;
+                    }
+                    const reusable = existing ? this.decodeIntent(sessionId, existing.intent).reusable === true : false;
+                    // A discovery list can precede another owner's pre-effect release. Recovery must
+                    // never create or reactivate an identity the caller is now allowed to discard.
+                    if (recoveryOnly && (!existing || reusable)) {
+                        skipped = true;
+                        return;
+                    }
+                    const session = this.read(sessionId);
+                    if (!session) {
+                        outcome = {status: "not-found", sessionId};
+                        return;
+                    }
+                    const invalid = validatePersistedSession(session.state, game, undefined, sessionId);
+                    if (invalid) {
+                        outcome = {...invalid, sessionId};
+                        return;
+                    }
+                    if (session.state.executionState !== "durably-restorable") {
+                        outcome = {status: "restoration-unsupported", sessionId, reason: "External rounds require complete executable state."};
+                        return;
+                    }
+                    const pending = this.database.prepare("SELECT pending FROM external_sessions WHERE id=?").get(sessionId)!.pending;
+                    if (pending !== null && pending !== requestId) {
+                        const pendingOwner = this.row(sessionId, String(pending));
+                        if (pendingOwner?.owner !== null && pendingOwner?.owner !== undefined && Number(pendingOwner.expires) > Date.now()) busy = true;
+                        else outcome = unresolved("Another round owns this session; recover its original identity before advancing.");
+                        return;
+                    }
+                    if (existing && existing.owner !== null && Number(existing.expires) > Date.now()) {
+                        busy = true;
+                        return;
+                    }
+                    if ((!existing || reusable) && command.expectedVersion !== undefined && command.expectedVersion !== session.version) {
+                        outcome = {status: "conflict", sessionId, reason: "Session revision does not match expectedVersion."};
+                        return;
+                    }
+                    intent = existing ? this.decodeIntent(sessionId, existing.intent) : {command, snapshot: session, debitId: `${sessionId}:${randomUUID()}:debit`, payoutId: `${sessionId}:${randomUUID()}:credit`, phase: "prepare"};
+                    if (intent.reusable) intent = {...intent, snapshot: session, balance: undefined, reusable: undefined};
+                    this.database.prepare("INSERT INTO external_requests VALUES (?, ?, ?, ?, NULL, ?, ?) ON CONFLICT(session_id, request_id) DO UPDATE SET intent=excluded.intent, owner=excluded.owner, expires=excluded.expires")
+                        .run(sessionId, requestId, envelope, encode(intent), owner, Date.now() + this.timeoutMs * 8 + this.recoveryWaitMs);
+                    this.database.prepare("UPDATE external_sessions SET pending=? WHERE id=?").run(requestId, sessionId);
+                });
+            } catch (error) {
+                let corrupt: SessionStateCorruptError | undefined;
+                if (error instanceof SessionStateCorruptError) corrupt = error;
+                else if (error instanceof RuntimeCommandError && error.cause instanceof SessionStateCorruptError) corrupt = error.cause;
+                if (corrupt) return {status: "corrupt-state", sessionId, reason: corrupt.message};
+                throw error;
+            }
             if (skipped) return undefined;
             if (outcome) return outcome;
             if (!busy) break;
@@ -338,23 +349,47 @@ export class SqliteExternalRoundStore implements ExternalRoundStore {
     private saved(sessionId: string, requestId: string): SpinCommandResult | undefined {
         const row = this.row(sessionId, requestId);
         if (!row || row.result === null) return undefined;
-        const result = decode<SpinCommandResult>(row.result);
-        if (!result || result.sessionId !== sessionId) throw new Error("Corrupt retained external response identity.");
-        if (result.status === "played" && (result.requestId !== requestId || !Number.isSafeInteger(result.version) || result.version! < 2 ||
-            !result.state || !result.previousState || result.state.credits !== result.credits || result.state.win !== result.win ||
-            ![result.credits, result.win, result.stake].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))) throw new Error("Corrupt retained external accounting result.");
+        const result = decodeExternal<SpinCommandResult>(sessionId, row.result);
+        this.assertResult(sessionId, requestId, result);
         return result;
     }
     private latestRound(sessionId: string, roundId: string): SpinCommandResult | undefined {
-        const row = this.database.prepare("SELECT result FROM external_requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
-        return row?.result ? decode<SpinCommandResult>(row.result) : undefined;
+        const row = this.database.prepare("SELECT request_id, result FROM external_requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
+        if (!row?.result) return undefined;
+        const result = decodeExternal<SpinCommandResult>(sessionId, row.result);
+        this.assertResult(sessionId, String(row.request_id), result);
+        return result;
+    }
+    private assertResult(sessionId: string, requestId: string, result: SpinCommandResult): void {
+        if (!result || result.sessionId !== sessionId) throw new SessionStateCorruptError(sessionId, "Corrupt retained external response identity.");
+        if (result.status === "played" && (result.requestId !== requestId || !Number.isSafeInteger(result.version) || result.version! < 2 ||
+            !result.state || !result.previousState || result.state.credits !== result.credits || result.state.win !== result.win ||
+            ![result.credits, result.win, result.stake].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))) throw new SessionStateCorruptError(sessionId, "Corrupt retained external accounting result.");
+    }
+    private decodeIntent(sessionId: string, value: unknown): Intent {
+        const intent = decodeExternal<unknown>(sessionId, value);
+        if (!isRecord(intent) || !isRecord(intent.command) || intent.command.sessionId !== sessionId || !isRecord(intent.snapshot) ||
+            !isRecord(intent.snapshot.state) || !Number.isSafeInteger(intent.snapshot.version) || (intent.snapshot.version as number) < 1 ||
+            !["prepare", "debit", "payout", "commit"].includes(intent.phase as string) ||
+            typeof intent.debitId !== "string" || intent.debitId.length === 0 ||
+            typeof intent.payoutId !== "string" || intent.payoutId.length === 0 || intent.debitId === intent.payoutId ||
+            (intent.reusable !== undefined && typeof intent.reusable !== "boolean")) {
+            throw new SessionStateCorruptError(sessionId, "Corrupt retained external intent.");
+        }
+        return intent as Intent;
     }
     private read(sessionId: string): VersionedSessionState | undefined {
         const row = this.database.prepare("SELECT state, version FROM external_sessions WHERE id=?").get(sessionId);
         if (!row) return undefined;
         const version = Number(row.version);
-        if (!Number.isSafeInteger(version) || version < 1) throw new Error("Corrupt external session revision.");
-        return {state: decode<PokieSessionState>(row.state), version};
+        if (!Number.isSafeInteger(version) || version < 1) throw new SessionStateCorruptError(sessionId, "Corrupt external session revision.");
+        const state = decodeExternal<PokieSessionState>(sessionId, row.state);
+        try {
+            assertValidSessionState(state);
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
+        return {state, version};
     }
     private assertOwner(sessionId: string, requestId: string, owner: string): void {
         const row = this.row(sessionId, requestId);
@@ -413,6 +448,13 @@ function delay(ms: number): Promise<void> {
 }
 function decode<T>(value: unknown): T {
     return JSON.parse(String(value)) as T;
+}
+function decodeExternal<T>(sessionId: string, value: unknown): T {
+    try {
+        return decode<T>(value);
+    } catch (error) {
+        throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+    }
 }
 function encode(value: unknown): string {
     return JSON.stringify(value, function(key, item: unknown) {

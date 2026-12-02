@@ -1,6 +1,7 @@
 import {validateSavedStageDelivery} from "../../runtime/internal/validateSavedStageDelivery.js";
 import {commandEnvelope} from "../../runtime/commandEnvelope.js";
 import {SessionStateCorruptError} from "../session/FileSessionRepository.js";
+import {assertValidSessionState} from "../session/internal/validateStoredSessionState.js";
 import type {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
 import type {PokieGame} from "../../gamepackage/PokieGame.js";
@@ -269,8 +270,8 @@ export class SqliteTransactionalRoundStore implements TransactionalRoundStore {
             }),
             results: {
                 loadRound: (sessionId, roundId) => query(() => {
-                    const row = this.database.prepare("SELECT result FROM requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
-                    return row?.result ? JSON.parse(String(row.result)) as SpinCommandResult : undefined;
+                    const row = this.database.prepare("SELECT request_id, result FROM requests WHERE session_id=? AND json_extract(result, '$.state.logicalRound.id')=? ORDER BY json_extract(result, '$.version') DESC LIMIT 1").get(sessionId, roundId);
+                    return row?.result ? this.parseResult(sessionId, String(row.request_id), row.result) : undefined;
                 }),
                 load: (sessionId, requestId) => query(() => {
                     assertOwner(sessionId, requestId);
@@ -302,9 +303,11 @@ export class SqliteTransactionalRoundStore implements TransactionalRoundStore {
         const row = this.database.prepare("SELECT state, version FROM sessions WHERE id=?").get(sessionId);
         if (!row) return undefined;
         const version = Number(row.version);
-        if (!Number.isSafeInteger(version) || version < 1) throw new Error("Corrupt SQLite session revision.");
+        if (!Number.isSafeInteger(version) || version < 1) throw new SessionStateCorruptError(sessionId, "Corrupt SQLite session revision.");
         try {
-            return {state: JSON.parse(String(row.state)) as PokieSessionState, version};
+            const state: unknown = JSON.parse(String(row.state));
+            assertValidSessionState(state);
+            return {state, version};
         } catch (error) {
             throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
         }
@@ -319,13 +322,28 @@ export class SqliteTransactionalRoundStore implements TransactionalRoundStore {
     private result(sessionId: string, requestId: string): SpinCommandResult | undefined {
         const row = this.database.prepare("SELECT result FROM requests WHERE session_id=? AND request_id=?").get(sessionId, requestId);
         if (!row || row.result === null) return undefined;
-        const result = JSON.parse(String(row.result)) as SpinCommandResult;
-        if (result?.status !== "played" || result.sessionId !== sessionId || result.requestId !== requestId || !Number.isSafeInteger(result.version) || !result.state) throw new Error("Corrupt committed SQLite response.");
+        return this.parseResult(sessionId, requestId, row.result);
+    }
+    private parseResult(sessionId: string, requestId: string, raw: unknown): SpinCommandResult {
+        let result: SpinCommandResult;
+        try {
+            result = JSON.parse(String(raw)) as SpinCommandResult;
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
+        if (result?.status !== "played" || result.sessionId !== sessionId || result.requestId !== requestId || !Number.isSafeInteger(result.version) || !result.state) {
+            throw new SessionStateCorruptError(sessionId, "Corrupt committed SQLite response.");
+        }
         return result;
     }
     private operation(sessionId: string, requestId: string): SpinOperationRecord | undefined {
         const row = this.database.prepare("SELECT record FROM operations WHERE session_id=? AND request_id=?").get(sessionId, requestId);
-        return row === undefined ? undefined : JSON.parse(String(row.record)) as SpinOperationRecord;
+        if (row === undefined) return undefined;
+        try {
+            return JSON.parse(String(row.record)) as SpinOperationRecord;
+        } catch (error) {
+            throw new SessionStateCorruptError(sessionId, error instanceof Error ? error.message : String(error));
+        }
     }
     private enqueue<T>(work: () => Promise<T>): Promise<T> {
         if (this.closing) return Promise.reject(new Error("Transactional round store is closing/closed."));

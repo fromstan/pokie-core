@@ -239,6 +239,12 @@ export class AuditRoundReplay implements AuditRoundReplaying {
                 restoreFeatureState(session, toCanonicalJson(delivery.before.state));
                 session.setBet(delivery.before.bet);
                 session.setCreditsAmount(delivery.before.credits);
+                // Compare the restored executable boundary, not just the replay inputs. Without this
+                // a recomputed-hash recording can claim a different pre-round bet or carry extra
+                // state fields that the session silently ignores, while still reproducing the same
+                // post-round result.
+                equal(captureAuditBoundary(session, delivery.before.logicalRound), delivery.before,
+                    `deliveries[${index}].before`, "audit-state");
                 const runtime = new SessionRuntime(session, delivery.before.logicalRound);
                 let result: SessionCommandResult;
                 if (delivery.execution === "accepted-boundary") {

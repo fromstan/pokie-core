@@ -66,7 +66,15 @@ implements SymbolsCombinationsGenerating<T> {
 
     private getRandomHeight(reelId: number): number {
         const heights = this.reelsHeightWeights[reelId];
-        return heights.getSymbol(this.rng.getRandomInt(0, heights.getSize()));
+        // A `SymbolsSequence<number>` built from an object literal (the documented
+        // fromNumbersOfSymbols/fromSymbolsWeights recipe) still exposes those keys as strings at
+        // runtime, because JS object keys always are. Normalize here so getLastReelsHeights() stays
+        // the number[] its own contract promises and "3" + 1 can never turn into "31".
+        const height = Number(heights.getSymbol(this.rng.getRandomInt(0, heights.getSize())));
+        if (!Number.isSafeInteger(height) || height < 1) {
+            throw new Error(`Variable-height reel ${reelId} drew an invalid height: ${String(height)}.`);
+        }
+        return height;
     }
 
     private getRandomReelSymbols(reelId: number, height: number): {symbols: T[]; position: number} {

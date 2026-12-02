@@ -2,8 +2,11 @@ import {createPackageExtractionTestEnvironment} from "../contracts/fixtures/Pack
 import {transactionalRoundGame} from "../contracts/fixtures/TransactionalRoundGame.js";
 import {emitPublicRuntime} from "../contracts/helpers/publicRuntime.js";
 import {
+    buildRoundRecord,
+    buildWeightedOutcomeLibrary,
     BuildableFromSessionState,
     captureInitialPokieSessionState,
+    computeWeightedOutcomeLibraryHash,
     ConvertableToSessionState,
     FileSessionRepository,
     GameBlueprint,
@@ -14,6 +17,7 @@ import {
     InMemorySessionRepository,
     InMemoryIdempotencyRepository, InMemorySpinOperationLog, type SpinCommandResult,
     InMemoryWallet,
+    LegacyWinComponent,
     loadPokieGame as loadFixtureGame,
     releasePokieGame,
     PokieDevServer,
@@ -24,15 +28,20 @@ import {
     SessionStateRestoring,
     SeededRandomNumberGenerator,
     SpinCommandHandler,
+    SqliteTransactionalRoundStore,
     StakeAmountDetermining,
     SymbolsCombinationsGenerator,
     SymbolsSequence,
     VersionedSessionRepository,
     VideoSlotWithFreeGamesSession,
+    WinEvaluationResult,
     VideoSlotWithFreeGamesConfig,
     WalletPort,
 } from "@fromstan/pokie-core";
+import {DatabaseSync} from "node:sqlite";
 import fs from "fs";
+import http from "http";
+import net from "net";
 import os from "os";
 import path from "path";
 
@@ -557,6 +566,67 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
         expect(await response.json()).toEqual({error: "Malformed URL encoding in request path."});
     });
 
+    it("answers an unparseable absolute request target with 400 and keeps serving", async () => {
+        const response = await new Promise<{status: number; body: string}>((resolve, reject) => {
+            const request = http.request(new URL(baseUrl), {path: "http://[", method: "GET"}, res => {
+                let body = "";
+                res.on("data", chunk => {
+                    body += chunk;
+                });
+                res.on("end", () => resolve({status: res.statusCode ?? 0, body}));
+            });
+            request.on("error", reject);
+            request.end();
+        });
+
+        expect(response.status).toBe(400);
+        expect(JSON.parse(response.body)).toEqual({error: "Malformed request URL."});
+        expect((await getJson(`${baseUrl}/health`)).status).toBe(200);
+    });
+
+    it("treats repeated stop as idempotent and can start again afterwards", async () => {
+        await server.stop();
+        await expect(server.stop()).resolves.toBeUndefined();
+
+        const restarted = await server.start();
+        expect((await getJson(`http://${restarted.host}:${restarted.port}/health`)).status).toBe(200);
+    });
+
+    it("bounds shutdown when a client stalls mid-body instead of hanging forever", async () => {
+        const local = new PokieDevServer(createFakeGame(manifest), {host: "127.0.0.1", port: 0, shutdownTimeoutMs: 50});
+        const address = await local.start();
+        const socket = net.connect(address.port, address.host);
+        socket.on("error", () => undefined);
+        try {
+            await new Promise<void>(resolve => {
+                socket.once("connect", () => resolve());
+            });
+            socket.write("POST /sessions HTTP/1.1\r\nHost: local\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{");
+            await new Promise(resolve => {
+                setTimeout(resolve, 50);
+            });
+
+            const started = Date.now();
+            await local.stop();
+            expect(Date.now() - started).toBeLessThan(2_000);
+        } finally {
+            socket.destroy();
+            await local.stop();
+        }
+    });
+
+    it("rejects an oversized request body with 413 and keeps serving", async () => {
+        const response = await fetch(`${baseUrl}/sessions`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: `{${"x".repeat(1024 * 1024)}}`,
+        });
+
+        expect(response.status).toBe(413);
+        expect(await response.json()).toMatchObject({code: "payload-too-large"});
+        expect((await getJson(`${baseUrl}/health`)).status).toBe(200);
+    });
+
     it("responds to an OPTIONS preflight request with 204 and CORS headers", async () => {
         const response = await fetch(`${baseUrl}/sessions`, {method: "OPTIONS"});
 
@@ -591,6 +661,18 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
         await postJson(`${baseUrl}/sessions`, {seed: "demo-seed"});
 
         expect(game.createdWith).toEqual({seed: "demo-seed"});
+    });
+
+    it("rejects a non-finite numeric seed instead of creating an unusable session", async () => {
+        const response = await fetch(`${baseUrl}/sessions`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: '{"seed":1e309}',
+        });
+
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({error: '"seed" must be a finite number.'});
+        expect(game.createdWith).toBeUndefined();
     });
 
     it.each([[], null, "seed", 1, true])("rejects a non-object POST /sessions body (%p) without creating a session", async (body) => {
@@ -763,6 +845,150 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
 
         expect(status).toBe(404);
         expect(typeof body.error).toBe("string");
+    });
+});
+
+describe("PokieDevServer pre-generated sessions", () => {
+    it("rejects an empty requestId with 400 instead of surfacing a 500 build failure", async () => {
+        const manifest: PokieGameInfo = {id: "pregen-game", name: "Pre-generated Game", version: "1.0.0"};
+        const game = createFakeGame(manifest);
+        const origin = {game: manifest, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "pregen-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        });
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, preGeneratedOutcomeLibrary: library});
+        const address = await server.start();
+        const url = `http://${address.host}:${address.port}`;
+        try {
+            const malformed = await postJson(`${url}/pregenerated-sessions/%E0%A4%A/spin`, {requestId: "x"});
+            expect(malformed.status).toBe(400);
+            expect(malformed.body.error).toMatch(/Malformed URL encoding/);
+
+            const negativeBalance = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: -1});
+            expect(negativeBalance.status).toBe(400);
+            expect(negativeBalance.body.error).toMatch(/initialBalance.*>= 0/);
+
+            const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            const empty = await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: ""});
+            expect(empty.status).toBe(400);
+            expect(String(empty.body.error)).toMatch(/requestId.*non-empty/i);
+
+            const played = await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: "valid"});
+            expect(played.status).toBe(200);
+        } finally {
+            await server.stop();
+        }
+    });
+
+    it.each([
+        ["roundsPlayed string", {roundsPlayed: "bad"}],
+        ["roundsPlayed negative", {roundsPlayed: -1}],
+        ["roundsPlayed float", {roundsPlayed: 1.5}],
+        ["seed number", {seed: 5}],
+        ["missing hash", {libraryHash: undefined}],
+        ["null state", null],
+    ])("rejects corrupt persisted state (%s) without drawing or charging", async (_label, corrupt) => {
+        const manifest: PokieGameInfo = {id: "pregen-game", name: "Pre-generated Game", version: "1.0.0"};
+        const game = createFakeGame(manifest);
+        const origin = {game: manifest, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "pregen-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        });
+        const base = {libraryId: "pregen-lib", libraryHash: computeWeightedOutcomeLibraryHash(library), seed: "pregen-seed", roundsPlayed: 0};
+        const repository = {
+            save: () => Promise.resolve(),
+            load: () => Promise.resolve((corrupt === null ? null : {...base, ...corrupt}) as unknown as import("@fromstan/pokie-core").PreGeneratedSessionState),
+        };
+        const wallet = new InMemoryWallet(100);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, preGeneratedOutcomeLibrary: library,
+            preGeneratedSessionRepository: repository, wallet});
+        try {
+            const address = await server.start();
+            const url = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            expect(await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: "request"})).toMatchObject({
+                status: 409,
+                body: {code: "conflict", error: expect.stringContaining("invalid persisted pre-generated state")},
+            });
+            await expect(wallet.getBalance(sessionId)).resolves.toBe(100);
+        } finally {
+            await server.stop();
+        }
+    });
+
+    it("refuses to advance a max safe-integer round index without charging", async () => {
+        const manifest: PokieGameInfo = {id: "pregen-game", name: "Pre-generated Game", version: "1.0.0"};
+        const game = createFakeGame(manifest);
+        const origin = {game: manifest, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const library = buildWeightedOutcomeLibrary({
+            libraryId: "pregen-lib",
+            outcomes: [
+                {id: "0", weight: 1, record: record("round-0", 0)},
+                {id: "1", weight: 1, record: record("round-1", 5)},
+            ],
+        });
+        const repository = {
+            save: () => Promise.resolve(),
+            load: () => Promise.resolve({
+                libraryId: "pregen-lib",
+                libraryHash: computeWeightedOutcomeLibraryHash(library),
+                seed: "pregen-seed",
+                roundsPlayed: Number.MAX_SAFE_INTEGER,
+            }),
+        };
+        const wallet = new InMemoryWallet(100);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, preGeneratedOutcomeLibrary: library,
+            preGeneratedSessionRepository: repository, wallet});
+        try {
+            const address = await server.start();
+            const url = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${url}/pregenerated-sessions`, {seed: "pregen-seed", initialBalance: 100});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+
+            expect(await postJson(`${url}/pregenerated-sessions/${sessionId}/spin`, {requestId: "request"})).toMatchObject({
+                status: 409,
+                body: {code: "conflict", error: expect.stringContaining("not representable as a safe integer")},
+            });
+            await expect(wallet.getBalance(sessionId)).resolves.toBe(100);
+        } finally {
+            await server.stop();
+        }
     });
 });
 
@@ -1892,6 +2118,60 @@ describe("PokieDevServer (integration, FileSessionRepository across a simulated 
         await serverB.stop();
     });
 
+    it("finishes an in-flight spin across stop and returns the same result on retry without re-charging", async () => {
+        const inner = new InMemoryWallet(1000);
+        let debits = 0;
+        let debitStarted!: () => void;
+        const started = new Promise<void>(resolve => {
+            debitStarted = resolve;
+        });
+        const sleep = (ms: number): Promise<void> => new Promise(resolve => {
+            setTimeout(resolve, ms);
+        });
+        const wallet = {
+            getBalance: (sessionId: string) => inner.getBalance(sessionId),
+            setBalance: (sessionId: string, balance: number) => inner.setBalance(sessionId, balance),
+            debit: async (sessionId: string, transactionId: string, amount: number) => {
+                debits++;
+                debitStarted();
+                await sleep(100);
+                return inner.debit(sessionId, transactionId, amount);
+            },
+            credit: (sessionId: string, transactionId: string, amount: number) => inner.credit(sessionId, transactionId, amount),
+            reverse: (sessionId: string, transactionId: string) => inner.reverse(sessionId, transactionId),
+        };
+        const idempotency = new InMemoryIdempotencyRepository<SpinCommandResult>();
+        const gameA = await loadPokieGame(fixtureRoot);
+        const serverA = new PokieDevServer(gameA, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), idempotencyRepository: idempotency, wallet,
+        });
+        const addressA = await serverA.start();
+        const baseA = `http://${addressA.host}:${addressA.port}`;
+        const created = await postJson(`${baseA}/sessions`, {seed: "in-flight"});
+        const sessionId = created.body.sessionId as string;
+
+        const spin = postJson(`${baseA}/sessions/${sessionId}/spin`, {requestId: "slow-request"});
+        await started;
+        const stop = serverA.stop();
+        const played = await spin;
+        await stop;
+        expect(played.status).toBe(200);
+
+        const gameB = await loadPokieGame(fixtureRoot);
+        const serverB = new PokieDevServer(gameB, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), idempotencyRepository: idempotency, wallet,
+        });
+        const addressB = await serverB.start();
+        try {
+            const retry = await postJson(`http://${addressB.host}:${addressB.port}/sessions/${sessionId}/spin`, {requestId: "slow-request"});
+            expect(retry).toEqual(played);
+            expect(debits).toBe(1);
+            await expect(wallet.getBalance(sessionId)).resolves.toBe(played.body.credits);
+        } finally {
+            await serverB.stop();
+        }
+    });
+
     it("returns 404 for an unknown sessionId with a FileSessionRepository", async () => {
         const game = await loadPokieGame(fixtureRoot);
         const server = new PokieDevServer(game, {
@@ -2253,6 +2533,181 @@ describe("PokieDevServer logical recovery and capability (controller-owned HTTP 
             expect((await getJson(`${base}/sessions/${sessionId}`)).body.logicalRoundDeliverySupported).toBe(true);
         } finally {
             await server.stop();
+        }
+    });
+});
+
+describe("PokieDevServer reference-atomic SQLite storage", () => {
+    it.each(["{not json", "{}"])("returns 409 corrupt-state for a corrupt committed result %s", async result => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-server-sqlite-"));
+        const database = path.join(directory, "rounds.sqlite");
+        const game = transactionalRoundGame();
+        const store = await SqliteTransactionalRoundStore.open(database);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, transactionalRoundStore: store});
+        try {
+            const address = await server.start();
+            const base = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${base}/sessions`, {seed: 7});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+            const played = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "request"});
+            expect(played.status).toBe(200);
+            expect(played.body).toMatchObject({sessionId, credits: expect.any(Number)});
+
+            const raw = new DatabaseSync(database);
+            expect(raw.prepare("UPDATE requests SET result=? WHERE session_id=? AND request_id=?").run(result, sessionId, "request").changes).toBe(1);
+            raw.close();
+
+            expect(await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "request"})).toMatchObject({
+                status: 409,
+                body: {code: "corrupt-state"},
+            });
+            expect((await getJson(`${base}/sessions/${sessionId}`)).status).toBe(200);
+        } finally {
+            await server.stop();
+            fs.rmSync(directory, {recursive: true, force: true});
+        }
+    });
+
+    it.each(["null", "{}", "[]"])("returns 409 corrupt-state for a structurally invalid stored session %s", async state => {
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-server-sqlite-state-"));
+        const database = path.join(directory, "rounds.sqlite");
+        const game = transactionalRoundGame();
+        const store = await SqliteTransactionalRoundStore.open(database);
+        const server = new PokieDevServer(game, {host: "127.0.0.1", port: 0, transactionalRoundStore: store});
+        try {
+            const address = await server.start();
+            const base = `http://${address.host}:${address.port}`;
+            const created = await postJson(`${base}/sessions`, {seed: 7});
+            expect(created.status).toBe(201);
+            const sessionId = created.body.sessionId as string;
+            await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "before"});
+
+            const raw = new DatabaseSync(database);
+            expect(raw.prepare("UPDATE sessions SET state=? WHERE id=?").run(state, sessionId).changes).toBe(1);
+            raw.close();
+
+            expect(await getJson(`${base}/sessions/${sessionId}`)).toMatchObject({status: 409, body: {code: "corrupt-state"}});
+            expect(await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "after"})).toMatchObject({
+                status: 409,
+                body: {code: "corrupt-state"},
+            });
+
+            const check = new DatabaseSync(database);
+            expect(check.prepare("SELECT state FROM sessions WHERE id=?").get(sessionId)).toEqual({state});
+            check.close();
+        } finally {
+            await server.stop();
+            fs.rmSync(directory, {recursive: true, force: true});
+        }
+    });
+});
+
+describe("PokieDevServer cross-instance FileSessionRepository concurrency", () => {
+    let directory: string;
+
+    beforeEach(() => {
+        directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-devserver-cross-instance-"));
+    });
+
+    afterEach(() => {
+        fs.rmSync(directory, {recursive: true, force: true});
+    });
+
+    async function startPair(): Promise<{
+        first: PokieDevServer;
+        second: PokieDevServer;
+        firstBase: string;
+        secondBase: string;
+        wallet: ReturnType<typeof slowWallet>;
+        idempotency: InMemoryIdempotencyRepository<SpinCommandResult>;
+    }> {
+        const game = transactionalRoundGame();
+        const wallet = slowWallet();
+        const idempotency = new InMemoryIdempotencyRepository<SpinCommandResult>();
+        const first = new PokieDevServer(game, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), wallet, idempotencyRepository: idempotency,
+        });
+        const second = new PokieDevServer(game, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), wallet, idempotencyRepository: idempotency,
+        });
+        const firstAddress = await first.start();
+        const secondAddress = await second.start();
+        return {first, second, firstBase: `http://${firstAddress.host}:${firstAddress.port}`,
+            secondBase: `http://${secondAddress.host}:${secondAddress.port}`, wallet, idempotency};
+    }
+
+    function slowWallet(): {debitCalls: number; getBalance(sessionId: string): Promise<number>; setBalance(sessionId: string, balance: number): Promise<void>;
+        debit(sessionId: string, transactionId: string, amount: number): Promise<number>;
+        credit(sessionId: string, transactionId: string, amount: number): Promise<number>;
+        reverse(sessionId: string, transactionId: string): Promise<number>} {
+        const inner = new InMemoryWallet(1000);
+        const wallet = {
+            debitCalls: 0,
+            getBalance: (sessionId: string) => inner.getBalance(sessionId),
+            setBalance: (sessionId: string, balance: number) => inner.setBalance(sessionId, balance),
+            debit: async (sessionId: string, transactionId: string, amount: number) => {
+                wallet.debitCalls++;
+                await new Promise(resolve => {
+                    setTimeout(resolve, 25);
+                });
+                return inner.debit(sessionId, transactionId, amount);
+            },
+            credit: (sessionId: string, transactionId: string, amount: number) => inner.credit(sessionId, transactionId, amount),
+            reverse: (sessionId: string, transactionId: string) => inner.reverse(sessionId, transactionId),
+        };
+        return wallet;
+    }
+
+    it("settles one same-requestId spin once and replays it after a cross-instance conflict", async () => {
+        const {first, second, firstBase, secondBase, wallet} = await startPair();
+        try {
+            const created = await postJson(`${firstBase}/sessions`, {seed: 7});
+            const sessionId = created.body.sessionId as string;
+
+            const [a, b] = await Promise.all([
+                postJson(`${firstBase}/sessions/${sessionId}/spin`, {requestId: "same"}),
+                postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "same"}),
+            ]);
+            expect([a.status, b.status].sort()).toEqual([200, 409]);
+            const successful = [a, b].filter(result => result.status === 200);
+            expect(successful).toHaveLength(1);
+            expect(await wallet.getBalance(sessionId)).toBe(successful[0].body.credits);
+            const debitsAfterRace = wallet.debitCalls;
+
+            const retry = await postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "same"});
+            expect(retry.status).toBe(200);
+            expect(retry.body).toEqual(successful[0].body);
+            expect(wallet.debitCalls).toBe(debitsAfterRace);
+            expect(await wallet.getBalance(sessionId)).toBe(retry.body.credits);
+        } finally {
+            await first.stop();
+            await second.stop();
+        }
+    });
+
+    it("advances once for concurrent different requestIds and lets the loser retry", async () => {
+        const {first, second, firstBase, secondBase, wallet} = await startPair();
+        try {
+            const created = await postJson(`${firstBase}/sessions`, {seed: 11});
+            const sessionId = created.body.sessionId as string;
+            const [one, two] = await Promise.all([
+                postJson(`${firstBase}/sessions/${sessionId}/spin`, {requestId: "one"}),
+                postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "two"}),
+            ]);
+            expect([one.status, two.status].sort()).toEqual([200, 409]);
+            const winner = one.status === 200 ? one : two;
+            expect(await wallet.getBalance(sessionId)).toBe(winner.body.credits);
+            const loserId = one.status === 409 ? "one" : "two";
+            const loserBase = one.status === 409 ? firstBase : secondBase;
+
+            const retry = await postJson(`${loserBase}/sessions/${sessionId}/spin`, {requestId: loserId});
+            expect(retry.status).toBe(200);
+            expect(await wallet.getBalance(sessionId)).toBe(retry.body.credits);
+            expect(retry.body.credits).not.toBe(winner.body.credits);
+        } finally {
+            await first.stop();
+            await second.stop();
         }
     });
 });
