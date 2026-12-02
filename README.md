@@ -1,8 +1,17 @@
-# POKIE Core
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fromstan/pokie/master/docs/assets/brand/pokie-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/fromstan/pokie/master/docs/assets/brand/pokie-logo.png" alt="POKIE" width="280">
+  </picture>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/@fromstan/pokie-core?label=npm)](https://www.npmjs.com/package/@fromstan/pokie-core)
-[![license](https://img.shields.io/npm/l/@fromstan/pokie-core.svg)](LICENSE)
-[![node](https://img.shields.io/node/v/@fromstan/pokie-core)](https://www.npmjs.com/package/@fromstan/pokie-core)
+<h1 align="center">POKIE Core</h1>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@fromstan/pokie-core"><img src="https://img.shields.io/npm/v/@fromstan/pokie-core?label=npm" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@fromstan/pokie-core.svg" alt="license"></a>
+  <a href="https://www.npmjs.com/package/@fromstan/pokie-core"><img src="https://img.shields.io/node/v/@fromstan/pokie-core" alt="node"></a>
+</p>
 
 POKIE Core is the game-math library behind POKIE: a headless JavaScript/TypeScript runtime for video
 slots, plus the authoring and build tooling used by the CLI and Studio.
