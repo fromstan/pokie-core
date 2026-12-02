@@ -41,6 +41,7 @@ import {
 import {DatabaseSync} from "node:sqlite";
 import fs from "fs";
 import http from "http";
+import net from "net";
 import os from "os";
 import path from "path";
 
@@ -589,6 +590,41 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
 
         const restarted = await server.start();
         expect((await getJson(`http://${restarted.host}:${restarted.port}/health`)).status).toBe(200);
+    });
+
+    it("bounds shutdown when a client stalls mid-body instead of hanging forever", async () => {
+        const local = new PokieDevServer(createFakeGame(manifest), {host: "127.0.0.1", port: 0, shutdownTimeoutMs: 50});
+        const address = await local.start();
+        const socket = net.connect(address.port, address.host);
+        socket.on("error", () => undefined);
+        try {
+            await new Promise<void>(resolve => {
+                socket.once("connect", () => resolve());
+            });
+            socket.write("POST /sessions HTTP/1.1\r\nHost: local\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{");
+            await new Promise(resolve => {
+                setTimeout(resolve, 50);
+            });
+
+            const started = Date.now();
+            await local.stop();
+            expect(Date.now() - started).toBeLessThan(2_000);
+        } finally {
+            socket.destroy();
+            await local.stop();
+        }
+    });
+
+    it("rejects an oversized request body with 413 and keeps serving", async () => {
+        const response = await fetch(`${baseUrl}/sessions`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: `{${"x".repeat(1024 * 1024)}}`,
+        });
+
+        expect(response.status).toBe(413);
+        expect(await response.json()).toMatchObject({code: "payload-too-large"});
+        expect((await getJson(`${baseUrl}/health`)).status).toBe(200);
     });
 
     it("responds to an OPTIONS preflight request with 204 and CORS headers", async () => {

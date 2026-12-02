@@ -104,6 +104,15 @@ const DEFAULT_PORT = 3000;
 // the same public/internal response split (PreGeneratedRoundResultProjector, `?debug=1`). Without
 // `preGeneratedOutcomeLibrary`, both routes 404 exactly like any other unknown route — the existing
 // `/sessions` routes are entirely unaffected either way.
+const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
+
+class RequestBodyTooLargeError extends Error {
+    constructor() {
+        super(`Request body exceeds the ${MAX_REQUEST_BODY_BYTES}-byte limit.`);
+        this.name = "RequestBodyTooLargeError";
+    }
+}
+
 export class PokieDevServer implements PokieDevServerHandling {
     private readonly transactionalRoundStore?: TransactionalRoundStore | ExternalRoundStore;
     private readonly game: PokieGame;
@@ -126,6 +135,7 @@ export class PokieDevServer implements PokieDevServerHandling {
     // release already did.
     private readonly sessionCapturePolicyMode: SessionCaptureMode;
     private readonly pokieVersion: string;
+    private readonly shutdownTimeoutMs: number;
     private readonly spinCommandHandler: SpinCommandHandling;
     private readonly preGeneratedOutcomeLibrary: WeightedOutcomeLibrary | undefined;
     private readonly preGeneratedLibraryHash: string | undefined;
@@ -167,6 +177,8 @@ export class PokieDevServer implements PokieDevServerHandling {
         this.captureDebugSessionData = options.captureDebugSessionData ?? true;
         this.sessionCapturePolicyMode = options.sessionCapturePolicyMode ?? "partial";
         this.pokieVersion = options.pokieVersion ?? "unknown";
+        this.shutdownTimeoutMs = options.shutdownTimeoutMs ?? 5000;
+        if (!Number.isFinite(this.shutdownTimeoutMs) || this.shutdownTimeoutMs < 0) throw new Error("shutdownTimeoutMs must be a finite number >= 0.");
         // SpinCommandHandler always settles a spin through a TransactionalWalletPort. this.wallet
         // itself stays a plain WalletPort (the type PokieDevServerOptions has always exposed, so a
         // caller's existing custom implementation keeps compiling and working unchanged) — if it
@@ -244,11 +256,19 @@ export class PokieDevServer implements PokieDevServerHandling {
     private async drainAndClose(): Promise<void> {
         try {
             await new Promise<void>((resolve, reject) => {
-                if (!this.server) {
+                const server = this.server;
+                if (!server) {
                     resolve();
                     return;
                 }
-                this.server.close((error) => {
+                let settled = false;
+                const forceTimer = setTimeout(() => {
+                    if (!settled) server.closeAllConnections();
+                }, this.shutdownTimeoutMs);
+                forceTimer.unref();
+                server.close((error) => {
+                    settled = true;
+                    clearTimeout(forceTimer);
                     if (error) {
                         reject(error);
                         return;
@@ -383,7 +403,7 @@ export class PokieDevServer implements PokieDevServerHandling {
         try {
             context = await this.readSeedContext(req);
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -428,7 +448,7 @@ export class PokieDevServer implements PokieDevServerHandling {
         try {
             spinRequest = await this.readSpinRequest(req);
         } catch (error) {
-            this.sendJson(res, 400, {code: "invalid-command", error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error, "invalid-command");
             return;
         }
 
@@ -559,7 +579,7 @@ export class PokieDevServer implements PokieDevServerHandling {
         try {
             request = await this.readCreatePreGeneratedSessionRequest(req);
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -600,7 +620,7 @@ export class PokieDevServer implements PokieDevServerHandling {
         try {
             ({requestId} = await this.readSpinRequest(req));
         } catch (error) {
-            this.sendJson(res, 400, {error: error instanceof Error ? error.message : String(error)});
+            this.sendBodyError(res, error);
             return;
         }
 
@@ -871,10 +891,47 @@ export class PokieDevServer implements PokieDevServerHandling {
     private readBody(req: IncomingMessage): Promise<string> {
         return new Promise((resolve, reject) => {
             const chunks: Buffer[] = [];
-            req.on("data", (chunk: Buffer) => chunks.push(chunk));
-            req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
-            req.on("error", reject);
+            let size = 0;
+            let settled = false;
+            const cleanup = (): void => {
+                req.off("data", onData);
+                req.off("end", onEnd);
+                req.off("error", onError);
+                req.off("aborted", onAborted);
+            };
+            const finish = (settle: () => void): void => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                settle();
+            };
+            const onData = (chunk: Buffer): void => {
+                size += chunk.length;
+                if (size > MAX_REQUEST_BODY_BYTES) {
+                    // Keep draining so the HTTP parser can finish the request and the caller still
+                    // receives the 413 instead of a reset connection.
+                    req.resume();
+                    finish(() => reject(new RequestBodyTooLargeError()));
+                    return;
+                }
+                chunks.push(chunk);
+            };
+            const onEnd = (): void => finish(() => resolve(Buffer.concat(chunks).toString("utf-8")));
+            const onError = (error: Error): void => finish(() => reject(error));
+            const onAborted = (): void => finish(() => reject(new Error("Client disconnected while sending the request body.")));
+            req.on("data", onData);
+            req.once("end", onEnd);
+            req.once("error", onError);
+            req.once("aborted", onAborted);
         });
+    }
+
+    private sendBodyError(res: ServerResponse, error: unknown, code?: string): void {
+        const tooLarge = error instanceof RequestBodyTooLargeError;
+        const body: Record<string, string> = {error: error instanceof Error ? error.message : String(error)};
+        if (tooLarge) body.code = "payload-too-large";
+        else if (code !== undefined) body.code = code;
+        this.sendJson(res, tooLarge ? 413 : 400, body);
     }
 
     private sendJson(res: ServerResponse, statusCode: number, body: unknown): void {

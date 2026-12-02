@@ -84,4 +84,8 @@ export type PokieDevServerOptions = {
     // records hold the canonical pre-generated replay provenance and, under "full" capture, the exact
     // selected RoundRecord/runtime audit view. Supply a durable implementation in production.
     preGeneratedRoundRecorder?: PreGeneratedRoundRecording;
+    // Graceful-shutdown bound: after this many milliseconds stop() force-closes any still-active
+    // request sockets (a stalled upload, a client that never finishes its body) instead of waiting
+    // forever. In-flight idempotent spins remain retryable by their requestId. Defaults to 5000.
+    shutdownTimeoutMs?: number;
 };
