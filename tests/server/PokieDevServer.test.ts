@@ -2106,6 +2106,60 @@ describe("PokieDevServer (integration, FileSessionRepository across a simulated 
         await serverB.stop();
     });
 
+    it("finishes an in-flight spin across stop and returns the same result on retry without re-charging", async () => {
+        const inner = new InMemoryWallet(1000);
+        let debits = 0;
+        let debitStarted!: () => void;
+        const started = new Promise<void>(resolve => {
+            debitStarted = resolve;
+        });
+        const sleep = (ms: number): Promise<void> => new Promise(resolve => {
+            setTimeout(resolve, ms);
+        });
+        const wallet = {
+            getBalance: (sessionId: string) => inner.getBalance(sessionId),
+            setBalance: (sessionId: string, balance: number) => inner.setBalance(sessionId, balance),
+            debit: async (sessionId: string, transactionId: string, amount: number) => {
+                debits++;
+                debitStarted();
+                await sleep(100);
+                return inner.debit(sessionId, transactionId, amount);
+            },
+            credit: (sessionId: string, transactionId: string, amount: number) => inner.credit(sessionId, transactionId, amount),
+            reverse: (sessionId: string, transactionId: string) => inner.reverse(sessionId, transactionId),
+        };
+        const idempotency = new InMemoryIdempotencyRepository<SpinCommandResult>();
+        const gameA = await loadPokieGame(fixtureRoot);
+        const serverA = new PokieDevServer(gameA, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), idempotencyRepository: idempotency, wallet,
+        });
+        const addressA = await serverA.start();
+        const baseA = `http://${addressA.host}:${addressA.port}`;
+        const created = await postJson(`${baseA}/sessions`, {seed: "in-flight"});
+        const sessionId = created.body.sessionId as string;
+
+        const spin = postJson(`${baseA}/sessions/${sessionId}/spin`, {requestId: "slow-request"});
+        await started;
+        const stop = serverA.stop();
+        const played = await spin;
+        await stop;
+        expect(played.status).toBe(200);
+
+        const gameB = await loadPokieGame(fixtureRoot);
+        const serverB = new PokieDevServer(gameB, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), idempotencyRepository: idempotency, wallet,
+        });
+        const addressB = await serverB.start();
+        try {
+            const retry = await postJson(`http://${addressB.host}:${addressB.port}/sessions/${sessionId}/spin`, {requestId: "slow-request"});
+            expect(retry).toEqual(played);
+            expect(debits).toBe(1);
+            await expect(wallet.getBalance(sessionId)).resolves.toBe(played.body.credits);
+        } finally {
+            await serverB.stop();
+        }
+    });
+
     it("returns 404 for an unknown sessionId with a FileSessionRepository", async () => {
         const game = await loadPokieGame(fixtureRoot);
         const server = new PokieDevServer(game, {
