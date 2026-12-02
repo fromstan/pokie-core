@@ -45,20 +45,23 @@ function loadNodeFileRuntime(): Promise<NodeFileRuntime> {
 // which already serializes ordinary spins one instance at a time) can never both read the same
 // version and both write: fs.readFile/fs.writeFile are async and yield to the event loop, so without
 // this queue two such calls would otherwise interleave and silently corrupt each other's write, no
-// conflict ever raised. This queue is purely in-memory, though, so it only protects calls made
-// through *this* FileSessionRepository object — it does nothing for two separate
-// FileSessionRepository instances (e.g. two PokieDevServer processes) pointed at the same directory.
-// For that cross-instance/cross-process case, saveVersioned() still re-reads the file immediately
-// before writing and does narrow the race, but does not close it: there is no OS-level file lock, so
-// two processes reading the same expectedVersion at nearly the same instant can both pass the check
-// before either writes — last write wins for the loser, silently. A deployment needing a hard
-// guarantee across processes must provide its own locking or a transactional store, the same
-// tradeoff SpinCommandHandler's own doc comment describes for wallet/idempotency durability. A file
+// conflict ever raised. The queue is module-level and keyed by the resolved session file, so it
+// serializes separate FileSessionRepository instances in one process too (e.g. two PokieDevServer
+// instances sharing a directory). It is still in-memory only: separate OS processes have no
+// OS-level file lock, so two processes reading the same expectedVersion at nearly the same instant
+// can both pass the check before either writes — last write wins for the loser, silently. A
+// deployment needing a hard guarantee across processes must provide its own locking or a
+// transactional store, the same tradeoff SpinCommandHandler's own doc comment describes for
+// wallet/idempotency durability. A file
 // predating this feature (a raw PokieSessionState with no envelope) is treated as version 0, so the
 // very next save upgrades it to the versioned format.
+// Cross-instance serialization within one process: two FileSessionRepository objects pointed at
+// the same directory (e.g. two PokieDevServer instances) must not both pass the same version check
+// before either writes. Keyed by the resolved session file, not by directory/sessionId spelling.
+const sharedWriteQueues = new Map<string, Promise<unknown>>();
+
 export class FileSessionRepository implements VersionedSessionRepository {
     private readonly directory: string;
-    private readonly writeQueues = new Map<string, Promise<unknown>>();
     private readonly nodeRuntime: Promise<NodeFileRuntime>;
 
     constructor(directory: string) {
@@ -100,24 +103,26 @@ export class FileSessionRepository implements VersionedSessionRepository {
     // see the class doc comment for exactly what this does and doesn't protect against. Mirrors
     // SpinCommandHandler's own enqueue()/sessionQueues.
     private enqueue<T>(sessionId: string, work: () => Promise<T>): Promise<T> {
-        const previous = this.writeQueues.get(sessionId) ?? Promise.resolve();
-        const result = previous.then(work, work);
-        const tail = result.then(
-            () => undefined,
-            () => undefined,
-        );
-        this.writeQueues.set(sessionId, tail);
-        // The map is a serialization aid, not a historical log.  Delete only
-        // our own tail so a newer enqueue cannot be accidentally removed.
-        tail.then(
-            () => {
-                if (this.writeQueues.get(sessionId) === tail) {
-                    this.writeQueues.delete(sessionId);
-                }
-            },
-            () => undefined,
-        );
-        return result;
+        return this.filePathFor(sessionId).then(key => {
+            const previous = sharedWriteQueues.get(key) ?? Promise.resolve();
+            const result = previous.then(work, work);
+            const tail = result.then(
+                () => undefined,
+                () => undefined,
+            );
+            sharedWriteQueues.set(key, tail);
+            // The map is a serialization aid, not a historical log. Delete only
+            // our own tail so a newer enqueue cannot be accidentally removed.
+            tail.then(
+                () => {
+                    if (sharedWriteQueues.get(key) === tail) {
+                        sharedWriteQueues.delete(key);
+                    }
+                },
+                () => undefined,
+            );
+            return result;
+        });
     }
 
     private async readRecord(sessionId: string): Promise<VersionedSessionState | undefined> {

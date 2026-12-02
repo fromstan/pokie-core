@@ -2590,3 +2590,112 @@ describe("PokieDevServer reference-atomic SQLite storage", () => {
         }
     });
 });
+
+describe("PokieDevServer cross-instance FileSessionRepository concurrency", () => {
+    let directory: string;
+
+    beforeEach(() => {
+        directory = fs.mkdtempSync(path.join(os.tmpdir(), "pokie-devserver-cross-instance-"));
+    });
+
+    afterEach(() => {
+        fs.rmSync(directory, {recursive: true, force: true});
+    });
+
+    async function startPair(): Promise<{
+        first: PokieDevServer;
+        second: PokieDevServer;
+        firstBase: string;
+        secondBase: string;
+        wallet: ReturnType<typeof slowWallet>;
+        idempotency: InMemoryIdempotencyRepository<SpinCommandResult>;
+    }> {
+        const game = transactionalRoundGame();
+        const wallet = slowWallet();
+        const idempotency = new InMemoryIdempotencyRepository<SpinCommandResult>();
+        const first = new PokieDevServer(game, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), wallet, idempotencyRepository: idempotency,
+        });
+        const second = new PokieDevServer(game, {
+            host: "127.0.0.1", port: 0, sessionRepository: new FileSessionRepository(directory), wallet, idempotencyRepository: idempotency,
+        });
+        const firstAddress = await first.start();
+        const secondAddress = await second.start();
+        return {first, second, firstBase: `http://${firstAddress.host}:${firstAddress.port}`,
+            secondBase: `http://${secondAddress.host}:${secondAddress.port}`, wallet, idempotency};
+    }
+
+    function slowWallet(): {debitCalls: number; getBalance(sessionId: string): Promise<number>; setBalance(sessionId: string, balance: number): Promise<void>;
+        debit(sessionId: string, transactionId: string, amount: number): Promise<number>;
+        credit(sessionId: string, transactionId: string, amount: number): Promise<number>;
+        reverse(sessionId: string, transactionId: string): Promise<number>} {
+        const inner = new InMemoryWallet(1000);
+        const wallet = {
+            debitCalls: 0,
+            getBalance: (sessionId: string) => inner.getBalance(sessionId),
+            setBalance: (sessionId: string, balance: number) => inner.setBalance(sessionId, balance),
+            debit: async (sessionId: string, transactionId: string, amount: number) => {
+                wallet.debitCalls++;
+                await new Promise(resolve => {
+                    setTimeout(resolve, 25);
+                });
+                return inner.debit(sessionId, transactionId, amount);
+            },
+            credit: (sessionId: string, transactionId: string, amount: number) => inner.credit(sessionId, transactionId, amount),
+            reverse: (sessionId: string, transactionId: string) => inner.reverse(sessionId, transactionId),
+        };
+        return wallet;
+    }
+
+    it("settles one same-requestId spin once and replays it after a cross-instance conflict", async () => {
+        const {first, second, firstBase, secondBase, wallet} = await startPair();
+        try {
+            const created = await postJson(`${firstBase}/sessions`, {seed: 7});
+            const sessionId = created.body.sessionId as string;
+
+            const [a, b] = await Promise.all([
+                postJson(`${firstBase}/sessions/${sessionId}/spin`, {requestId: "same"}),
+                postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "same"}),
+            ]);
+            expect([a.status, b.status].sort()).toEqual([200, 409]);
+            const successful = [a, b].filter(result => result.status === 200);
+            expect(successful).toHaveLength(1);
+            expect(await wallet.getBalance(sessionId)).toBe(successful[0].body.credits);
+            const debitsAfterRace = wallet.debitCalls;
+
+            const retry = await postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "same"});
+            expect(retry.status).toBe(200);
+            expect(retry.body).toEqual(successful[0].body);
+            expect(wallet.debitCalls).toBe(debitsAfterRace);
+            expect(await wallet.getBalance(sessionId)).toBe(retry.body.credits);
+        } finally {
+            await first.stop();
+            await second.stop();
+        }
+    });
+
+    it("advances once for concurrent different requestIds and lets the loser retry", async () => {
+        const {first, second, firstBase, secondBase, wallet} = await startPair();
+        try {
+            const created = await postJson(`${firstBase}/sessions`, {seed: 11});
+            const sessionId = created.body.sessionId as string;
+            const [one, two] = await Promise.all([
+                postJson(`${firstBase}/sessions/${sessionId}/spin`, {requestId: "one"}),
+                postJson(`${secondBase}/sessions/${sessionId}/spin`, {requestId: "two"}),
+            ]);
+            expect([one.status, two.status].sort()).toEqual([200, 409]);
+            const winner = one.status === 200 ? one : two;
+            expect(await wallet.getBalance(sessionId)).toBe(winner.body.credits);
+            const loserId = one.status === 409 ? "one" : "two";
+            const loserBase = one.status === 409 ? firstBase : secondBase;
+
+            const retry = await postJson(`${loserBase}/sessions/${sessionId}/spin`, {requestId: loserId});
+            expect(retry.status).toBe(200);
+            expect(await wallet.getBalance(sessionId)).toBe(retry.body.credits);
+            expect(retry.body.credits).not.toBe(winner.body.credits);
+        } finally {
+            await first.stop();
+            await second.stop();
+        }
+    });
+});
