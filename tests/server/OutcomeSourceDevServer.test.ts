@@ -1,4 +1,5 @@
 import fs from "fs";
+import http from "http";
 import os from "os";
 import path from "path";
 import {
@@ -17,6 +18,20 @@ async function postJson(url: string, body?: unknown): Promise<{status: number; b
         body: body === undefined ? undefined : JSON.stringify(body),
     });
     return {status: response.status, body: (await response.json()) as Record<string, unknown>};
+}
+
+function requestRawTarget(baseUrl: string, target: string): Promise<{status: number; body: string}> {
+    return new Promise((resolve, reject) => {
+        const request = http.request(new URL(baseUrl), {path: target, method: "GET"}, response => {
+            let body = "";
+            response.on("data", chunk => {
+                body += chunk;
+            });
+            response.on("end", () => resolve({status: response.statusCode ?? 0, body}));
+        });
+        request.on("error", reject);
+        request.end();
+    });
 }
 
 describe("OutcomeSourceDevServer", () => {
@@ -70,6 +85,11 @@ describe("OutcomeSourceDevServer", () => {
             const played = await postJson(`${base}/sessions/${sessionId}/spin`, {requestId: "valid"});
             expect(played.status).toBe(200);
             expect(played.body.sessionId).toBe(sessionId);
+
+            const malformedTarget = await requestRawTarget(base, "http://[");
+            expect(malformedTarget.status).toBe(400);
+            expect(JSON.parse(malformedTarget.body)).toEqual({error: "Malformed request URL."});
+            expect((await fetch(`${base}/health`)).status).toBe(200);
         } finally {
             await server.stop();
         }

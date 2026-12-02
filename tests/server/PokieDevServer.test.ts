@@ -40,6 +40,7 @@ import {
 } from "@fromstan/pokie-core";
 import {DatabaseSync} from "node:sqlite";
 import fs from "fs";
+import http from "http";
 import os from "os";
 import path from "path";
 
@@ -562,6 +563,32 @@ describe("PokieDevServer (fake game, real HTTP over an ephemeral port)", () => {
         expect(response.status).toBe(400);
         expect(response.headers.get("access-control-allow-origin")).toBe("*");
         expect(await response.json()).toEqual({error: "Malformed URL encoding in request path."});
+    });
+
+    it("answers an unparseable absolute request target with 400 and keeps serving", async () => {
+        const response = await new Promise<{status: number; body: string}>((resolve, reject) => {
+            const request = http.request(new URL(baseUrl), {path: "http://[", method: "GET"}, res => {
+                let body = "";
+                res.on("data", chunk => {
+                    body += chunk;
+                });
+                res.on("end", () => resolve({status: res.statusCode ?? 0, body}));
+            });
+            request.on("error", reject);
+            request.end();
+        });
+
+        expect(response.status).toBe(400);
+        expect(JSON.parse(response.body)).toEqual({error: "Malformed request URL."});
+        expect((await getJson(`${baseUrl}/health`)).status).toBe(200);
+    });
+
+    it("treats repeated stop as idempotent and can start again afterwards", async () => {
+        await server.stop();
+        await expect(server.stop()).resolves.toBeUndefined();
+
+        const restarted = await server.start();
+        expect((await getJson(`http://${restarted.host}:${restarted.port}/health`)).status).toBe(200);
     });
 
     it("responds to an OPTIONS preflight request with 204 and CORS headers", async () => {

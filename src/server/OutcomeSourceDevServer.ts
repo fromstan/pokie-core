@@ -133,10 +133,18 @@ export class OutcomeSourceDevServer implements PokieDevServerHandling {
 
     private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
         const method = req.method ?? "GET";
-        const url = new URL(req.url ?? "/", "http://localhost");
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+        let url: URL;
+        try {
+            url = new URL(req.url ?? "/", "http://localhost");
+        } catch {
+            this.sendJson(res, 400, {error: "Malformed request URL."});
+            return;
+        }
+
         if (method === "OPTIONS") {
             res.writeHead(204);
             res.end();

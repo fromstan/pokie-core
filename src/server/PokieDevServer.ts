@@ -266,7 +266,6 @@ export class PokieDevServer implements PokieDevServerHandling {
 
     private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
         const method = req.method ?? "GET";
-        const url = new URL(req.url ?? "/", "http://localhost");
 
         // Unconditional, on every response (including errors): a browser-based client — e.g.
         // `pokie client`, served from a different origin/port by design (see docs/cli.md) — needs
@@ -274,6 +273,17 @@ export class PokieDevServer implements PokieDevServerHandling {
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+        let url: URL;
+        try {
+            url = new URL(req.url ?? "/", "http://localhost");
+        } catch {
+            // An absolute-form request target such as "http://[" is caller input, not an internal
+            // failure: do not let it surface as a 500 (or terminate the request callback).
+            this.sendJson(res, 400, {error: "Malformed request URL."});
+            return;
+        }
+
         if (method === "OPTIONS") {
             res.writeHead(204);
             res.end();
