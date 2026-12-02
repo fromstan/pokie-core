@@ -6,6 +6,7 @@ import {
     OutcomeLibraryFolderWriter,
     StakeEngineBookLine,
     StakeEngineBundleStreamingExporter,
+    StakeEngineExporter,
     StakeEngineIndex,
     StakeEngineInfo,
 } from "@fromstan/pokie-core";
@@ -65,6 +66,26 @@ describe("StakeEngineBundleStreamingExporter", () => {
         expect(books).toHaveLength(3);
         expect(books.map((book) => book.id)).toEqual([0, 1, 2]);
         expect(books.map((book) => book.payoutMultiplier)).toEqual([0, 200, 500]);
+    });
+
+    it("matches the eager exporter's Stake content when streaming from an equivalent folder", async () => {
+        const library = buildStakeEngineTestLibrary({libraryId: "stream-base", betMode: "base", stake: 1});
+        await new OutcomeLibraryFolderWriter("1.3.0").writeToDirectory(
+            [{modeName: "base", libraryId: "stream-base", outcomes: library.outcomes}],
+            libraryDir,
+        );
+        const eagerDir = path.join(tmpRoot, "eager");
+        await new StakeEngineExporter<string>("1.3.0").exportToDirectory([{modeName: "base", cost: 1, library}], eagerDir);
+        await new StakeEngineBundleStreamingExporter<string>("1.3.0").exportToDirectory(
+            [{modeName: "base", cost: 1, libraryDir, libraryModeName: "base"}],
+            outDir,
+        );
+
+        for (const file of ["index.json", "lookup_base.csv"]) {
+            expect(fs.readFileSync(path.join(outDir, file))).toEqual(fs.readFileSync(path.join(eagerDir, file)));
+        }
+        expect(zlib.zstdDecompressSync(fs.readFileSync(path.join(outDir, "books_base.jsonl.zst"))))
+            .toEqual(zlib.zstdDecompressSync(fs.readFileSync(path.join(eagerDir, "books_base.jsonl.zst"))));
     });
 
     it("reports an empty source mode instead of succeeding with no output", async () => {
