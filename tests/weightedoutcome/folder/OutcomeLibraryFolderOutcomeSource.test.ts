@@ -63,6 +63,31 @@ describe("OutcomeLibraryFolderOutcomeSource", () => {
             .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
     });
 
+    it.each([
+        ["game identity", (index: {game: {id: string}}) => {
+            index.game.id = "forged-game";
+        }],
+        ["mode stake", (index: {modes: {stake: number}[]}) => {
+            index.modes[0].stake = 999;
+        }],
+        ["generator identity", (index: {modes: {generator?: unknown}[]}) => {
+            index.modes[0].generator = {
+                algorithm: "forged", strategy: "exact", totalOutcomeSpaceSize: 1, sampledRawCount: 1,
+                pokieVersion: "1.0.0", game: {id: "forged-game", name: "Forged", version: "9.9.9"},
+                maxExactOutcomeSpaceSize: 1, generatedAt: new Date(0).toISOString(),
+            };
+        }],
+    ])("refuses a forged manifest %s before returning an outcome", async (_label, mutate) => {
+        const indexPath = path.join(outDir, "index.json");
+        const index = JSON.parse(fs.readFileSync(indexPath, "utf-8")) as Record<string, unknown>;
+        mutate(index as never);
+        fs.writeFileSync(indexPath, JSON.stringify(index));
+        const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base");
+
+        await expect(source.drawOutcome(new SeededWeightedOutcomeRandomSource("forged")))
+            .rejects.toBeInstanceOf(PreGeneratedOutcomeSourceConflictError);
+    });
+
     it("reuses a parsed mode index across draws and observes an atomic index replacement", async () => {
         const reader = new CountingReader();
         const source = new OutcomeLibraryFolderOutcomeSource(outDir, "base", reader);
