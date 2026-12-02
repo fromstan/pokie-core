@@ -1,5 +1,6 @@
 import fs from "fs";
 import http from "http";
+import net from "net";
 import os from "os";
 import path from "path";
 import {
@@ -91,6 +92,55 @@ describe("OutcomeSourceDevServer", () => {
             expect(JSON.parse(malformedTarget.body)).toEqual({error: "Malformed request URL."});
             expect((await fetch(`${base}/health`)).status).toBe(200);
         } finally {
+            await server.stop();
+        }
+    });
+
+    it("bounds stalled-body shutdown and rejects oversized request bodies", async () => {
+        const origin = {game: {id: "source-game", name: "Source Game", version: "1.0.0"}, pokieVersion: "2.0.3"};
+        const record = (roundId: string, win: number) => buildRoundRecord({
+            roundId,
+            origin,
+            betMode: "base",
+            stake: 1,
+            steps: [{screen: [["A"]], winEvaluationResult: new WinEvaluationResult({winComponents: [new LegacyWinComponent(win)]})}],
+        });
+        const libraryDir = path.join(root, "bounded-library");
+        await new OutcomeLibraryFolderWriter("2.0.3").writeToDirectory([{
+            modeName: "base",
+            libraryId: "bounded-lib",
+            outcomes: [{id: "0", weight: 1, record: record("round-0", 0)}],
+        }], libraryDir);
+        const project = await new ProjectTargetResolver().resolve(libraryDir);
+        if (project === undefined) throw new Error("Could not resolve the outcome-library fixture.");
+        const server = new OutcomeSourceDevServer(project, "base", {host: "127.0.0.1", port: 0, shutdownTimeoutMs: 50});
+        const address = await server.start();
+        const base = `http://${address.host}:${address.port}`;
+        let socket: net.Socket | undefined;
+        try {
+            const oversized = await fetch(`${base}/sessions`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: `{${"x".repeat(1024 * 1024)}}`,
+            });
+            expect(oversized.status).toBe(413);
+            expect(await oversized.json()).toMatchObject({code: "payload-too-large"});
+            expect((await fetch(`${base}/health`)).status).toBe(200);
+
+            socket = net.connect(address.port, address.host);
+            socket.on("error", () => undefined);
+            await new Promise<void>(resolve => {
+                socket!.once("connect", () => resolve());
+            });
+            socket.write("POST /sessions HTTP/1.1\r\nHost: local\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{");
+            await new Promise(resolve => {
+                setTimeout(resolve, 50);
+            });
+            const started = Date.now();
+            await server.stop();
+            expect(Date.now() - started).toBeLessThan(2_000);
+        } finally {
+            socket?.destroy();
             await server.stop();
         }
     });
