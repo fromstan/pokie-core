@@ -287,7 +287,7 @@ export function renderReelsGrid(
     const doc = container.ownerDocument;
     const table = doc.createElement("table");
     table.className = "player-grid";
-    const tr = document.createElement("tr");
+    const tr = doc.createElement("tr");
     reelsSymbols.forEach((reelSymbols, reelIndex) => {
         const td = doc.createElement("td");
         td.className = "player-reel";
@@ -346,9 +346,10 @@ export function applyPersistentHighlights(gridEl: HTMLElement, highlights: WinHi
 }
 
 function addHoverRow(listEl: HTMLElement, label: string, onEnter: () => void, onLeave: () => void): void {
-    const wrapper = document.createElement("div");
+    const doc = listEl.ownerDocument;
+    const wrapper = doc.createElement("div");
     wrapper.className = "player-highlight-item";
-    const button = document.createElement("button");
+    const button = doc.createElement("button");
     button.type = "button";
     button.className = "player-highlight-button";
     button.textContent = label;
@@ -469,10 +470,11 @@ export function renderLineDefinitionsList(listEl: HTMLElement, gridEl: HTMLEleme
 export function renderFeatureCounters(el: HTMLElement, counters: FeatureCounter[]): void {
     clearChildren(el);
     el.hidden = counters.length === 0;
+    const doc = el.ownerDocument;
     counters.forEach((counter) => {
-        const dt = document.createElement("dt");
+        const dt = doc.createElement("dt");
         dt.textContent = counter.label;
-        const dd = document.createElement("dd");
+        const dd = doc.createElement("dd");
         dd.textContent = String(counter.value);
         el.appendChild(dt);
         el.appendChild(dd);
@@ -536,22 +538,23 @@ export function renderPaytable(headEl: HTMLElement, bodyEl: HTMLElement, paytabl
         return;
     }
 
-    const symbolHeader = document.createElement("th");
+    const doc = headEl.ownerDocument;
+    const symbolHeader = doc.createElement("th");
     symbolHeader.textContent = "Symbol";
     headEl.appendChild(symbolHeader);
     paytable.multipliers.forEach((multiplier) => {
-        const th = document.createElement("th");
+        const th = doc.createElement("th");
         th.textContent = formatPaytableMatchCount(multiplier);
         headEl.appendChild(th);
     });
 
     paytable.rows.forEach((row) => {
-        const tr = document.createElement("tr");
-        const symbolCell = document.createElement("td");
+        const tr = doc.createElement("tr");
+        const symbolCell = doc.createElement("td");
         symbolCell.textContent = row.symbolId;
         tr.appendChild(symbolCell);
         row.amounts.forEach((amount) => {
-            const td = document.createElement("td");
+            const td = doc.createElement("td");
             td.textContent = amount === undefined ? "" : String(amount);
             tr.appendChild(td);
         });
@@ -574,8 +577,9 @@ function renderOptionsRow(
     onSelect: (value: string) => void,
 ): void {
     clearChildren(el);
+    const doc = el.ownerDocument;
     if (currentLabel !== undefined) {
-        const current = document.createElement("span");
+        const current = doc.createElement("span");
         current.className = `${classPrefix}-current`;
         current.textContent = currentLabel;
         el.appendChild(current);
@@ -584,10 +588,10 @@ function renderOptionsRow(
         return;
     }
 
-    const optionsEl = document.createElement("span");
+    const optionsEl = doc.createElement("span");
     optionsEl.className = `${classPrefix}-options`;
     options.forEach((value) => {
-        const button = document.createElement("button");
+        const button = doc.createElement("button");
         button.type = "button";
         button.className = `${classPrefix}-option` + (value === currentValue ? ` ${classPrefix}-option-selected` : "");
         button.textContent = value;

@@ -25,6 +25,39 @@ describe("canonical player presentation", () => {
         expect(root.querySelector(".player-wins")?.textContent).toContain("Winning cells are outlined");
     });
 
+    it("renders a winning round from the mount's owner document without a global document", () => {
+        const root = document.createElement("div");
+        document.body.appendChild(root);
+        const elements = createPlayerRoundElements(root);
+        const savedDocument = globalThis.document;
+        try {
+            Reflect.defineProperty(globalThis, "document", {configurable: true, value: undefined});
+            renderPlayerRound(elements, {
+                reelsSymbols: [["A", "K"], ["A", "Q"]],
+                highlights: [{
+                    id: "line-0",
+                    kind: "line",
+                    label: "Line 1 · A × 2",
+                    winAmount: 5,
+                    positions: [[0, 0], [1, 0]],
+                    paylinePositions: [[0, 0], [0, 0]],
+                }],
+                lines: [{lineId: "0", definition: [0, 0]}],
+                paytable: {multipliers: [2], rows: [{symbolId: "A", amounts: [5]}]},
+                featureCounters: [{label: "Free games", value: 3}],
+                availableBets: [1, 2],
+                currentBet: 1,
+                onSelectBet: () => undefined,
+            });
+            expect(root.querySelector('[data-cell="0:0"]')?.getAttribute("data-winning")).toBe("true");
+            expect(root.querySelector(".player-features")?.textContent).toContain("Free games");
+            expect(root.querySelectorAll(".player-paytable th")).toHaveLength(2);
+            expect(root.querySelectorAll(".player-bet-option")).toHaveLength(2);
+        } finally {
+            Reflect.defineProperty(globalThis, "document", {configurable: true, value: savedDocument});
+        }
+    });
+
     it("shows a paid-round total beside a screen-scoped feature win", () => {
         const root = document.createElement("div");
         document.body.appendChild(root);
