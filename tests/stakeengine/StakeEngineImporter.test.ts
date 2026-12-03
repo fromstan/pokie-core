@@ -43,7 +43,7 @@ describe("StakeEngineImporter", () => {
         fs.rmSync(tmpRoot, {recursive: true, force: true});
     });
 
-    it("reconstructs everything that's lossless (ids/weights/payoutMultiplier/betMode/stake/provenance/libraryId), and re-exporting reproduces byte-identical Stake output", async () => {
+    it("reconstructs everything that's lossless (ids/weights/payoutMultiplier/betMode/stake/provenance/libraryId), and re-exporting reproduces byte-identical index/CSV with identical decompressed books", async () => {
         const baseLibrary = buildStakeEngineTestLibrary({libraryId: "base-lib", betMode: "base", stake: 1});
         const bonusLibrary = buildStakeEngineTestLibrary({libraryId: "bonus-lib", betMode: "freeGames", stake: 100});
         const modes: StakeEngineExportModeInput[] = [
@@ -97,7 +97,8 @@ describe("StakeEngineImporter", () => {
             });
         }
 
-        // The real round-trip property: import, then re-export, reproduces byte-identical Stake output.
+        // The real round-trip property: import, then re-export, reproduces byte-identical index.json/CSV and
+        // the same decompressed books content. The zstd frame bytes themselves need not match.
         const reExporter = new StakeEngineExporter("1.3.0");
         await reExporter.exportToDirectory(importResult.modes, importedOutDir);
 

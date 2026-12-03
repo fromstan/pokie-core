@@ -10,13 +10,19 @@ import type {WeightedOutcomeLibraryAnalysis, WeightedOutcomePayoutBucket} from "
 // this class does not re-validate; use WeightedOutcomeLibraryValidator first for a library from an untrusted
 // source.
 //
-// Every weighted sum here normalizes each outcome's weight (divides by totalWeight) *before* multiplying by
+// Every weighted *average* here normalizes each outcome's weight (divides by totalWeight) *before* multiplying by
 // whatever quantity it's being weighted by, rather than summing raw `weight * value` products and dividing once
 // at the end. A weighted mean of finite values with finite positive weights is always itself finite — but
 // `weight * value` can transiently overflow to Infinity even when the true, correctly-computed mean would not
 // (e.g. a handful of outcomes with weights near Number.MAX_VALUE): normalizing first keeps every intermediate
 // term bounded by the input values themselves, so the final rtp/variance/probabilities can only be NaN/Infinity
 // if the true mathematical result actually is — never as an record of summation order.
+//
+// Probability *frequencies* (hitFrequency/maxWinProbability/payoutDistribution) are different: they sum their
+// qualifying raw weights first and divide once. Normalizing each term first can round a frequency whose true
+// value is exactly 1 to something just above 1 (1000 equal weights summing to 1.0000000000000004), which is not
+// a valid probability. Summing weights first is still overflow-safe: a subset of positive weights cannot exceed
+// their already-finite total.
 export class WeightedOutcomeLibraryAnalyzer<T extends string | number = string> {
     public analyze(library: WeightedOutcomeLibrary<T>): WeightedOutcomeLibraryAnalysis {
         const outcomes = library.outcomes;
@@ -24,10 +30,8 @@ export class WeightedOutcomeLibraryAnalyzer<T extends string | number = string> 
 
         const rtp = this.weightedAverage(outcomes, totalWeight, (outcome) => outcome.record.payoutMultiplier);
 
-        const hitFrequency = this.weightedAverage(outcomes, totalWeight, (outcome) =>
-            outcome.record.totalWin > 0 ? 1 : 0,
-        );
-        const zeroWinFrequency = 1 - hitFrequency;
+        const hitFrequency = this.weightedFrequency(outcomes, totalWeight, (outcome) => outcome.record.totalWin > 0);
+        const zeroWinFrequency = Math.max(0, Math.min(1, 1 - hitFrequency));
 
         const variance = this.weightedAverage(
             outcomes,
@@ -37,9 +41,7 @@ export class WeightedOutcomeLibraryAnalyzer<T extends string | number = string> 
         const standardDeviation = Math.sqrt(variance);
 
         const maxWin = outcomes.reduce((max, outcome) => Math.max(max, outcome.record.totalWin), 0);
-        const maxWinProbability = this.weightedAverage(outcomes, totalWeight, (outcome) =>
-            outcome.record.totalWin === maxWin ? 1 : 0,
-        );
+        const maxWinProbability = this.weightedFrequency(outcomes, totalWeight, (outcome) => outcome.record.totalWin === maxWin);
 
         const payoutDistribution = this.buildPayoutDistribution(outcomes, totalWeight);
 
@@ -66,6 +68,22 @@ export class WeightedOutcomeLibraryAnalyzer<T extends string | number = string> 
         return outcomes.reduce((sum, outcome) => sum + (outcome.weight / totalWeight) * select(outcome), 0);
     }
 
+    // A probability is a weighted *indicator*: summing indicator weights first and dividing once keeps
+    // every result exactly inside [0,1]. The per-term normalized average above can round to values just
+    // outside that range (for example 1000 equal winning weights summing to 1.0000000000000004), which
+    // a folder's own analysis validator correctly rejects as impossible.
+    private weightedFrequency(
+        outcomes: readonly WeightedOutcome<T>[],
+        totalWeight: number,
+        predicate: (outcome: WeightedOutcome<T>) => boolean,
+    ): number {
+        let qualifyingWeight = 0;
+        for (const outcome of outcomes) {
+            if (predicate(outcome)) qualifyingWeight += outcome.weight;
+        }
+        return Math.max(0, Math.min(1, qualifyingWeight / totalWeight));
+    }
+
     // An exact probability mass function: one entry per *exactly* distinct payoutMultiplier value actually
     // present among the outcomes (grouped by strict numeric equality via a Map keyed on the number itself — no
     // rounding, so two outcomes whose multipliers differ by any amount, however small, are never merged),
@@ -74,15 +92,14 @@ export class WeightedOutcomeLibraryAnalyzer<T extends string | number = string> 
         outcomes: readonly WeightedOutcome<T>[],
         totalWeight: number,
     ): WeightedOutcomePayoutBucket[] {
-        const probabilityByMultiplier = new Map<number, number>();
+        const weightByMultiplier = new Map<number, number>();
         for (const outcome of outcomes) {
             const multiplier = outcome.record.payoutMultiplier;
-            const probability = outcome.weight / totalWeight;
-            probabilityByMultiplier.set(multiplier, (probabilityByMultiplier.get(multiplier) ?? 0) + probability);
+            weightByMultiplier.set(multiplier, (weightByMultiplier.get(multiplier) ?? 0) + outcome.weight);
         }
 
-        return Array.from(probabilityByMultiplier.entries())
+        return Array.from(weightByMultiplier.entries())
             .sort(([a], [b]) => a - b)
-            .map(([payoutMultiplier, probability]) => ({payoutMultiplier, probability}));
+            .map(([payoutMultiplier, weight]) => ({payoutMultiplier, probability: Math.max(0, Math.min(1, weight / totalWeight))}));
     }
 }

@@ -115,7 +115,8 @@ export class WasmProjectTargetAdapter implements ProjectTargetTypeAdapter {
                     );
                 }
                 const stage = reason.includes("descriptor") ? "WASM artifact descriptor" : "WASM artifact integrity";
-                throw new ProjectTargetMalformedError(`POKIE rejected "${resolvedPath}": its canonical WASM module or game configuration does not match its manifest: ${reason}. Rebuild the artifact; do not copy a sidecar or glue file between modules.`, {targetType: "wasm", stage});
+                const reasonWithTerminator = reason.endsWith(".") ? reason : `${reason}.`;
+                throw new ProjectTargetMalformedError(`POKIE rejected "${resolvedPath}": its canonical WASM module or game configuration does not match its manifest: ${reasonWithTerminator} Rebuild the artifact; do not copy a sidecar or glue file between modules.`, {targetType: "wasm", stage});
             }
         }
 

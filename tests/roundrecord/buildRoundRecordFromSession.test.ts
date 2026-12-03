@@ -5,6 +5,8 @@ import {
     VideoSlotConfig,
     VideoSlotSessionHandling,
     VideoSlotWinCalculator,
+    VideoSlotWithFreeGamesConfig,
+    VideoSlotWithFreeGamesSession,
     WinEvaluationResult,
     buildRoundRecordFromSession,
     CascadeResult,
@@ -102,6 +104,36 @@ describe("buildRoundRecordFromSession", () => {
     it("passes betMode through explicitly, never inferring it", () => {
         const artifact = buildRoundRecordFromSession(fakeSession(), {roundId: "r6", origin, betMode: "freeGames"});
         expect(artifact.betMode).toBe("freeGames");
+    });
+
+    it("records the paid trigger stake, not the zero stake of the free spins that follow", () => {
+        const base = new VideoSlotConfig<string>();
+        base.setReelsNumber(3);
+        base.setReelsSymbolsNumber(1);
+        base.setAvailableSymbols(["S"]);
+        base.setScatterSymbols(["S"]);
+        base.setWildSymbols([]);
+        const paytable = new Paytable<string>(base.getAvailableBets());
+        paytable.setPayoutForSymbol("S", 3, 1);
+        base.setPaytable(paytable);
+        base.setSymbolsSequences([0, 1, 2].map(() => new SymbolsSequence<string>().fromArray(["S"])));
+        const config = new VideoSlotWithFreeGamesConfig(base);
+        config.setFreeGamesForScatters("S", 3, 2);
+        const session = new VideoSlotWithFreeGamesSession(config);
+        session.setCreditsAmount(100);
+        session.setBet(1);
+
+        session.play();
+        const trigger = buildRoundRecordFromSession(session, {roundId: "trigger", origin});
+        expect(session.getFreeGamesNum()).toBe(0);
+        expect(session.getFreeGamesSum()).toBe(2);
+        expect(trigger.stake).toBe(1);
+        expect(trigger.payoutMultiplier).toBe(1);
+
+        session.play();
+        const freeSpin = buildRoundRecordFromSession(session, {roundId: "free-spin", origin});
+        expect(freeSpin.stake).toBe(0);
+        expect(freeSpin.payoutMultiplier).toBe(0);
     });
 });
 

@@ -3,7 +3,7 @@ import type {RoundRecordStepSource} from "./RoundRecordStepSource.js";
 import type {CascadeResultProviding} from "../session/videoslot/cascade/CascadeResultProviding.js";
 import {captureScreen} from "../session/captureScreen.js";
 import {ScreenProjection} from "../session/videoslot/coordinates/ScreenProjection.js";
-import {determineStakeAmount} from "../session/determineStakeAmount.js";
+import {determineLastPlayedStakeAmount} from "../session/determineStakeAmount.js";
 import type {VideoSlotSessionHandling} from "../session/videoslot/VideoSlotSessionHandling.js";
 import type {WonFreeGamesNumberDetermining} from "../session/WonFreeGamesNumberDetermining.js";
 import {buildRoundRecord} from "./buildRoundRecord.js";
@@ -21,13 +21,15 @@ export type RoundRecordFromSessionOptions = {
 
 // Convenience for the common single-step case: builds a RoundRecord straight off a played
 // VideoSlotSessionHandling's own current state (its symbols combination + win evaluation result), with no
-// second calculation path. "stake", when not given explicitly, is derived via the same determineStakeAmount
-// this library already uses for wallet debiting (session.getBet() unless the session feature-detects
-// StakeAmountDetermining, e.g. a free-games round that charges nothing) — never inferred here again from
-// scratch. A "freeGamesTriggered" feature event is likewise only added when the session feature-detects
-// WonFreeGamesNumberDetermining and actually reports a win this round, mirroring the same
-// optional-interface pattern (see StakeAmountDetermining's own doc comment for why balance/state is never
-// used to infer this).
+// second calculation path. "stake", when not given explicitly, is derived via the same
+// determineStakeAmount this library already uses for wallet debiting (session.getBet() unless the
+// session feature-detects StakeAmountDetermining, e.g. a free-games round that charges nothing).
+// A session that also feature-detects LastStakeAmountDetermining reports the stake its just-finished
+// round actually charged, so a paid free-games trigger records its paid bet instead of the 0 the
+// next free spin will charge. Never inferred here again from scratch. A "freeGamesTriggered" feature
+// event is likewise only added when the session feature-detects WonFreeGamesNumberDetermining and
+// actually reports a win this round, mirroring the same optional-interface pattern (see
+// StakeAmountDetermining's own doc comment for why balance/state is never used to infer this).
 export function buildRoundRecordFromSession<T extends string | number = string>(
     session: VideoSlotSessionHandling<T>,
     options: RoundRecordFromSessionOptions,
@@ -37,7 +39,7 @@ export function buildRoundRecordFromSession<T extends string | number = string>(
     const selectionEvidence = selections?.length ? {sequenceSelections: selections} : {};
     const coordinateEvidence = geometry && !new ScreenProjection(geometry).isIdentity()
         ? {geometry, generatedScreen: session.getSymbolsCombination().toMatrix()} : {};
-    const stake = options.stake ?? determineStakeAmount(session, session.getBet());
+    const stake = options.stake ?? determineLastPlayedStakeAmount(session, session.getBet());
     const featureEvents = deriveStandardFeatureEvents(session);
 
     const cascade = (session as Partial<CascadeResultProviding<T>>).getCascadeResult?.();

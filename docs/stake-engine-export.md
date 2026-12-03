@@ -289,9 +289,11 @@ Exactly one of `libraryPath`/`libraryDir` is required per mode. When **every** m
 `StakeEngineBundleStreamingExporter` — reading `libraryHash`/`libraryId`/`outcomeCount` straight from the
 folder's own index and never calling `readLibrary()`, never creating a `WeightedOutcomeLibrary`. Mixing even
 one `libraryPath` mode into the same export falls back to the existing `StakeEngineExporter` path (loading every
-`libraryDir` mode's library fully via `loadWeightedOutcomeLibraryFromFolder` first) — both paths produce
-byte-identical `index.json`/CSV/books output, so which one runs is purely a performance/memory concern, never a
-behavioral one.
+`libraryDir` mode's library fully via `loadWeightedOutcomeLibraryFromFolder` first). Both paths produce the same
+Stake output content — `index.json` and the lookup CSV are byte-identical, and the books decompress to identical
+JSONL — so which one runs is purely a performance/memory concern, never a behavioral one. The compressed
+`books_*.jsonl.zst` bytes can differ between the two paths because the one-shot and streaming zstd encoders write
+different frame headers; consumers read the decompressed books, not the frame bytes.
 
 ## Programmatic usage
 

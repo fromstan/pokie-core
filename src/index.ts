@@ -545,6 +545,7 @@ export * from "./session/GameSessionStateSetting.js";
 export * from "./session/GameWithFreeGamesSessionHandling.js";
 export * from "./session/JackpotStatisticsProviding.js";
 export * from "./session/JackpotStatisticsSnapshot.js";
+export * from "./session/LastStakeAmountDetermining.js";
 export * from "./session/NoWinAmount.js";
 export * from "./session/PayoutAmountDetermining.js";
 export * from "./session/PlayableGame.js";

@@ -41,8 +41,13 @@ Since the original pre-export library can't be reproduced bit-for-bit, don't tes
 **does** hold, and is what this importer is actually for:
 
 ```
-stakeDir → import → re-export (same modeName/cost) → byte-identical index.json/lookup_*.csv/books_*.jsonl.zst
+stakeDir → import → re-export (same modeName/cost) → byte-identical index.json/lookup_*.csv and identical
+decompressed books_*.jsonl.zst
 ```
+
+The compressed zstd frame bytes can differ between the one-shot and streaming exporters because they write
+different frame headers and block boundaries; the decompressed JSONL content is identical. Compare the
+decompressed books, not the `.zst` frame bytes.
 
 This holds because: outcome ids/weights/payoutMultiplier survive exactly (integer, reversed without hidden
 rounding — see below); the reconstructed events, when re-projected by `StakeEngineRoundEventsProjector`, reproduce
