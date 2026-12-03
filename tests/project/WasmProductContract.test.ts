@@ -1,4 +1,4 @@
-import {describeWasmSidecarFailure} from "../../src/project/WasmProductContract.js";
+import {describeWasmRuntimeBoundary, describeWasmSidecarFailure, describeWasmUnsupportedOperation} from "../../src/project/WasmProductContract.js";
 
 describe("describeWasmSidecarFailure", () => {
     it("separates a malformed-sidecar cause from its repair sentence", () => {
@@ -16,5 +16,12 @@ describe("describeWasmSidecarFailure", () => {
     it("keeps a no-detail cause as its own sentence", () => {
         const message = describeWasmSidecarFailure("/game.wasm", "/game.wasm.pokie-wasm.json", "missing");
         expect(message).toContain('was found at "/game.wasm.pokie-wasm.json". Add a valid compatible sidecar');
+    });
+
+    it("keeps the inline recovery advice lowercase after 'or'", () => {
+        for (const message of [describeWasmUnsupportedOperation("run a local game server"), describeWasmRuntimeBoundary()]) {
+            expect(message).toContain("or use the original Blueprint or POKIE game package");
+            expect(message).not.toContain("or Use the original Blueprint");
+        }
     });
 });

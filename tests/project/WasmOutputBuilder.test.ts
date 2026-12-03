@@ -171,7 +171,10 @@ describe("WasmOutputBuilder", () => {
         fs.writeFileSync(sourcePath, JSON.stringify(blueprint));
         await new WasmOutputBuilder("1.3.0").build({type: "blueprint", rootPath: sourcePath, capabilities: PROJECT_TYPE_CAPABILITIES.blueprint, provenance: "test"}, outputPath);
         fs.writeFileSync(outputPath, Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x00]));
-        await expect(new ProjectTargetResolver().resolve(outputPath)).rejects.toThrow(/does not match its manifest/);
+        const error = await new ProjectTargetResolver().resolve(outputPath).catch((caught: unknown) => caught);
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toMatch(/does not match its manifest/);
+        expect((error as Error).message).not.toContain("..");
     });
 
     it("emits distinct executable modules for distinct game models", async () => {

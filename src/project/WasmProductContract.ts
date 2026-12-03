@@ -220,9 +220,16 @@ export function describeWasmPackagingPreflightNote(): string {
     return `This direct-library advisory scan does not compile arbitrary packages to WASM. An empty advisory result proves neither portability nor compilation support. ${WASM_PRODUCT_CONTRACT.executionBoundary} POKIE builds canonical components from Blueprint or PAR workbook sources through \`pokie build <path> --target wasm\`. ${WASM_PRODUCT_CONTRACT.inspectionBoundary}`;
 }
 
+// `originalSourceRecovery` starts a sentence on its own elsewhere; inline after "or" it must not
+// begin with a capital letter.
+function inlineOriginalSourceRecovery(): string {
+    const recovery = WASM_PRODUCT_CONTRACT.originalSourceRecovery;
+    return `${recovery.charAt(0).toLowerCase()}${recovery.slice(1)}`;
+}
+
 export function describeWasmUnsupportedOperation(operation: string): string {
     return `This ${WASM_PRODUCT_CONTRACT.kind} cannot ${operation}. ${WASM_PRODUCT_CONTRACT.inspectionBoundary} ` +
-        `Next: inspect a compatible component with \`pokie inspect <path>\`, repair or add its compatible sidecar when needed, or ${WASM_PRODUCT_CONTRACT.originalSourceRecovery}`;
+        `Next: inspect a compatible component with \`pokie inspect <path>\`, repair or add its compatible sidecar when needed, or ${inlineOriginalSourceRecovery()}`;
 }
 
 export function describeWasmConversionBoundary(): string {
@@ -236,5 +243,5 @@ export function describeWasmRecovery(): string {
 
 export function describeWasmRuntimeBoundary(): string {
     return `A legacy ${WASM_PRODUCT_CONTRACT.kind} cannot yield a runnable POKIE game; an integrity-bound canonical artifact runs through the portable host. ${WASM_PRODUCT_CONTRACT.inspectionBoundary} ` +
-        `Next: inspect the compatible manifest or ${WASM_PRODUCT_CONTRACT.originalSourceRecovery}`;
+        `Next: inspect the compatible manifest or ${inlineOriginalSourceRecovery()}`;
 }
