@@ -65,7 +65,8 @@ type RawSourceBytes = {
 // format and can't be recovered — disclosed substitutes are used instead (a deterministic synthesized roundId,
 // one synthetic win component per step, and the manifest's own pokieVersion). The real, testable round-trip
 // property is at the Stake-format level: importing this directory and re-exporting the result (same modeName/
-// cost) reproduces byte-identical index.json/CSV/books.jsonl.zst.
+// cost) reproduces byte-identical index.json/CSV and identical decompressed books.jsonl.zst. The compressed zstd
+// frame bytes may differ between the one-shot and streaming exporters.
 export class StakeEngineImporter<T extends string | number = string> implements StakeEngineImporting<T> {
     private readonly validator: StakeEngineImportValidating;
     private readonly eventsImporter: StakeEngineRoundEventsImporting<T>;
